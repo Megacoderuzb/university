@@ -1,0 +1,74 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/onest';
+@import '@fontsource-variable/geologica';
+
+@theme {
+  --color-ink: #10231f;
+  --color-muted: #52665f;
+  --color-line: #d5e0dc;
+  --color-mist: #eff5f3;
+  --color-paper: #ffffff;
+  --color-pine: #0b3d36;
+  --color-pine-deep: #072b26;
+  --color-link: #0a6b5c;
+  --color-mint: #2be0ac;
+  --font-sans: 'Onest Variable', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
+  --font-display: 'Geologica Variable', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
+}
+
+@layer base {
+  html { font-size: calc(100% * var(--text-scale, 1)); scroll-padding-top: 6rem; }
+  body { @apply bg-paper text-ink font-sans antialiased; }
+  h1, h2, h3 { @apply font-display text-balance; }
+  :focus-visible { outline: 3px solid var(--color-link); outline-offset: 2px; border-radius: 2px; }
+  .on-dark :focus-visible { outline-color: var(--color-mint); }
+  button:not(:disabled), summary { cursor: pointer; }
+  [hidden] { display: none !important; }
+}
+
+@utility btn { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-5 py-2.5 font-medium transition-colors disabled:opacity-60; }
+@utility tlink { @apply text-link underline decoration-link/35 underline-offset-4 hover:decoration-link; }
+
+@layer components {
+  .wrap { @apply mx-auto w-full max-w-[80rem] px-5 sm:px-8; }
+  .h-page { @apply text-[clamp(1.9rem,4vw,3.1rem)] leading-[1.1] font-semibold tracking-[-0.02em]; }
+  .h-sec { @apply text-[clamp(1.5rem,2.6vw,2.15rem)] leading-tight font-semibold tracking-[-0.015em]; }
+  .btn-main { @apply btn bg-pine text-white hover:bg-pine-deep; }
+  .btn-mint { @apply btn bg-mint text-pine-deep hover:bg-white; }
+  .btn-line { @apply btn border border-line bg-paper hover:border-link hover:text-link; }
+  .field { @apply block min-h-11 w-full rounded-md border border-[#8fa39c] bg-paper px-3.5 py-2.5 text-ink placeholder:text-[#6b7f78]; }
+  .label { @apply mb-1.5 block text-sm font-medium; }
+}
+
+/* Muharrirda yozilgan matn */
+.prose {
+  @apply max-w-[70ch] text-[1.0625rem] leading-[1.7];
+  & > * + * { margin-top: 1.05em; }
+  & h2 { @apply mt-[1.8em] text-2xl leading-snug font-semibold; }
+  & h3 { @apply mt-[1.6em] text-xl leading-snug font-semibold; }
+  & h4 { @apply mt-[1.4em] font-semibold; }
+  & a { @apply tlink; overflow-wrap: anywhere; }
+  & ul { @apply list-disc pl-6; }
+  & ol { @apply list-decimal pl-6; }
+  & li + li { margin-top: 0.4em; }
+  & li::marker { color: var(--color-link); }
+  & img { @apply h-auto max-w-full rounded-lg; }
+  & iframe { @apply aspect-video h-auto w-full rounded-lg; }
+  & table { @apply block max-w-full overflow-x-auto text-base; border-collapse: collapse; }
+  & td, & th { @apply border border-line px-3 py-2 text-left align-top; }
+  & th { @apply bg-mist; }
+  & blockquote { @apply border-l-2 border-link pl-5 text-muted; }
+}
+
+/* Maxsus imkoniyatlar */
+html[data-contrast] {
+  --color-ink: #000; --color-muted: #000; --color-line: #000; --color-mist: #fff; --color-link: #00329e;
+  --color-pine: #000; --color-pine-deep: #000; --color-mint: #ffe600;
+}
+html[data-noimg] :is(main, header) img { visibility: hidden; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .word-in { animation: word-in 0.45s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  @keyframes word-in { from { opacity: 0; transform: translateY(0.18em); } }
+}
+@media print { header, footer, .no-print { display: none !important; } }

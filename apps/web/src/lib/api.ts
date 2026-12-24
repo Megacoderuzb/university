@@ -1,0 +1,46 @@
+import 'server-only';
+import { notFound } from 'next/navigation';
+import { isLocale, type Locale } from './i18n';
+
+const API = process.env.API_URL ?? 'http://localhost:4000';
+
+export type Post = { slug: string; kind: 'news' | 'event' | 'announcement'; title: string; excerpt: string; cover: string | null; publishedAt: string };
+export type PostList = { items: Post[]; total: number; page: number; size: number };
+export type PostFull = Post & { body: string; untranslated: boolean; author: string | null; more: Post[] };
+type T4 = Partial<Record<Locale, string>>;
+export type Site = {
+  menu: { key: string; title: string; items: { slug: string; title: string; url: string | null }[] }[];
+  settings: {
+    hotline: { phone: string; ext: string }; emails: string[];
+    stats: { faculties: number; staff: number; chairs: number; students: number; founded: number; partners: number };
+    buildings: { name: T4; address: T4; phone: string; map: string }[];
+    services: { name: string; url: string; key: string }[]; social: Record<string, string>;
+  };
+};
+export type Page = {
+  slug: string; title: string; body: string; untranslated: boolean; sectionKey: string | null; updatedAt: string;
+  documents: { title: string; url: string }[]; staff: { name: string; role: string; note: string; photo: string | null; href: string | null }[];
+  children: { slug: string; title: string; url: string | null }[]; parent: { slug: string; title: string } | null;
+};
+export type Ref = { slug: string; name: string };
+export type Member = { id: number; name: string; photo: string | null; position: string };
+export type Faculty = Ref & { image: string | null; chairs: Ref[] };
+export type FacultyFull = Faculty & { body: string; untranslated: boolean; staff: Member[] };
+export type Chair = Ref & { body: string; untranslated: boolean; staff: Member[]; faculty: Ref | null };
+export type Program = { code: string; level: 'bachelor' | 'master'; form: 'day' | 'evening' | 'external'; language: string | null; name: string };
+
+export async function api<T>(path: string, locale: Locale, params: Record<string, string | number | undefined> = {}): Promise<T> {
+  const u = new URL(`${API}/v1${path}`);
+  u.searchParams.set('lang', locale);
+  for (const [k, v] of Object.entries(params)) if (v !== undefined && v !== '') u.searchParams.set(k, String(v));
+  const r = await fetch(u, { headers: { 'x-internal-key': process.env.INTERNAL_KEY ?? '' }, next: { revalidate: 60 }, signal: AbortSignal.timeout(10_000) });
+  if (r.status === 404 || r.status === 400) notFound();
+  if (!r.ok) throw new Error(`API ${r.status}: ${path}`);
+  return r.json() as Promise<T>;
+}
+
+export type LP<P = object> = { params: Promise<{ locale: string } & P>; searchParams: Promise<Record<string, string | string[] | undefined>> };
+export function loc(s: string): Locale { if (!isLocale(s)) notFound(); return s; }
+export const str = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? '';
+export const pageNo = (v: string | string[] | undefined) => Math.min(10_000, Math.max(1, Number.parseInt(str(v), 10) || 1));
+export const site = (l: Locale) => api<Site>('/site', l);

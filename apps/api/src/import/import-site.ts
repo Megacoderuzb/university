@@ -64,7 +64,11 @@ async function localize(url: string): Promise<string> {
       const m = await storeFile(db, Buffer.from(await r.arrayBuffer()), { originalName: decodeURIComponent(new URL(url).pathname.split('/').pop() ?? 'fayl'), sourceUrl: url });
       if (m) result = m.url; else warnings.push(`turi qabul qilinmadi ${url}`);
     }
-  } catch (e) { warnings.push(`${(e as Error).message} ${url}`); }
+  } catch (e) {
+    // Parallel ishlayotgan import shu faylni hozirgina saqlagan bo'lishi mumkin
+    const other = await findBySource(db, url);
+    if (other) result = other; else warnings.push(`${(e as Error).message} ${url}`);
+  }
   mediaCache.set(url, result);
   return result;
 }

@@ -23,7 +23,7 @@ export function Finder({ l, d, programs }: { l: Locale; d: Text; programs: Progr
         <div className="flex min-w-0 flex-col">
           <h1 className="max-w-[20ch] text-[clamp(1.6rem,3vw,2.5rem)] leading-[1.15] font-medium">{d.heroTitle}</h1>
           <p key={code} lang={t.lang} dir={code === 'ar' ? 'rtl' : 'ltr'} aria-hidden
-            className={`word-in my-auto py-8 font-display leading-[1.05] font-bold tracking-[-0.04em] whitespace-nowrap text-mint ${[...t.hello].length > 5 ? 'text-[clamp(3.2rem,8.6vw,7.4rem)]' : 'text-[clamp(5rem,14.5vw,12rem)]'} ${code === 'ar' ? 'text-left tracking-normal' : ''}`}>{t.hello}</p>
+            className={`word-in my-auto py-8 font-display leading-[1.05] font-bold tracking-[-0.04em] whitespace-nowrap text-mint ${[...t.hello].length > 5 || ['ja', 'ko'].includes(code) ? 'text-[clamp(3.2rem,8.6vw,7.4rem)]' : 'text-[clamp(5rem,14.5vw,12rem)]'} ${code === 'ar' ? 'text-left tracking-normal' : ''}`}>{t.hello}</p>
           <fieldset>
             <legend className="mb-3 text-white/80">{d.heroPick}</legend>
             <div className="flex flex-wrap gap-2">
@@ -37,7 +37,7 @@ export function Finder({ l, d, programs }: { l: Locale; d: Text; programs: Progr
           </fieldset>
         </div>
         <div className="flex min-w-0 flex-col rounded-xl bg-paper p-6 text-ink sm:p-8 lg:min-h-[33rem]" aria-live="polite">
-          <h2 className="text-xl font-semibold"><span lang={t.lang}>{t.name}</span>: {list.length} {d.programsIn}</h2>
+          <h2 className="text-xl font-semibold"><bdi lang={t.lang}>{t.name}</bdi>: {list.length} {d.programsIn}</h2>
           <ul className="mt-4 divide-y divide-line border-t border-line">
             {list.map(({ p, forms }) => (
               <li key={p.level + p.code + p.name} className="py-3">

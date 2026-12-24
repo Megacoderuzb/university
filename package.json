@@ -9,6 +9,7 @@
     "build": "npm run build -w @uzswlu/api && npm run build -w @uzswlu/web",
     "db:migrate": "npm run db:migrate -w @uzswlu/api",
     "db:seed": "npm run db:seed -w @uzswlu/api",
+    "db:load": "npm run db:load -w @uzswlu/api",
     "import": "npm run import -w @uzswlu/api --",
     "test": "npm run test -w @uzswlu/api"
   }

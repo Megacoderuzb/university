@@ -39,7 +39,7 @@ export default async function ContentPage({ params }: P) {
                     <h2 className="font-sans leading-snug font-semibold">{s.name}</h2>
                     <p className="mt-1 text-sm">{s.role}</p>
                     {s.note && <p className="mt-2 text-sm text-muted [overflow-wrap:anywhere]">{s.note}</p>}
-                    {s.href && s.href !== `/${p.slug}` && <Link href={href(l, s.href)} className="tlink mt-2 inline-block text-sm">{d.open}</Link>}
+                    {s.href && s.href !== `/${p.slug}` && <Link href={href(l, s.href)} aria-label={`${d.open}: ${s.role || s.name}`} className="tlink mt-2 inline-block text-sm">{d.open}</Link>}
                   </div>
                 </li>
               ))}

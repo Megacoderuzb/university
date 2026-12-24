@@ -17,7 +17,7 @@ Kerak: Node.js 22+, PostgreSQL 16+.
 2. Baza oching: `CREATE ROLE uzswlu LOGIN PASSWORD 'uzswlu'; CREATE DATABASE uzswlu OWNER uzswlu;`
 3. `apps/api/.env.example` ni `apps/api/.env`, `apps/web/.env.example` ni `apps/web/.env` qilib nusxalang. `APPEALS_KEY` va `INTERNAL_KEY` uchun `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` bilan ikkita kalit yarating. `INTERNAL_KEY` ikkala faylda bir xil bo‘lsin. `ADMIN_EMAIL` va `ADMIN_PASSWORD` ni yozing.
 4. `npm run db:migrate`
-5. Kontent: `backup/uploads` papkasini `apps/api/uploads` ga nusxalang va `npm run db:load` ni bering (faqat bo‘sh bazaga yuklaydi). So‘ng `npm run docs:fetch` PDF va boshqa hujjatlarni eski saytdan yuklab oladi (3 GB dan ortiq, eski sayt ishlab turgan paytda bajaring). `backup` bo‘lmasa bu qadamni tashlab keting.
+5. Kontent: `backup/uploads` papkasini `apps/api/uploads` ga nusxalang va `npm run db:load` ni bering (faqat bo‘sh bazaga yuklaydi). So‘ng `npm run docs:fetch` eski xabarlarning rasmlarini, keyin PDF va boshqa hujjatlarni eski saytdan yuklab oladi (4 GB dan ortiq, eski sayt ishlab turgan paytda bajaring; to‘xtab qolsa, qayta bering). `backup` bo‘lmasa bu qadamni tashlab keting.
    Keyin har ikki holatda ham `npm run db:seed`: yetishmagan menyu yozuvlarini qo‘shadi va birinchi adminni yaratadi.
 6. Ikki terminalda: `npm run dev:api` va `npm run dev:web`. Sayt http://localhost:3000, admin http://localhost:3000/admin
 

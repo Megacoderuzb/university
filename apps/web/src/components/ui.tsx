@@ -41,11 +41,14 @@ export function PageHead({ l, d, crumbs = [], title, children }: { l: Locale; d:
   );
 }
 
-export const Body = ({ html, d, untranslated }: { html: string; d: Dict; untranslated?: boolean }) => (
+/** Matn ichidagi tilsiz ichki havola ("/rektorat") o'quvchini joriy tilda qoldirsin */
+const localize = (html: string, l: Locale) => (l === 'uz' ? html : html.replace(/(<a\b[^>]*?\shref=")(\/(?!\/|uploads\/|(?:uz|ru|en|cn)(?:[/"?#]))[^"]*)/g, (_, a: string, to: string) => a + href(l, to)));
+
+export const Body = ({ html, l, d, untranslated }: { html: string; l: Locale; d: Dict; untranslated?: boolean }) => (
   <>
     {untranslated && html && <p className="mb-6 max-w-[70ch] rounded-md bg-mist px-4 py-3 text-sm">{d.untranslated}</p>}
     {/* HTML API tomonida oq ro'yxat bo'yicha tozalangan (common/text.ts → cleanHtml) */}
-    <div className="prose" lang={untranslated ? 'uz' : undefined} dangerouslySetInnerHTML={{ __html: html }} />
+    <div className="prose" lang={untranslated ? 'uz' : undefined} dangerouslySetInnerHTML={{ __html: localize(html, l) }} />
   </>
 );
 

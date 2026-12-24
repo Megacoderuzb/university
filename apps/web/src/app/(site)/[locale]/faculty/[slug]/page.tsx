@@ -14,7 +14,7 @@ export default async function FacultyPage({ params }: P) {
     <>
       <PageHead l={l} d={d} title={f.name} crumbs={[{ name: d.facultiesAll, to: '/fakultetlar-va-kafedralar' }, { name: f.name }]} />
       <div className="wrap grid gap-x-14 gap-y-12 pt-10 lg:grid-cols-[1fr_22rem] lg:pt-14">
-        <div className="min-w-0">{f.body ? <Body html={f.body} d={d} untranslated={f.untranslated} /> : <p className="text-muted">{d.empty}</p>}</div>
+        <div className="min-w-0">{f.body ? <Body html={f.body} l={l} d={d} untranslated={f.untranslated} /> : <p className="text-muted">{d.empty}</p>}</div>
         <div className="space-y-12">
           {f.chairs.length > 0 && <section><h2 className="mb-3 text-xl font-semibold">{d.chairs}</h2><ul className="divide-y divide-line border-y border-line">{f.chairs.map((c) => <li key={c.slug}><Link href={href(l, `/chair/${c.slug}`)} className="row-link -mx-3 min-h-12 py-3 leading-snug font-medium">{c.name}</Link></li>)}</ul></section>}
           {f.staff.length > 0 && <section><h2 className="mb-3 text-xl font-semibold">{d.leaders}</h2><ul className="space-y-3">{f.staff.map((m) => <PersonRow key={m.id} m={m} l={l} />)}</ul></section>}

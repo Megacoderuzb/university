@@ -26,7 +26,7 @@ export default async function Article({ params }: P) {
         <p className="mt-4 text-muted"><time dateTime={p.publishedAt}>{date(l, p.publishedAt)}</time></p>
         <div className="mt-8 grid items-start gap-x-14 gap-y-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
           {p.cover && <Img src={p.cover} alt="" eager sizes="(min-width: 1024px) 660px, 100vw" className="h-auto w-full rounded-xl bg-mist" />}
-          <div className={p.cover ? '' : 'lg:col-span-2'}><Body html={p.body} d={d} untranslated={p.untranslated} /><Share d={{ share: d.share, copyLink: d.copyLink, copied: d.copied, print: d.print }} url={url} title={p.title} /></div>
+          <div className={p.cover ? '' : 'lg:col-span-2'}><Body html={p.body} l={l} d={d} untranslated={p.untranslated} /><Share d={{ share: d.share, copyLink: d.copyLink, copied: d.copied, print: d.print }} url={url} title={p.title} /></div>
         </div>
       </article>
       {p.more.length > 0 && <section className="wrap pt-20"><h2 className="h-sec mb-7">{d.more}</h2><div className="grid gap-x-7 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">{p.more.map((m) => <PostCard key={m.slug} p={m} l={l} />)}</div></section>}

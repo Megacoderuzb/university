@@ -13,7 +13,7 @@ import { chairs, chairStaff, faculties, facultyStaff, LOCALES, pages, people, po
 import { findBySource, storeFile } from '../media/store.js';
 import { absolute, fixHref, internalPath, ORIGIN, parseEmail, parseMenu, parsePage, parsePeople, parsePost, parsePostList, parseUnit, type RawPage } from './parse.js';
 
-const { values: args } = parseArgs({ options: { only: { type: 'string', default: 'pages,units,people,news,links' }, 'news-pages': { type: 'string', default: '3' }, 'no-media': { type: 'boolean', default: false } } });
+const { values: args } = parseArgs({ options: { only: { type: 'string', default: 'pages,units,people,news,links' }, 'news-pages': { type: 'string', default: '3' }, kind: { type: 'string', default: 'event,announcement,news' }, 'from-page': { type: 'string', default: '1' }, 'no-media': { type: 'boolean', default: false } } });
 const only = new Set(args.only.split(','));
 const MEDIA_HOSTS = new Set(['uzswlu.uz', 'www.uzswlu.uz', 'hemis.uzswlu.uz']);
 const { db, pool } = connect();
@@ -217,17 +217,20 @@ async function importPost(slug: string, kind: 'news' | 'event' | 'announcement')
   const src = Object.fromEntries(Object.entries(htmls).map(([l, h]) => [l, parsePost(h)])) as Partial<Record<Locale, ReturnType<typeof parsePost>>>;
   const uz = src.uz!;
   if (!uz.title) { warnings.push(`sarlavhasiz yangilik ${slug}`); return false; }
+  // Sanasi yozilmagan xabar slug oxiridagi vaqtdan (Unix, soniya) oladi
+  const publishedAt = uz.publishedAt ?? new Date(Number(slug.match(/-(\d{10})$/)?.[1] ?? 0) * 1000);
   if (!uz.publishedAt) warnings.push(`sanasi topilmadi ${slug}`);
   const title = i18n((l) => src[l]?.title), body = await bodies(src);
-  await db.insert(posts).values({ slug, kind, title, body, cover: await photo(uz.cover), author: uz.author, status: 'published', publishedAt: uz.publishedAt ?? new Date(0), search: searchText(title, body) }).onConflictDoNothing();
+  await db.insert(posts).values({ slug, kind, title, body, cover: await photo(uz.cover), author: uz.author, status: 'published', publishedAt, search: searchText(title, body) }).onConflictDoNothing();
   return true;
 }
 
 async function importNews() {
   const max = args['news-pages'] === 'all' ? Infinity : Number(args['news-pages']);
   for (const [tab, kind] of [[2, 'event'], [3, 'announcement'], [1, 'news']] as const) {
+    if (!args.kind.split(',').includes(kind)) continue;
     const done = new Set<string>();
-    for (let page = 1; page <= max; page++) {
+    for (let page = Number(args['from-page']); page <= max; page++) {
       const fresh = parsePostList((await get(`/yangiliklar?tab=${tab}&q=&page=${page}`, 'uz')) ?? '').filter((s) => !done.has(s));
       if (!fresh.length) break;
       fresh.forEach((s) => done.add(s));
@@ -267,7 +270,7 @@ async function repairLinks() {
     for (const t of tables) for (const r of await db.select({ id: t.id, body: t.body }).from(t)) {
       let changed = false; const next: I18n = {};
       for (const [l, h] of Object.entries(r.body)) {
-        if (!h?.includes('<a ')) { next[l as Locale] = h; continue; }
+        if (!h || !/<(a|img) /.test(h)) { next[l as Locale] = h; continue; }
         const $ = cheerio.load(h, null, false);
         if (fn($)) { changed = true; next[l as Locale] = $.html(); } else next[l as Locale] = h;
       }
@@ -275,7 +278,9 @@ async function repairLinks() {
     }
   };
   await each(($) => {
-    let c = false;
+    // Begona saytdagi rasmni xavfsizlik siyosati (CSP) baribir ochmaydi
+    const foreign = $('img[src^="http"]').remove();
+    let c = foreign.length > 0;
     for (const a of $('a[href]').toArray()) {
       const h = $(a).attr('href')!, fixed = fixHref(h);
       if (fixed === null) { $(a).replaceWith($(a).contents()); c = true; continue; }

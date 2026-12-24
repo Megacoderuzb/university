@@ -52,7 +52,7 @@ export default async function ContentPage({ params }: P) {
               </ul>
             </nav>
           )}
-          <Body html={p.body} d={d} untranslated={p.untranslated} />
+          <Body html={p.body} l={l} d={d} untranslated={p.untranslated} />
           <DocList docs={p.documents} d={d} />
           <p className="mt-12 text-sm text-muted">{d.updated}: {date(l, p.updatedAt)}</p>
         </div>

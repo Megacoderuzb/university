@@ -19,6 +19,13 @@ const DOCS: Record<string, string> = {
 const LEGACY = ['doc', 'xls', 'ppt'];
 const IMAGES = ['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/gif'];
 
+/** Rasmni webp qilib qayta kodlaydi */
+export const encodeImage = (buf: Buffer) => sharp(buf, { limitInputPixels: 60_000_000 }).rotate()
+  .resize({ width: 1920, height: 1920, fit: 'inside', withoutEnlargement: true }).webp({ quality: 80 }).toBuffer({ resolveWithObject: true });
+/** Kartochkalar uchun kichik nusxa: <nom>-640.webp */
+export const writeThumb = async (file: string, img: Buffer) =>
+  writeFile(file.replace(/\.webp$/, '-640.webp'), await sharp(img).resize({ width: 640, withoutEnlargement: true }).webp({ quality: 76 }).toBuffer());
+
 /**
  * Fayl turi nomidan emas, tarkibidan aniqlanadi. Rasm qayta kodlanadi (EXIF/GPS va
  * yashirilgan kod yo'qoladi), nom tasodifiy bo'ladi. Ruxsat etilmagan tur uchun null.
@@ -28,8 +35,7 @@ export async function storeFile(db: Db, buf: Buffer, meta: { originalName: strin
   if (!type) return null;
   let out = buf, ext: string | undefined = DOCS[type.mime], mime: string = type.mime, width: number | undefined, height: number | undefined;
   if (IMAGES.includes(type.mime)) {
-    const r = await sharp(buf, { limitInputPixels: 60_000_000 }).rotate()
-      .resize({ width: 1920, height: 1920, fit: 'inside', withoutEnlargement: true }).webp({ quality: 80 }).toBuffer({ resolveWithObject: true });
+    const r = await encodeImage(buf);
     out = r.data; ext = 'webp'; mime = 'image/webp'; width = r.info.width; height = r.info.height;
   }
   if (!ext && meta.legacyOffice && type.mime === 'application/x-cfb') ext = LEGACY.find((e) => meta.originalName.toLowerCase().endsWith('.' + e));
@@ -39,8 +45,7 @@ export async function storeFile(db: Db, buf: Buffer, meta: { originalName: strin
   const file = join(UPLOAD_ROOT, path);
   await mkdir(dirname(file), { recursive: true });
   await writeFile(file, out, { flag: 'wx' });
-  // Kartochkalar uchun kichik nusxa: <nom>-640.webp
-  if (ext === 'webp') await writeFile(file.replace(/\.webp$/, '-640.webp'), await sharp(out).resize({ width: 640, withoutEnlargement: true }).webp({ quality: 76 }).toBuffer());
+  if (ext === 'webp') await writeThumb(file, out);
   const [row] = await db.insert(media).values({ path, originalName: meta.originalName.slice(0, 255), mime, size: out.length, width, height, sourceUrl: meta.sourceUrl, uploadedBy: meta.uploadedBy }).returning();
   return { ...row!, url: `/uploads/${path}` };
 }

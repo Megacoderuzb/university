@@ -138,3 +138,25 @@ export const parseMenu = (html: string) => {
   const $ = cheerio.load(html);
   return $('.main-nav ul a').toArray().map((a) => ({ slug: pageSlug($(a).attr('href')), title: txt($(a).text()) }));
 };
+
+/** Eski matnlardagi buzuq havolalarni tuzatadi; tuzatib bo'lmasa null (havola olib tashlanadi) */
+export function fixHref(h: string): string | null {
+  let x = h.trim().replace(/[)）\]]*(%E3%80%82|。)+$/i, '').replace(/^https?:\/\/(https?)\/\/?/i, '$1://');
+  if (/^(https?:\/\/)?file:?\/\//i.test(x) || /^https?:\/\/file\//i.test(x)) return null;
+  // "/my.uzbmb.uz" yoki "/en/my.uzbmb.uz": sxemasi yozilmagan tashqi sayt
+  const host = x.match(/^\/?(?:(?:uz|ru|en|cn)\/)?((?:[a-z0-9-]+\.)+(?:uz|com|org|net|ru))(\/.*)?$/i);
+  if (host) x = `https://${host[1]}${host[2] ?? ''}`;
+  if (/^(mailto|tel):/i.test(x)) return x;
+  if (x.startsWith('/') || x.startsWith('#')) return x;
+  try {
+    const u = new URL(x);
+    if (!/^https?:$/.test(u.protocol) || /xn--/.test(u.hostname) || u.username || !/\.[a-z]{2,}$/i.test(u.hostname)) return null;
+    if (u.searchParams.get('utm_source') === 'chatgpt.com') { u.searchParams.delete('utm_source'); return u.href; }
+    return x;
+  } catch { return null; }
+}
+
+export const parseEmail = (html: string): string | null => {
+  const m = cheerio.load(html)('.tp-profile a[href^="mailto:"], #card-contact a[href^="mailto:"]').first().attr('href')?.slice(7).split('?')[0]?.trim().toLowerCase();
+  return m && /^[^\s@<>]+@[^\s@<>]+\.[a-z]{2,}$/.test(m) ? m : null;
+};

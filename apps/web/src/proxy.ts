@@ -24,6 +24,7 @@ export function proxy(req: NextRequest) {
   ].join('; ');
   const headers = new Headers(req.headers);
   headers.set('x-nonce', nonce);
+  headers.set('x-path', pathname.replace(PREFIXED, '') || '/');
   headers.set('content-security-policy', csp);
 
   const bare = PREFIXED.test(pathname) || /^\/admin(\/|$)/.test(pathname);
@@ -34,4 +35,4 @@ export function proxy(req: NextRequest) {
   return res;
 }
 
-export const config = { matcher: ['/((?!api/|uploads/|_next/|sitemap.xml|robots.txt|.*\\.(?:png|svg|ico|webp|webmanifest|woff2)$).*)'] };
+export const config = { matcher: ['/((?!api/|uploads/|_next/|sitemap.xml|robots.txt|rss/|\\.well-known/|.*\\.(?:png|svg|ico|webp|webmanifest|woff2)$).*)'] };

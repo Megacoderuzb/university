@@ -9,13 +9,13 @@ const NINE: Record<Locale, string> = {
   en: 'Industry, innovation and infrastructure', cn: '产业、创新和基础设施',
 };
 
-/** "BRM 4: Sifatli ta'lim" → rangli raqam va nom. Raqamsiz sarlavha o'zgarishsiz chiqadi. */
-export function Goal({ title, l }: { title: string; l: Locale }) {
+/** "BRM 4: Sifatli ta'lim" → raqam va nom. Rasmiy ranglar faqat BRM sahifasining o'zida (color). Raqamsiz sarlavha o'zgarishsiz chiqadi. */
+export function Goal({ title, l, color }: { title: string; l: Locale; color?: boolean }) {
   const m = title.match(/^\D*?(\d{1,2})\s*[:.：]\s*(.*)$/), n = Number(m?.[1]);
   if (!m || !COLORS[n - 1]) return <span className="min-w-0">{title}</span>;
   return (
     <span className="flex min-w-0 items-center gap-3">
-      <span className={`grid size-7 shrink-0 place-items-center rounded-[5px] text-sm font-semibold tabular-nums ${DARK_TEXT.has(n) ? 'text-black' : 'text-white'}`} style={{ background: COLORS[n - 1] }}>{n}</span>
+      <span className={`grid size-7 shrink-0 place-items-center rounded-[5px] text-sm font-semibold tabular-nums ${!color ? 'border border-line text-link' : DARK_TEXT.has(n) ? 'text-black' : 'text-white'}`} style={color ? { background: COLORS[n - 1] } : undefined}>{n}</span>
       <span className="min-w-0">{m[2] || (n === 9 ? NINE[l] : title)}</span>
     </span>
   );

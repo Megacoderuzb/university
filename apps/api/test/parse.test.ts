@@ -2,7 +2,7 @@ import './env.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-const { absolute, internalPath, parsePage, parsePeople, parsePost } = await import('../src/import/parse.js');
+const { absolute, fixHref, parseEmail, internalPath, parsePage, parsePeople, parsePost } = await import('../src/import/parse.js');
 const { normalize } = await import('../src/common/text.js');
 
 test('eski va yangi lotin yozuvi bitta shaklga keladi', () => {
@@ -54,4 +54,15 @@ test('röyxatdagi tashqi havola matnga tushadi', () => {
     Qonuni </a></h5></div><div class="student-content"><h5><a href="/buyruqlar">Buyruqlar</a></h5></div></section>`);
   assert.deepEqual(p.children, [{ slug: 'buyruqlar', title: 'Buyruqlar' }]);
   assert.match(p.body, /^<ul><li><a href="https:\/\/lex.uz\/docs\/165079"[^>]*>"Elektron hujjat" Qonuni<\/a><\/li><\/ul>$/);
+});
+
+test('buzuq havolalar tuzatiladi yoki olib tashlanadi', () => {
+  assert.equal(fixHref('/en/my.uzbmb.uz'), 'https://my.uzbmb.uz');
+  assert.equal(fixHref('http://https//www.mslu.by/?utm_source=chatgpt.com'), 'https://www.mslu.by/');
+  assert.equal(fixHref('/admission)%E3%80%82'), '/admission');
+  assert.equal(fixHref('http://file///C:/Users/a.html'), null);
+  assert.equal(fixHref('http://Для 2024'), null);
+  assert.equal(fixHref('/buyruqlar'), '/buyruqlar');
+  assert.equal(fixHref('https://lex.uz/docs/1?a=b'), 'https://lex.uz/docs/1?a=b');
+  assert.equal(parseEmail('<aside class="tp-profile"><a href="mailto:A.B@uzswlu.uz">x</a></aside>'), 'a.b@uzswlu.uz');
 });

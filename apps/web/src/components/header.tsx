@@ -6,10 +6,11 @@ import { useEffect, useRef, useState, type PointerEvent as RPointer } from 'reac
 import type { Site } from '@/lib/api';
 import { href, LOCALE_NAME, LOCALES, HTML_LANG, type Dict, type Locale } from '@/lib/i18n';
 import { AccessPanel } from './access';
+import { Flag } from './flag';
 import { Goal } from './goal';
 import { Logo } from './logo';
 
-type Text = Pick<Dict, 'uni' | 'short' | 'menu' | 'close' | 'search' | 'news' | 'contact' | 'appeal' | 'programs' | 'hotline' | 'ext' | 'a11y' | 'textSize' | 'contrast' | 'noImages' | 'reset' | 'readAloud' | 'stop' | 'sdg'>;
+type Text = Pick<Dict, 'uni' | 'short' | 'menu' | 'close' | 'search' | 'news' | 'contact' | 'appeal' | 'programs' | 'hotline' | 'ext' | 'a11y' | 'textSize' | 'contrast' | 'noImages' | 'reset' | 'readAloud' | 'stop' | 'sdg' | 'official'>;
 
 type Item = Site['menu'][number]['items'][number];
 
@@ -63,7 +64,7 @@ export function Header({ l, d, menu, hotline }: { l: Locale; d: Text; menu: Site
   const bare = path.replace(/^\/(uz|ru|en|cn)(?=\/|$)/, '') || '/';
   const itemHref = (i: Item) => href(l, i.url ?? `/${i.slug}`);
   const here = (i: Item) => bare === (i.url ?? `/${i.slug}`);
-  const direct = [{ to: '/dasturlar', name: d.programs }, { to: '/yangiliklar', name: d.news }, { to: '/aloqa', name: d.contact }];
+  const direct = [{ to: '/dasturlar', name: l === 'ru' ? 'Программы' : d.programs }, { to: '/yangiliklar', name: d.news }, { to: '/aloqa', name: d.contact }];
   const tel = `tel:${hotline.phone.replace(/\s/g, '')}`;
   const item = (s: Site['menu'][number], i: Item, cls: string) => (
     <Link href={itemHref(i)} prefetch={false} aria-current={here(i) ? 'page' : undefined} onClick={() => { close(); sheet.current?.close(); }}
@@ -78,18 +79,21 @@ export function Header({ l, d, menu, hotline }: { l: Locale; d: Text; menu: Site
     <div className="scrim fixed inset-0 z-30 bg-pine-deep/45" data-open={open ? '' : undefined} aria-hidden />
     <header ref={root} onPointerOver={over} onPointerLeave={leave} className="@container sticky top-0 z-40 border-b border-line bg-paper">
       <div className="on-dark bg-pine-deep text-sm text-white">
-        <div className="wrap flex min-h-10 items-center justify-between gap-4">
-          <a href={`tel:${hotline.phone.replace(/\s/g, '')}`} className="py-2 transition-colors hover:text-mint">
+        <div className="wrap flex min-h-10 items-center justify-between gap-2 sm:gap-4">
+          <div className="flex items-center gap-5">
+          <span className="flex items-center gap-2 whitespace-nowrap"><Flag className="h-3.5 w-7 rounded-[2px]" />{d.official}</span>
+          <a href={tel} className="hidden py-2 transition-colors hover:text-mint lg:block">
             <span className="hidden sm:inline">{d.hotline}: </span>{hotline.phone}<span className="hidden text-white/70 md:inline"> ({d.ext} {hotline.ext})</span>
           </a>
+          </div>
           <div className="flex items-center">
-            <button type="button" onClick={() => { setAccess(!access); close(); }} aria-expanded={access} className="flex min-h-10 items-center gap-1.5 px-3 transition-colors hover:text-mint">
+            <button type="button" onClick={() => { setAccess(!access); close(); }} aria-expanded={access} className="flex min-h-10 items-center gap-1.5 px-2 transition-colors hover:text-mint sm:px-3">
               <Eye size={17} aria-hidden /><span className="sr-only lg:not-sr-only">{d.a11y}</span>
             </button>
             <ul className="flex">
               {LOCALES.map((x) => (
-                <li key={x}><Link href={href(x, bare)} hrefLang={HTML_LANG[x]} lang={HTML_LANG[x]} title={LOCALE_NAME[x]} aria-label={LOCALE_NAME[x]} aria-current={x === l ? 'true' : undefined} prefetch={false}
-                  className={`grid min-h-10 min-w-9 place-items-center uppercase ${x === l ? 'font-semibold text-mint' : 'text-white/85 transition-colors hover:text-mint'}`}>{x === 'cn' ? '中文' : x}</Link></li>
+                <li key={x}><Link href={href(x, bare)} hrefLang={HTML_LANG[x]} lang={HTML_LANG[x]} title={LOCALE_NAME[x]} aria-label={x === 'cn' ? LOCALE_NAME[x] : `${x.toUpperCase()}, ${LOCALE_NAME[x]}`} aria-current={x === l ? 'true' : undefined} prefetch={false}
+                  className={`grid min-h-10 min-w-8 place-items-center uppercase sm:min-w-9 ${x === l ? 'font-semibold text-mint' : 'text-white/85 transition-colors hover:text-mint'}`}>{x === 'cn' ? '中文' : x}</Link></li>
               ))}
             </ul>
           </div>
@@ -99,7 +103,10 @@ export function Header({ l, d, menu, hotline }: { l: Locale; d: Text; menu: Site
       <div className="wrap flex min-h-18 items-stretch justify-between gap-6">
         <Link href={href(l, '/')} className="flex min-w-0 items-center gap-3 py-2">
           <Logo className="size-12 shrink-0" />
-          <span className="max-w-[17rem] font-display text-[0.95rem] leading-tight font-semibold sm:text-base @min-[77rem]:max-w-[13rem] @min-[77rem]:text-[0.95rem]">{d.uni}</span>
+          <span className="max-w-[17rem] font-display text-[0.95rem] leading-tight font-semibold sm:text-base @min-[77rem]:max-w-[13rem] @min-[77rem]:text-[0.95rem]">
+            {/* Ruscha to'liq nom kompyuter menyusi yoniga sig'maydi */}
+            {l === 'ru' ? <><span className="@min-[77rem]:sr-only">{d.uni}</span><span aria-hidden className="hidden text-xl @min-[77rem]:inline">{d.short}</span></> : d.uni}
+          </span>
         </Link>
         <nav aria-label={d.menu} className="hidden @min-[77rem]:block">
           <ul className="flex h-full">

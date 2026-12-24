@@ -193,6 +193,14 @@ export class PublicController {
   }
 
   /** sitemap.xml uchun */
+  /** Barcha e'lon qilingan sahifalarning nomi va joylashuvi: sayt xaritasi va tezkor havolalar uchun */
+  @Get('tree') @Header('cache-control', 'public, max-age=60')
+  async tree(@Lang() l: Locale) {
+    const rows = await this.db.select({ id: pages.id, slug: pages.slug, title: pages.title, parentId: pages.parentId, section: pages.sectionKey, url: pages.externalUrl })
+      .from(pages).where(eq(pages.status, 'published')).orderBy(pages.order);
+    return rows.map((p) => ({ ...p, title: pick(p.title, l) }));
+  }
+
   @Get('urls')
   async urls() {
     const [a, b, c, d] = await Promise.all([

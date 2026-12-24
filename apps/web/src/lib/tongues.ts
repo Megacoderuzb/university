@@ -1,9 +1,9 @@
-/** Universitetda dasturi bor xorijiy tillar: har biri o'z tilida salomlashadi */
+/** Universitetda dasturi bor tillar, har biri o'z nomi bilan */
 export const TONGUES = [
-  { code: 'en', name: 'English', hello: 'Hello', lang: 'en' }, { code: 'de', name: 'Deutsch', hello: 'Hallo', lang: 'de' },
-  { code: 'fr', name: 'Français', hello: 'Bonjour', lang: 'fr' }, { code: 'es', name: 'Español', hello: 'Hola', lang: 'es' },
-  { code: 'it', name: 'Italiano', hello: 'Ciao', lang: 'it' }, { code: 'ru', name: 'Русский', hello: 'Привет', lang: 'ru' },
-  { code: 'zh', name: '中文', hello: '你好', lang: 'zh-CN' }, { code: 'ja', name: '日本語', hello: 'こんにちは', lang: 'ja' },
-  { code: 'ko', name: '한국어', hello: '안녕하세요', lang: 'ko' }, { code: 'ar', name: 'العربية', hello: 'مرحبا', lang: 'ar' },
-  { code: 'tr', name: 'Türkçe', hello: 'Merhaba', lang: 'tr' },
+  { code: 'en', name: 'English', lang: 'en' }, { code: 'de', name: 'Deutsch', lang: 'de' },
+  { code: 'fr', name: 'Français', lang: 'fr' }, { code: 'es', name: 'Español', lang: 'es' },
+  { code: 'it', name: 'Italiano', lang: 'it' }, { code: 'ru', name: 'Русский', lang: 'ru' },
+  { code: 'zh', name: '中文', lang: 'zh-CN' }, { code: 'ja', name: '日本語', lang: 'ja' },
+  { code: 'ko', name: '한국어', lang: 'ko' }, { code: 'ar', name: 'العربية', lang: 'ar' },
+  { code: 'tr', name: 'Türkçe', lang: 'tr' },
 ];

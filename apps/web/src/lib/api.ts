@@ -44,3 +44,8 @@ export function loc(s: string): Locale { if (!isLocale(s)) notFound(); return s;
 export const str = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? '';
 export const pageNo = (v: string | string[] | undefined) => Math.min(10_000, Math.max(1, Number.parseInt(str(v), 10) || 1));
 export const site = (l: Locale) => api<Site>('/site', l);
+
+export type Node = { id: number; slug: string; title: string; parentId: number | null; section: string | null; url: string | null };
+export const tree = (l: Locale) => api<Node[]>('/tree', l);
+/** Berilgan sahifalardan borlarini, shu tartibda, joriy tildagi nomi bilan qaytaradi */
+export const pickPages = (all: Node[], slugs: string[]) => slugs.flatMap((s) => { const n = all.find((x) => x.slug === s); return n ? [{ title: n.title, to: n.url ?? `/${n.slug}` }] : []; });

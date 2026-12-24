@@ -14,7 +14,9 @@ export async function createApp(): Promise<NestFastifyApplication> {
   await mkdir(UPLOAD_ROOT, { recursive: true });
   const app = await NestFactory.create<NestFastifyApplication>(
     AppModule,
-    new FastifyAdapter({ trustProxy: config.TRUST_PROXY.split(','), bodyLimit: 2 * 1024 * 1024, genReqId: () => randomUUID() }),
+    new FastifyAdapter({ trustProxy: config.TRUST_PROXY.split(','), bodyLimit: 2 * 1024 * 1024, genReqId: () => randomUUID(),
+      // Eski saytdagi ayrim manzillar 100 belgidan (standart chegara) uzun
+      routerOptions: { maxParamLength: 500 } }),
     { logger: isProd ? ['error', 'warn', 'log'] : ['error', 'warn'] },
   );
   // Yuklangan fayl brauzerda sahifa sifatida ishga tushmasligi uchun CSP to'liq yopiq.

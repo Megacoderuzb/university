@@ -40,3 +40,18 @@ test('xodim lavozimi aynan shu bo‘linmadan olinadi', () => {
   const [p] = parsePeople(`<div class="student-list fac-staff-card"><a href="/teacher/7911"><img src="https://hemis.uzswlu.uz/a.jpg"></a><h5>OMONOV</h5><p>Umumiy kafedra: <strong>Stajer</strong></p><p>Ingliz filologiyasi fakulteti: <strong>Dekan muovini</strong></p></div>`, 'Ingliz filologiyasi fakulteti');
   assert.deepEqual(p, { id: 7911, name: 'OMONOV', photo: 'https://hemis.uzswlu.uz/a.jpg', position: 'Dekan muovini' });
 });
+
+test('öquv binolari kartalari va mahalliy video saqlanadi', () => {
+  const p = parsePage(`<section class="share-knowledge"><h2> Öquv binolari </h2><div class="card-details"><h3>Boş bino</h3><img src="/dream/a.jpg"><div class="contact-info"><p>Telefon </p><p>+998 71</p></div></div></section>`);
+  assert.equal(p.title, 'Öquv binolari');
+  assert.match(p.body, /<h2>Boş bino<\/h2><p><img src="https:\/\/uzswlu.uz\/dream\/a.jpg"[^>]*><\/p><p><strong>Telefon:<\/strong> \+998 71<\/p>/);
+  const v = parsePage(`<h1>Fransuz tili</h1><section class="course-content"><div class="blog-content"><iframe src="/backend/web/files/v.mp4"></iframe></div></section>`);
+  assert.match(v.body, /<a href="https:\/\/uzswlu.uz\/backend\/web\/files\/v.mp4"/);
+});
+
+test('röyxatdagi tashqi havola matnga tushadi', () => {
+  const p = parsePage(`<h1>Qonunlar</h1><section class="course-content"><div class="student-content"><h5><a href="https://lex.uz/docs/165079"> "Elektron hujjat"
+    Qonuni </a></h5></div><div class="student-content"><h5><a href="/buyruqlar">Buyruqlar</a></h5></div></section>`);
+  assert.deepEqual(p.children, [{ slug: 'buyruqlar', title: 'Buyruqlar' }]);
+  assert.match(p.body, /^<ul><li><a href="https:\/\/lex.uz\/docs\/165079"[^>]*>"Elektron hujjat" Qonuni<\/a><\/li><\/ul>$/);
+});

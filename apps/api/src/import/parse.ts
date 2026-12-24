@@ -9,6 +9,7 @@ export function absolute(href: string | undefined, base = ORIGIN): string | null
   if (!href || href.startsWith('#') || /^(javascript|data):/i.test(href)) return null;
   try {
     const u = new URL(href, base + '/');
+    if (u.host === 'www.uzswlu.uz') u.host = 'uzswlu.uz';
     const inner = u.host === new URL(ORIGIN).host && /\/page$/.test(u.pathname) ? u.searchParams.get('url') : null;
     return inner ? new URL(inner, ORIGIN).href : u.href;
   } catch { return null; }
@@ -44,9 +45,12 @@ export type RawPage = { title: string; body: string; children: { slug: string; t
 export function parsePage(html: string): RawPage {
   const $ = cheerio.load(html);
   $('script,style,header,footer,noscript').remove();
-  const title = txt($('h1').first().text());
+  const title = txt($('h1').first().text()) || txt($('section.share-knowledge h2').first().text());
   const col = $('section.course-content .col-lg-9').first();
   const main = col.length ? col : $('section.course-content').first();
+
+  // Saytning o'zidagi videofayllar iframe'da turadi: havolaga aylantiramiz
+  main.find('iframe[src$=".mp4"]').each((_, el) => { $(el).replaceWith($('<a>').attr('href', absolute($(el).attr('src')) ?? '').text('Video (MP4)')); });
 
   const staff: RawStaff[] = [];
   main.find('.instructor-box').each((_, el) => {
@@ -62,10 +66,25 @@ export function parsePage(html: string): RawPage {
 
   const children = main.find('.student-content h5 a').toArray()
     .map((a) => ({ slug: pageSlug($(a).attr('href')) ?? '', title: txt($(a).text()) })).filter((c) => c.slug && c.title);
+  // Ro'yxatdagi tashqi havolalar (lex.uz, magistr.uzswlu.uz, fayllar) bizda sahifa emas: matnga qo'shamiz
+  const outside = main.find('.student-content h5 a').toArray()
+    .map((a) => ({ url: pageSlug($(a).attr('href')) ? null : absolute($(a).attr('href')), title: txt($(a).text()) })).filter((c) => c.url && c.title);
+  const links = outside.length ? $('<div>').append($('<ul>').append(outside.map((c) => $('<li>').append($('<a>').attr('href', c.url!).text(c.title))[0]!))).html() ?? '' : '';
   const documents = main.find('.notify-item').toArray().map((el) => ({
     title: txt($(el).find('h6').text()) || 'Hujjat', url: absolute($(el).find('a[href]').attr('href')) ?? '',
   })).filter((d) => d.url);
-  const body = main.find('.blog-content').toArray().filter((el) => !$(el).closest('.grid-blog').length).map((el) => $(el).html() ?? '').join('');
+  // "Öquv binolari" sahifasidagi bino kartalari
+  const campus = $('section.share-knowledge .card-details').toArray().map((el) => {
+    const out = $('<div>').append($('<h2>').text(txt($(el).find('h3').first().text())));
+    const img = absolute($(el).find('img').attr('src'));
+    if (img) out.append($('<p>').append($('<img>').attr({ src: img, alt: txt($(el).find('h3').first().text()) })));
+    $(el).find('.contact-info').each((_, info) => {
+      const ps = $(info).find('p');
+      out.append($('<p>').append($('<strong>').text(txt(ps.eq(0).text()) + ':'), ' ', ps.eq(1).html() ?? ''));
+    });
+    return out.html() ?? '';
+  }).join('');
+  const body = campus + main.find('.blog-content').toArray().filter((el) => !$(el).closest('.grid-blog').length).map((el) => $(el).html() ?? '').join('') + links;
   return { title, body: tidyBody(body, title), children, documents, staff: staff.filter((s) => s.name) };
 }
 

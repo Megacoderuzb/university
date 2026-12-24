@@ -32,12 +32,13 @@
   "type": "module",
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "dev": "tsc -p tsconfig.json && (tsc -p tsconfig.json -w --preserveWatchOutput & node --env-file-if-exists=.env --watch dist/src/main.js)",
+    "dev": "node dev.mjs",
     "start": "node --env-file-if-exists=.env dist/src/main.js",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsc -p tsconfig.json && node --env-file-if-exists=.env dist/src/db/migrate.js",
     "db:seed": "tsc -p tsconfig.json && node --env-file-if-exists=.env dist/src/db/seed.js",
     "db:load": "tsc -p tsconfig.json && node --env-file-if-exists=.env dist/src/db/load.js",
+    "docs:fetch": "tsc -p tsconfig.json && node --env-file-if-exists=.env dist/src/import/fetch-docs.js",
     "import": "tsc -p tsconfig.json && node --env-file-if-exists=.env dist/src/import/import-site.js",
     "test": "tsc -p tsconfig.json && node --env-file-if-exists=.env --test --test-concurrency=1 dist/test/*.test.js",
     "typecheck": "tsc --noEmit"

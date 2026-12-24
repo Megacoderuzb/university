@@ -49,6 +49,8 @@ async function getAll(path: string): Promise<Partial<Record<Locale, string>>> {
 }
 
 const mediaCache = new Map<string, string>();
+/** Eski saytning o'zida ham yo'q fayllar */
+const dead = new Set<string>();
 /** Faylni o'zimizga ko'chiradi; imkoni bo'lmasa eski manzilni qoldiradi. */
 async function localize(url: string): Promise<string> {
   if (args['no-media'] || !/^https?:/.test(url) || !MEDIA_HOSTS.has(new URL(url).host)) return url;
@@ -58,10 +60,10 @@ async function localize(url: string): Promise<string> {
   try {
     const r = await request(url);
     const len = Number(r.headers.get('content-length') ?? 0);
-    if (!r.ok) warnings.push(`${r.status} ${url}`);
-    else if (len > 40 * 1024 * 1024) warnings.push(`juda katta (${Math.round(len / 1e6)} MB) ${url}`);
+    if (!r.ok) { warnings.push(`${r.status} ${url}`); if (r.status === 404) dead.add(url); }
+    else if (len > 100 * 1024 * 1024) { await r.body?.cancel(); warnings.push(`juda katta (${Math.round(len / 1e6)} MB) ${url}`); }
     else {
-      const m = await storeFile(db, Buffer.from(await r.arrayBuffer()), { originalName: decodeURIComponent(new URL(url).pathname.split('/').pop() ?? 'fayl'), sourceUrl: url });
+      const m = await storeFile(db, Buffer.from(await r.arrayBuffer()), { originalName: decodeURIComponent(new URL(url).pathname.split('/').pop() ?? 'fayl'), sourceUrl: url, legacyOffice: true });
       if (m) result = m.url; else warnings.push(`turi qabul qilinmadi ${url}`);
     }
   } catch (e) {
@@ -78,13 +80,17 @@ async function localizeHtml(html: string): Promise<string> {
   const $ = cheerio.load(html, null, false);
   for (const el of $('img').toArray()) {
     const u = absolute($(el).attr('src'));
-    if (u) $(el).attr('src', await localize(u)); else $(el).remove();
+    const src = u && (await localize(u));
+    if (src && !dead.has(u)) $(el).attr('src', src); else $(el).remove();
   }
   for (const el of $('a[href]').toArray()) {
     const href = $(el).attr('href');
     const inner = internalPath(href), abs = absolute(href);
     if (inner) $(el).attr('href', inner).removeAttr('target').removeAttr('rel');
-    else if (abs && MEDIA_HOSTS.has(new URL(abs).host) && /\/backend\//.test(abs)) $(el).attr('href', await localize(abs));
+    else if (abs && MEDIA_HOSTS.has(new URL(abs).host) && /\/backend\//.test(abs)) {
+      const url = await localize(abs);
+      if (dead.has(abs)) $(el).replaceWith($(el).contents()); else $(el).attr('href', url);
+    }
   }
   return $.html();
 }
@@ -110,22 +116,25 @@ async function importPages() {
       if (alias && alias !== item.slug) await db.insert(slugAliases).values({ alias, slug: item.slug }).onConflictDoNothing();
     }
   }
-  const seeded = await db.select({ id: pages.id, slug: pages.slug, url: pages.externalUrl }).from(pages);
+  const seeded = await db.select({ id: pages.id, slug: pages.slug, url: pages.externalUrl, title: pages.title }).from(pages);
   const queue: { slug: string; parentId: number | null; order: number; title?: I18n; depth: number }[] =
-    seeded.filter((p) => !p.url).map((p) => ({ slug: p.slug, parentId: null, order: 0, title: names.get(p.slug), depth: 0 }));
+    seeded.filter((p) => !p.url).map((p) => ({ slug: p.slug, parentId: null, order: 0, title: names.get(p.slug) ?? p.title, depth: 0 }));
   const seen = new Set(seeded.map((p) => p.slug));
   const skip = new Set(['yangiliklar', 'news', 'aloqa', 'brm', 'staff', 'fakultetlar-va-kafedralar']);
 
-  for (let job = queue.shift(); job; job = queue.shift()) {
+  const listed: { id: number; body: I18n; kids: { slug: string; title?: I18n }[] }[] = [];
+
+  const run = async (job: (typeof queue)[number]) => {
     const htmls = await getAll('/' + job.slug);
-    if (!htmls.uz) { warnings.push(`sahifa ochilmadi /${job.slug}`); continue; }
+    if (!htmls.uz) { warnings.push(`sahifa ochilmadi /${job.slug}`); return; }
     const src = Object.fromEntries(Object.entries(htmls).map(([l, h]) => [l, parsePage(h)])) as Partial<Record<Locale, RawPage>>;
     const uz = src.uz!;
     const title = { ...i18n((l) => src[l]?.title), ...job.title };
     const at = <T,>(l: Locale, key: 'children' | 'documents' | 'staff', i: number) => (src[l]?.[key].length === uz[key].length ? (src[l]![key][i] as T) : undefined);
     const documents: DocLink[] = [];
     for (const [i, d] of uz.documents.entries()) {
-      documents.push({ title: i18n((l) => at<{ title: string }>(l, 'documents', i)?.title), url: await localize(d.url) });
+      const url = await localize(d.url);
+      if (!dead.has(d.url)) documents.push({ title: i18n((l) => at<{ title: string }>(l, 'documents', i)?.title), url });
     }
     const staff: PersonCard[] = [];
     for (const [i, s] of uz.staff.entries()) {
@@ -141,12 +150,26 @@ async function importPages() {
       ...uz.children.map((c, i) => ({ slug: c.slug, title: i18n((l) => at<{ title: string }>(l, 'children', i)?.title) as I18n | undefined, i })),
       ...uz.staff.flatMap((s, i) => (s.href && /^\/[\w-]+$/.test(s.href) ? [{ slug: s.href.slice(1), title: undefined, i }] : [])),
     ];
+    listed.push({ id: row!.id, body, kids: kids.filter((k) => k.title && !skip.has(k.slug)) });
     for (const k of kids) {
       if (seen.has(k.slug) || skip.has(k.slug) || job.depth >= 4) continue;
       seen.add(k.slug);
       queue.push({ slug: k.slug, parentId: row!.id, order: k.i, title: k.title, depth: job.depth + 1 });
     }
     console.log(`sahifa /${job.slug}  (hujjat ${documents.length}, xodim ${staff.length}; navbatda ${queue.length})`);
+  };
+  // Oltitadan parallel: navbat ish davomida to'lib boradi
+  while (queue.length) await Promise.all(queue.splice(0, 6).map(run));
+
+  // Eski saytda bitta sahifa bir necha ro'yxatda turishi mumkin, bizda esa ota sahifa bitta:
+  // boshqa ota ostidagi sahifalarga matn ichida havola qoldiramiz.
+  const parent = new Map((await db.select({ slug: pages.slug, parentId: pages.parentId }).from(pages)).map((p) => [p.slug, p.parentId]));
+  for (const { id, body, kids } of listed) {
+    const other = kids.filter((k) => parent.has(k.slug) && parent.get(k.slug) !== id);
+    if (!other.length) continue;
+    const list = (l: Locale) => `<ul>${other.map((k) => cheerio.load('<li><a></a></li>', null, false)).map(($, i) => { $('a').attr('href', '/' + other[i]!.slug).text(other[i]!.title![l] ?? other[i]!.title!.uz ?? other[i]!.slug); return $.html(); }).join('')}</ul>`;
+    const next = Object.fromEntries(LOCALES.filter((l) => l === 'uz' || body[l] || other.some((k) => k.title![l])).map((l) => [l, (body[l] ?? body.uz ?? '') + list(l)]));
+    await db.update(pages).set({ body: next }).where(eq(pages.id, id));
   }
 }
 

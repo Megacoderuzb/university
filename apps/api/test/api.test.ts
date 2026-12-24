@@ -148,5 +148,7 @@ test('xato so‘rovlar 500 bermaydi', async () => {
   assert.equal((await call('GET', '/people/abc')).status, 400);
   assert.equal((await call('GET', '/posts?page=-1')).status, 400);
   assert.equal((await call('GET', '/pages/yoq')).status, 404);
+  const long = await call('GET', '/pages/' + 'a'.repeat(200));
+  assert.equal(long.status, 404); assert.doesNotMatch(JSON.stringify(long.body), /Cannot GET/); // yo'l topilgan, sahifa yo'q
   assert.equal((await call('POST', '/auth/login', { raw: Buffer.from('{bad'), headers: { 'content-type': 'application/json' } })).status, 400);
 });

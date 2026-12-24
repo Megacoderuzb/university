@@ -23,8 +23,10 @@ const status = z.enum(['draft', 'published']);
 const postSchema = z.object({
   slug: slug.optional(), kind: z.enum(['news', 'event', 'announcement']), title, body: i18nSchema, cover: localUrl.nullable(), status, publishedAt: z.coerce.date(),
 });
+// Eski saytdan ko'chgan ayrim manzillarda katta harf bor (/Tadbirlar)
+const pageSlug = z.string().regex(/^[\w-]+$/, 'Faqat lotin harflari, raqam va çiziqça').max(160);
 const pageSchema = z.object({
-  slug, sectionKey: z.string().max(40).nullable(), parentId: z.number().int().nullable(), externalUrl: localUrl.nullable(), title, body: i18nSchema,
+  slug: pageSlug, sectionKey: z.string().max(40).nullable(), parentId: z.number().int().nullable(), externalUrl: localUrl.nullable(), title, body: i18nSchema,
   documents: z.array(z.object({ title, url: localUrl })).max(200), order: z.number().int().min(0).max(10_000), status,
 });
 const listSchema = z.object({ page: z.coerce.number().int().min(1).max(10_000).default(1), q: z.string().trim().max(100).default('') });

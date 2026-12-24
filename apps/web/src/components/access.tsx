@@ -39,8 +39,8 @@ export function AccessPanel({ d, lang }: { d: Pick<Dict, 'textSize' | 'contrast'
     parts.forEach((t, i) => { const u = new SpeechSynthesisUtterance(t); u.voice = voice; u.lang = lang; if (i === parts.length - 1) u.onend = () => setTalking(false); s.speak(u); });
     setTalking(parts.length > 0);
   };
-  const b = 'min-h-11 rounded-md border px-4';
-  const on = 'border-pine bg-pine text-white', off = 'border-line hover:border-link';
+  const b = 'min-h-11 rounded-md border px-4 transition-colors duration-150';
+  const on = 'border-pine bg-pine text-white', off = 'border-line bg-paper hover:border-link hover:text-link active:bg-press';
   return (
     <div className="border-b border-line bg-mist">
       <div className="wrap flex flex-wrap items-center gap-2 py-3">

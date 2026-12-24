@@ -14,8 +14,8 @@ export default async function Faculties({ params }: LP) {
       <ul className="wrap divide-y divide-line pt-6">
         {list.map((f) => (
           <li key={f.slug} className="grid gap-x-12 gap-y-4 py-8 lg:grid-cols-[1fr_1.5fr]">
-            <h2 className="text-xl leading-snug font-semibold"><Link href={href(l, `/faculty/${f.slug}`)} className="hover:text-link">{f.name}</Link></h2>
-            <ul className="gap-x-10 sm:columns-2">{f.chairs.map((c) => <li key={c.slug} className="break-inside-avoid"><Link href={href(l, `/chair/${c.slug}`)} className="tlink block py-1.5 leading-snug">{c.name}</Link></li>)}</ul>
+            <h2 className="text-xl leading-snug font-semibold"><Link href={href(l, `/faculty/${f.slug}`)} className="qlink hover:text-link">{f.name}</Link></h2>
+            <ul className="gap-x-10 sm:columns-2">{f.chairs.map((c) => <li key={c.slug} className="break-inside-avoid"><Link href={href(l, `/chair/${c.slug}`)} className="row-link -mx-3 min-h-11 py-2 leading-snug">{c.name}</Link></li>)}</ul>
           </li>
         ))}
       </ul>

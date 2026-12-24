@@ -21,7 +21,7 @@ export function Crumbs({ l, d, items }: { l: Locale; d: Dict; items: { name: str
         {[{ name: d.home, to: '/' }, ...items].map((c, i) => (
           <li key={i} className="flex items-center gap-2">
             {i > 0 && <ChevronRight size={14} aria-hidden />}
-            {c.to ? <Link href={href(l, c.to)} className="hover:text-link hover:underline">{c.name}</Link> : <span>{c.name}</span>}
+            {c.to ? <Link href={href(l, c.to)} className="qlink hover:text-link">{c.name}</Link> : <span>{c.name}</span>}
           </li>
         ))}
       </ol>
@@ -53,12 +53,12 @@ export function PostCard({ p, l, lead }: { p: Post; l: Locale; lead?: boolean })
   return (
     <article className="group relative flex flex-col">
       <div className={`overflow-hidden rounded-lg bg-mist ${lead ? 'aspect-[16/10]' : 'aspect-[3/2]'}`}>
-        {p.cover ? <Img src={p.cover} alt="" sizes={lead ? '(min-width: 1024px) 640px, 100vw' : '(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw'} className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
+        {p.cover ? <Img src={p.cover} alt="" sizes={lead ? '(min-width: 1024px) 640px, 100vw' : '(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw'} className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:group-hover:scale-100" />
           : <div className="flex size-full items-end bg-pine p-5 font-display text-2xl font-semibold text-mint" aria-hidden>UzSWLU</div>}
       </div>
       <time dateTime={p.publishedAt} className="mt-4 text-sm text-muted">{date(l, p.publishedAt)}</time>
       <h3 className={`mt-1.5 font-semibold text-pretty break-words ${lead ? 'text-2xl leading-snug' : 'text-lg leading-snug'}`}>
-        <Link href={href(l, `/news/${p.slug}`)} className="group-hover:text-link after:absolute after:inset-0">{p.title}</Link>
+        <Link href={href(l, `/news/${p.slug}`)} className="underline decoration-transparent decoration-2 underline-offset-4 transition-colors duration-150 group-hover:text-link group-hover:decoration-current after:absolute after:inset-0">{p.title}</Link>
       </h3>
       {lead && p.excerpt && <p className="mt-2 line-clamp-3 text-muted">{p.excerpt}</p>}
     </article>
@@ -67,10 +67,10 @@ export function PostCard({ p, l, lead }: { p: Post; l: Locale; lead?: boolean })
 
 export function PersonRow({ m, l }: { m: Member & { unit?: string }; l: Locale }) {
   return (
-    <li className="relative flex items-center gap-4 py-1">
+    <li className="relative -mx-3 flex items-center gap-4 rounded-md px-3 py-2 transition-colors duration-150 has-[a]:hover:bg-tint has-[a]:active:bg-press">
       <Photo src={m.photo} />
       <div className="min-w-0">
-        <Link href={href(l, `/teacher/${m.id}`)} className="font-medium hover:text-link after:absolute after:inset-0">{m.name}</Link>
+        <Link href={href(l, `/teacher/${m.id}`)} className="font-medium transition-colors after:rounded-md hover:text-link after:absolute after:inset-0">{m.name}</Link>
         {(m.position || m.unit) && <p className="text-sm text-muted">{[m.position, m.unit].filter(Boolean).join(', ')}</p>}
       </div>
     </li>
@@ -93,8 +93,8 @@ export function DocList({ docs, d }: { docs: { title: string; url: string }[]; d
           const local = x.url.startsWith('/uploads/');
           return (
             <li key={i}>
-              <a href={x.url} target="_blank" rel="noopener noreferrer" className="group flex items-center justify-between gap-6 py-3.5">
-                <span className="group-hover:text-link">{x.title}</span>
+              <a href={x.url} target="_blank" rel="noopener noreferrer" className="row-link -mx-3 min-h-13 py-3">
+                <span className="min-w-0">{x.title}</span>
                 <span className="flex shrink-0 items-center gap-2 text-sm text-link">{local ? <><Download size={16} aria-hidden /> {d.download}</> : <><ExternalLink size={16} aria-hidden /> {d.open}</>}</span>
               </a>
             </li>

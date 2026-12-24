@@ -30,7 +30,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
         <aside className="on-dark flex flex-col bg-pine-deep text-white lg:sticky lg:top-0 lg:h-dvh">
           <Link href="/" className="hidden px-6 py-6 font-display text-lg font-semibold lg:block">ÖzDJTU sayti</Link>
           <nav className="flex overflow-x-auto lg:flex-1 lg:flex-col lg:px-3">
-            {items.map(({ to, name, icon: I }) => <Link key={to} href={to} aria-current={here?.to === to ? 'page' : undefined} className={`flex min-h-12 shrink-0 items-center gap-3 px-4 lg:rounded-md lg:px-3 ${here?.to === to ? 'bg-pine font-medium text-mint' : 'hover:bg-pine'}`}><I size={18} aria-hidden />{name}</Link>)}
+            {items.map(({ to, name, icon: I }) => <Link key={to} href={to} aria-current={here?.to === to ? 'page' : undefined} className={`flex min-h-12 shrink-0 items-center gap-3 px-4 lg:rounded-md lg:px-3 ${here?.to === to ? 'bg-pine font-medium text-mint' : 'transition-colors duration-150 hover:bg-pine'}`}><I size={18} aria-hidden />{name}</Link>)}
           </nav>
           <div className="hidden p-6 text-sm lg:block"><p>{me.fullName}</p><button type="button" className="mt-2 flex min-h-11 items-center gap-2 hover:text-mint" onClick={() => call('POST', '/auth/logout').finally(() => { location.href = '/admin/kirish'; })}><LogOut size={16} aria-hidden />Çiqiş</button></div>
         </aside>

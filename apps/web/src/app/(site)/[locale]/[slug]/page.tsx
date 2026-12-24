@@ -48,7 +48,7 @@ export default async function ContentPage({ params }: P) {
           {p.children.length > 0 && (
             <nav aria-label={d.subpages} className="mb-12 max-w-[70ch]">
               <ul className="divide-y divide-line border-y border-line">
-                {p.children.map((c) => <li key={c.slug}><Link href={href(l, c.url ?? `/${c.slug}`)} className="flex min-h-13 items-center justify-between gap-4 py-3 font-medium hover:text-link">{c.title}<ChevronRight size={18} aria-hidden className="shrink-0 text-link" /></Link></li>)}
+                {p.children.map((c) => <li key={c.slug}><Link href={href(l, c.url ?? `/${c.slug}`)} className="row-link -mx-3 min-h-13 py-3 font-medium">{c.title}<ChevronRight size={18} aria-hidden className="go" /></Link></li>)}
               </ul>
             </nav>
           )}
@@ -62,7 +62,7 @@ export default async function ContentPage({ params }: P) {
             <ul className="border-l border-line text-[0.95rem]">
               {section.items.map((i) => {
                 const on = i.slug === p.slug;
-                return <li key={i.slug}><Link href={href(l, i.url ?? `/${i.slug}`)} aria-current={on ? 'page' : undefined} className={`-ml-px block border-l-2 py-1.5 pl-4 leading-snug ${on ? 'border-link font-semibold text-link' : 'border-transparent hover:text-link'}`}>{i.title}</Link></li>;
+                return <li key={i.slug}><Link href={href(l, i.url ?? `/${i.slug}`)} aria-current={on ? 'page' : undefined} className={`-ml-px block rounded-r-md border-l-2 py-1.5 pr-2 pl-4 leading-snug transition-colors duration-150 ${on ? 'border-link font-semibold text-link' : 'border-transparent hover:border-link/40 hover:bg-tint hover:text-link active:bg-press'}`}>{i.title}</Link></li>;
               })}
             </ul>
           </nav>

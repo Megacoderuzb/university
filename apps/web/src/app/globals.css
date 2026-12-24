@@ -12,6 +12,9 @@
   --color-pine-deep: #072b26;
   --color-link: #0a6b5c;
   --color-mint: #2be0ac;
+  /* Hover foni: istalgan fon ustida ishlaydi */
+  --color-tint: color-mix(in srgb, var(--color-link) 10%, transparent);
+  --color-press: color-mix(in srgb, var(--color-link) 20%, transparent);
   --font-sans: 'Onest Variable', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
   --font-display: 'Geologica Variable', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
 }
@@ -26,8 +29,29 @@
   [hidden] { display: none !important; }
 }
 
-@utility btn { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-5 py-2.5 font-medium transition-colors disabled:opacity-60; }
-@utility tlink { @apply text-link underline decoration-link/35 underline-offset-4 hover:decoration-link; }
+/*
+ * Interaktiv holatlar uchun yagona qoidalar. Yangi havola qo'shganda shulardan birini oling:
+ *   row-link   ro'yxatdagi qator (menyu, hujjat, kafedra): yumshoq fon, .go o'qi suriladi
+ *   card-link  alohida karta: chegara va soya, .go o'qi suriladi
+ *   qlink      matn ichidagi sokin havola: chizig'i paydo bo'ladi
+ *   tlink      doim chizilgan havola
+ *   nav-top    yuqori menyu: pastidan chiziq o'sadi
+ * hover faqat sichqonchali qurilmada ishlaydi (Tailwind 4), sensorli ekranda bosish holati (active) bor.
+ */
+@utility row-link { @apply flex items-center justify-between gap-4 rounded-md px-3 transition-colors duration-150 hover:bg-tint hover:text-link focus-visible:bg-tint active:bg-press; }
+@utility card-link { @apply rounded-lg border border-line bg-paper transition-[border-color,box-shadow,color] duration-200 hover:border-link hover:text-link hover:shadow-[0_8px_24px_-12px_rgb(7_43_38/0.35)] active:bg-tint; }
+@utility qlink { @apply underline decoration-transparent decoration-1 underline-offset-4 transition-colors duration-150 hover:decoration-current active:decoration-current; }
+@utility nav-top {
+  @apply relative flex items-center gap-1 px-2.5 font-medium whitespace-nowrap transition-colors duration-150 hover:text-link;
+  &::after { content: ''; @apply absolute inset-x-2.5 -bottom-px h-[3px] origin-left scale-x-0 bg-link transition-transform duration-200; }
+  &:is([aria-expanded='true'], [aria-current]) { @apply text-link; }
+  &:is([aria-expanded='true'], [aria-current])::after { @apply scale-x-100; }
+  @media (hover: hover) { &:hover::after { @apply scale-x-100; } }
+}
+@utility icon-btn { @apply grid size-11 place-items-center rounded-md transition-colors duration-150 hover:bg-tint hover:text-link active:bg-press; }
+
+@utility btn { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-5 py-2.5 font-medium transition-[color,background-color,border-color,scale] duration-150 active:scale-[0.98] disabled:opacity-60; }
+@utility tlink { @apply text-link transition-colors duration-150 underline decoration-link/35 underline-offset-4 hover:decoration-link; }
 
 @layer components {
   .wrap { @apply mx-auto w-full max-w-[80rem] px-5 sm:px-8; }
@@ -35,7 +59,9 @@
   .h-sec { @apply text-[clamp(1.5rem,2.6vw,2.15rem)] leading-tight font-semibold tracking-[-0.015em]; }
   .btn-main { @apply btn bg-pine text-white hover:bg-pine-deep; }
   .btn-mint { @apply btn bg-mint text-pine-deep hover:bg-white; }
-  .btn-line { @apply btn border border-line bg-paper hover:border-link hover:text-link; }
+  .btn-line { @apply btn border border-line bg-paper hover:border-link hover:bg-tint hover:text-link; }
+  .go { @apply shrink-0 text-link transition-transform duration-200; }
+  @media (hover: hover) { :is(.row-link, .card-link, .tlink):hover .go { transform: translateX(4px); } }
   .field { @apply block min-h-11 w-full rounded-md border border-[#8fa39c] bg-paper px-3.5 py-2.5 text-ink placeholder:text-[#6b7f78]; }
   .label { @apply mb-1.5 block text-sm font-medium; }
 }
@@ -67,6 +93,25 @@ html[data-contrast] {
 }
 html[data-noimg] :is(main, header) img { visibility: hidden; }
 
+/* Ochiladigan menyu paneli va yon oyna */
+html:has(dialog[open]) { overflow: hidden; }
+.mega { visibility: hidden; opacity: 0; transition: opacity 0.16s ease, visibility 0s 0.16s; }
+.mega[data-open] { visibility: visible; opacity: 1; transition-delay: 0s; }
+.scrim { visibility: hidden; opacity: 0; transition: opacity 0.2s ease, visibility 0s 0.2s; }
+.scrim[data-open] { visibility: visible; opacity: 1; transition-delay: 0s; }
+.sheet { transform: translateX(100%); transition: transform 0.26s cubic-bezier(0.2, 0.7, 0.2, 1), overlay 0.26s allow-discrete, display 0.26s allow-discrete; }
+.sheet[open] { transform: none; }
+@starting-style { .sheet[open] { transform: translateX(100%); } }
+.sheet::backdrop { background: rgb(7 43 38 / 0); transition: background-color 0.26s, overlay 0.26s allow-discrete, display 0.26s allow-discrete; }
+.sheet[open]::backdrop { background: rgb(7 43 38 / 0.55); }
+@starting-style { .sheet[open]::backdrop { background: rgb(7 43 38 / 0); } }
+.fold { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 0.22s ease, visibility 0s 0.22s; }
+.fold[data-open] { grid-template-rows: 1fr; visibility: visible; transition-delay: 0s; }
+.fold > * { min-height: 0; overflow: hidden; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after, ::backdrop { transition-duration: 0.01ms !important; }
+}
 @media (prefers-reduced-motion: no-preference) {
   .word-in { animation: word-in 0.45s cubic-bezier(0.2, 0.7, 0.2, 1); }
   @keyframes word-in { from { opacity: 0; transform: translateY(0.18em); } }

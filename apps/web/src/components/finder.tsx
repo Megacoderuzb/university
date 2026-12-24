@@ -30,7 +30,7 @@ export function Finder({ l, d, programs }: { l: Locale; d: Text; programs: Progr
               {TONGUES.map((x) => (
                 <label key={x.code} className="cursor-pointer">
                   <input type="radio" name="tongue" value={x.code} checked={x.code === code} onChange={() => setCode(x.code)} className="peer sr-only" />
-                  <span lang={x.lang} className="block rounded-md border border-white/30 px-3.5 py-2 transition-colors peer-checked:border-mint peer-checked:bg-mint peer-checked:text-pine-deep peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-mint hover:border-mint">{x.name}</span>
+                  <span lang={x.lang} className="block rounded-md border border-white/30 px-3.5 py-2 transition-colors peer-checked:border-mint peer-checked:bg-mint peer-checked:text-pine-deep peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-mint hover:border-mint active:bg-mint/20">{x.name}</span>
                 </label>
               ))}
             </div>

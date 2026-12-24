@@ -10,3 +10,4 @@ next-env.d.ts
 coverage/
 deploy/certs/
 backup/
+apps/web/AGENTS.md

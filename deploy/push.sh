@@ -2,7 +2,7 @@
 # shellcheck disable=SC2029  # DIR ataylab lokal tomonda ochiladi
 # Kompyuterdan (Git Bash) serverga yuklaydi va hammasini ishga tushiradi.
 #   bash deploy/push.sh root@SERVER
-# Kontent (backup/, 230 MB) faqat birinchi marta yuboriladi. Serverdagi .env saqlanadi.
+# Kontent (backup/, 56 MB) faqat birinchi marta yuboriladi. Serverdagi .env saqlanadi.
 set -euo pipefail
 TARGET="${1:?Ishlatish: bash deploy/push.sh root@SERVER}"
 DIR="${REMOTE_DIR:-/opt/uzswlu-web}"

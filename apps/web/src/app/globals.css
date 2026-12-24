@@ -10,6 +10,8 @@
   --color-paper: #ffffff;
   --color-pine: #0b3d36;
   --color-pine-deep: #072b26;
+  /* mint bilan 4.58:1, text-white/75 bilan 5.19:1 (WCAG AA). Bundan ochroq qilinsa mint o'tmaydi */
+  --color-footer: #1c5c51;
   --color-link: #0a6b5c;
   --color-mint: #2be0ac;
   /* Hover foni: istalgan fon ustida ishlaydi */
@@ -20,7 +22,7 @@
 }
 
 @layer base {
-  html { font-size: calc(100% * var(--text-scale, 1)); scroll-padding-top: 6rem; }
+  html { font-size: calc(100% * var(--text-scale, 1)); scroll-padding-top: 7rem; }
   body { @apply bg-paper text-ink font-sans antialiased; }
   h1, h2, h3 { @apply font-display text-balance; }
   :focus-visible { outline: 3px solid var(--color-link); outline-offset: 2px; border-radius: 2px; }
@@ -42,7 +44,7 @@
 @utility card-link { @apply rounded-lg border border-line bg-paper transition-[border-color,box-shadow,color] duration-200 hover:border-link hover:text-link hover:shadow-[0_8px_24px_-12px_rgb(7_43_38/0.35)] active:bg-tint; }
 @utility qlink { @apply underline decoration-transparent decoration-1 underline-offset-4 transition-colors duration-150 hover:decoration-current active:decoration-current; }
 @utility nav-top {
-  @apply relative flex items-center gap-1 px-2.5 font-medium whitespace-nowrap transition-colors duration-150 hover:text-link;
+  @apply relative flex items-center gap-1 px-2.5 text-[0.9375rem] font-medium whitespace-nowrap transition-colors duration-150 hover:text-link;
   &::after { content: ''; @apply absolute inset-x-2.5 -bottom-px h-[3px] origin-left scale-x-0 bg-link transition-transform duration-200; }
   &:is([aria-expanded='true'], [aria-current]) { @apply text-link; }
   &:is([aria-expanded='true'], [aria-current])::after { @apply scale-x-100; }
@@ -89,8 +91,10 @@
 /* Maxsus imkoniyatlar */
 html[data-contrast] {
   --color-ink: #000; --color-muted: #000; --color-line: #000; --color-mist: #fff; --color-link: #00329e;
-  --color-pine: #000; --color-pine-deep: #000; --color-mint: #ffe600;
+  --color-pine: #000; --color-pine-deep: #000; --color-footer: #000; --color-mint: #ffe600;
 }
+/* Ovoz chiqarib o'qilayotgan xatboshi */
+[data-reading] { background: color-mix(in srgb, var(--color-mint) 28%, transparent); box-shadow: 0 0 0 0.35rem color-mix(in srgb, var(--color-mint) 28%, transparent); border-radius: 2px; }
 html[data-noimg] :is(main, header) img { visibility: hidden; }
 
 /* Ochiladigan menyu paneli va yon oyna */

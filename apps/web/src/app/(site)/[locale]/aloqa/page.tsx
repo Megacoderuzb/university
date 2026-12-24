@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { MapPin } from 'lucide-react';
+import { MapPin, Send } from 'lucide-react';
 import { PageHead } from '@/components/ui';
 import { loc, site, type LP } from '@/lib/api';
-import { dict, href } from '@/lib/i18n';
+import { dict, href, RECTOR_BOT } from '@/lib/i18n';
 
 export const generateMetadata = async ({ params }: LP): Promise<Metadata> => ({ title: dict(loc((await params).locale)).contact });
 
@@ -28,7 +28,10 @@ export default async function Contact({ params }: LP) {
         <aside className="space-y-10">
           <section><h2 className="mb-2 text-xl font-semibold">{d.hotline}</h2><p><a className="tlink" href={`tel:${s.hotline.phone.replace(/\s/g, '')}`}>{s.hotline.phone}</a></p><p className="text-muted">{d.ext}: {s.hotline.ext}</p></section>
           <section><h2 className="mb-2 text-xl font-semibold">{d.emails}</h2><ul className="space-y-1.5">{s.emails.map((e) => <li key={e}><a className="tlink" href={`mailto:${e}`}>{e}</a></li>)}</ul></section>
-          <Link href={href(l, '/murojaat')} className="btn-main w-full">{d.appeal}</Link>
+          <div className="grid gap-2">
+            <Link href={href(l, '/murojaat')} className="btn-main">{d.appeal}</Link>
+            <a href={RECTOR_BOT} target="_blank" rel="noopener noreferrer" className="btn-line"><Send size={17} aria-hidden />{d.bot}</a>
+          </div>
         </aside>
       </div>
     </>

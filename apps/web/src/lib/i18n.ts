@@ -4,6 +4,9 @@ export const isLocale = (s: string): s is Locale => (LOCALES as readonly string[
 export const HTML_LANG: Record<Locale, string> = { uz: 'uz', ru: 'ru', en: 'en', cn: 'zh-CN' };
 export const LOCALE_NAME: Record<Locale, string> = { uz: 'Özbekça', ru: 'Русский', en: 'English', cn: '中文' };
 
+/** Rektorga murojaat boti */
+export const RECTOR_BOT = 'https://t.me/rektorga_xabar_bot';
+
 /** Ichki havolaga til prefiksini qo'shadi (uz — prefikssiz) */
 export function href(l: Locale, path: string): string {
   if (!path.startsWith('/') || path.startsWith('/uploads/') || l === 'uz') return path;
@@ -22,7 +25,7 @@ const uz = {
   uni: 'Özbekiston davlat jahon tillari universiteti', short: 'ÖzDJTU',
   menu: 'Menyu', close: 'Yopiş', search: 'Qidiruv', searchPh: 'Sahifa, yangilik yoki xodim ismi', find: 'Topiş', nothing: 'Hech narsa topilmadi. Boşqa söz bilan qidirib köring.', minChars: 'Kamida ikkita harf yozing.',
   skip: 'Asosiy matnga ötiş', news: 'Yangiliklar', events: 'Tadbirlar', announcements: 'E’lonlar', allNews: 'Barça yangiliklar', allAnn: 'Barça e’lonlar', more: 'Boşqa xabarlar', noPosts: 'Hozirça xabar yöq.',
-  contact: 'Aloqa', appeal: 'Murojaat yuboriş', home: 'Boş sahifa', hotline: 'Işonç telefoni', ext: 'içki raqam',
+  contact: 'Aloqa', appeal: 'Murojaat yuboriş', bot: 'Rektorga Telegram’da yoziş', home: 'Boş sahifa', hotline: 'Işonç telefoni', ext: 'içki raqam',
   heroPick: 'Tilni tanlang', heroAll: 'Barça ta’lim dasturlari', programsIn: 'dastur', admission: 'Qabul 2026/2027',
   programs: 'Ta’lim dasturlari', bachelor: 'Bakalavriat', master: 'Magistratura', day: 'kunduzgi', evening: 'keçki', external: 'sirtqi', all: 'Hammasi', level: 'Bosqiç', form: 'Ta’lim şakli', language: 'Til', noPrograms: 'Bu şartlarga mos dastur yöq.',
   faculties: 'Fakultetlar', facultiesAll: 'Fakultetlar va kafedralar', chairs: 'Kafedralar', chairsN: 'kafedra', chair: 'Kafedra', faculty: 'Fakultet', staffT: 'Professor-öqituvçilar va xodimlar', staffPh: 'Ism yoki familiya', leaders: 'Rahbariyat', people: 'Xodimlar', email: 'Elektron poçta', positions: 'Lavozimlari',
@@ -33,6 +36,7 @@ const uz = {
   address: 'Manzil', phone: 'Telefon', map: 'Xaritada oçiş', buildings: 'Öquv binolari', emails: 'Poçta manzillari', state: 'Davlat ramzlari', flag: 'Bayroq', emblem: 'Gerb', anthem: 'Madhiya', privacy: 'Maxfiylik siyosati', social: 'Ijtimoiy tarmoqlar', rights: 'Materiallardan foydalanganda uzswlu.uz manbasini körsating.',
   official: 'Rasmiy veb-sayt', heroSub: '1949-yildan buyon til mutaxassislari, tarjimonlar, jurnalistlar va pedagoglarni tayyorlaydi.', forApplicants: 'Abituriyentlarga', forStudents: 'Talabalarga', forStaff: 'Professor-öqituvçi va xodimlarga', forIntl: 'Xalqaro talabalarga', programsLead: 'Öqimoqçi bölgan tilingizni tanlang, unga oid yönalişlar körsatiladi.', research: 'Ilm-fan va xalqaro reytinglar', qsText: 'QS World University Rankings by Subject 2026', linguistics: 'Lingvistika', modernLangs: 'Zamonaviy tillar', place: 'örin', openData: 'Oçiq ma’lumotlar', openDataText: 'Universitet faoliyatiga oid oçiq ma’lumotlar bir joyda. Bunday ma’lumotlarni joylaştiriş talablari Özbekiston Respublikasi Prezidentining 2021-yil 16-iyundagi PF-6247-son Farmoni va “Davlat hokimiyati va boşqaruvi organlari faoliyatining oçiqligi töğrisida”gi Qonunda belgilangan.', basis: 'Huquqiy asos', siteMap: 'Sayt xaritasi', otherPages: 'Boşqa sahifalar', useful: 'Foydali havolalar', govPortal: 'Hukumat portali', myGov: 'Yagona interaktiv davlat xizmatlari portali', ministry: 'Oliy ta’lim, fan va innovatsiyalar vazirligi', lex: 'Qonunçilik ma’lumotlari milliy bazasi', dataGov: 'Oçiq ma’lumotlar portali', share: 'Ulaşiş', copyLink: 'Havolani nusxalaş', copied: 'Nusxalandi', print: 'Çop etiş',
   a11y: 'Maxsus imkoniyatlar', textSize: 'Matn ölçami', contrast: 'Yuqori kontrast', noImages: 'Rasmlarsiz', reset: 'Asliga qaytariş', readAloud: 'Ovoz çiqarib öqiş', stop: 'Töxtatiş',
+  pause: 'Pauza', resume: 'Davom ettiriş', speed: 'Tezlik', slow: 'Sekin', normal: 'Oddiy', fast: 'Tez', reading: 'Matn öqilmoqda', paused: 'Öqiş pauzada', stopped: 'Öqiş töxtatildi', finished: 'Matn öqib böldi', noVoice: 'Bu brauzerda özbekça ovoz yöq. Microsoft Edge brauzerida oçib köring.', voiceError: 'Ovozni işga tuşirib bölmadi. Qayta urinib köring yoki Microsoft Edge brauzerida oçing.',
 };
 export type Dict = typeof uz;
 
@@ -40,7 +44,7 @@ const ru: Dict = {
   uni: 'Узбекистанский государственный университет мировых языков', short: 'УзГУМЯ',
   menu: 'Меню', close: 'Закрыть', search: 'Поиск', searchPh: 'Страница, новость или имя сотрудника', find: 'Найти', nothing: 'Ничего не найдено. Попробуйте другое слово.', minChars: 'Введите не менее двух букв.',
   skip: 'Перейти к содержанию', news: 'Новости', events: 'Мероприятия', announcements: 'Объявления', allNews: 'Все новости', allAnn: 'Все объявления', more: 'Другие материалы', noPosts: 'Пока материалов нет.',
-  contact: 'Контакты', appeal: 'Подать обращение', home: 'Главная', hotline: 'Телефон доверия', ext: 'внутр.',
+  contact: 'Контакты', appeal: 'Подать обращение', bot: 'Написать ректору в Telegram', home: 'Главная', hotline: 'Телефон доверия', ext: 'внутр.',
   heroPick: 'Выберите язык', heroAll: 'Все программы обучения', programsIn: 'программ', admission: 'Приём 2026/2027',
   programs: 'Программы обучения', bachelor: 'Бакалавриат', master: 'Магистратура', day: 'дневная', evening: 'вечерняя', external: 'заочная', all: 'Все', level: 'Ступень', form: 'Форма обучения', language: 'Язык', noPrograms: 'Нет программ с такими условиями.',
   faculties: 'Факультеты', facultiesAll: 'Факультеты и кафедры', chairs: 'Кафедры', chairsN: 'кафедр', chair: 'Кафедра', faculty: 'Факультет', staffT: 'Преподаватели и сотрудники', staffPh: 'Имя или фамилия', leaders: 'Руководство', people: 'Сотрудники', email: 'Электронная почта', positions: 'Должности',
@@ -51,12 +55,13 @@ const ru: Dict = {
   address: 'Адрес', phone: 'Телефон', map: 'Открыть на карте', buildings: 'Учебные корпуса', emails: 'Адреса почты', state: 'Государственные символы', flag: 'Флаг', emblem: 'Герб', anthem: 'Гимн', privacy: 'Политика конфиденциальности', social: 'Социальные сети', rights: 'При использовании материалов указывайте источник uzswlu.uz.',
   official: 'Официальный сайт', heroSub: 'С 1949 года готовит лингвистов, переводчиков, журналистов и педагогов.', forApplicants: 'Абитуриентам', forStudents: 'Студентам', forStaff: 'Преподавателям и сотрудникам', forIntl: 'Иностранным студентам', programsLead: 'Выберите язык, который хотите изучать, и увидите подходящие направления.', research: 'Наука и международные рейтинги', qsText: 'QS World University Rankings by Subject 2026', linguistics: 'Лингвистика', modernLangs: 'Современные языки', place: 'место', openData: 'Открытые данные', openDataText: 'Открытые данные о деятельности университета в одном месте. Требования к размещению таких данных установлены Указом Президента Республики Узбекистан № УП-6247 от 16 июня 2021 года и Законом «Об открытости деятельности органов государственной власти и управления».', basis: 'Правовая основа', siteMap: 'Карта сайта', otherPages: 'Другие страницы', useful: 'Полезные ссылки', govPortal: 'Правительственный портал', myGov: 'Единый портал интерактивных государственных услуг', ministry: 'Министерство высшего образования, науки и инноваций', lex: 'Национальная база данных законодательства', dataGov: 'Портал открытых данных', share: 'Поделиться', copyLink: 'Скопировать ссылку', copied: 'Скопировано', print: 'Печать',
   a11y: 'Специальные возможности', textSize: 'Размер текста', contrast: 'Высокий контраст', noImages: 'Без изображений', reset: 'Сбросить', readAloud: 'Прочитать вслух', stop: 'Остановить',
+  pause: 'Пауза', resume: 'Продолжить', speed: 'Скорость', slow: 'Медленно', normal: 'Обычная', fast: 'Быстро', reading: 'Текст читается', paused: 'Чтение на паузе', stopped: 'Чтение остановлено', finished: 'Чтение завершено', noVoice: 'В этом браузере нет голоса для этого языка. Попробуйте открыть сайт в Microsoft Edge.', voiceError: 'Не удалось включить голос. Попробуйте ещё раз или откройте сайт в Microsoft Edge.',
 };
 const en: Dict = {
   uni: 'Uzbekistan State World Languages University', short: 'UzSWLU',
   menu: 'Menu', close: 'Close', search: 'Search', searchPh: 'Page, news or staff name', find: 'Search', nothing: 'Nothing found. Try another word.', minChars: 'Type at least two letters.',
   skip: 'Skip to content', news: 'News', events: 'Events', announcements: 'Announcements', allNews: 'All news', allAnn: 'All announcements', more: 'More stories', noPosts: 'Nothing here yet.',
-  contact: 'Contact', appeal: 'Send an appeal', home: 'Home', hotline: 'Hotline', ext: 'ext.',
+  contact: 'Contact', appeal: 'Send an appeal', bot: 'Message the rector on Telegram', home: 'Home', hotline: 'Hotline', ext: 'ext.',
   heroPick: 'Choose a language', heroAll: 'All degree programs', programsIn: 'programs', admission: 'Admission 2026/2027',
   programs: 'Degree programs', bachelor: 'Bachelor’s', master: 'Master’s', day: 'full-time', evening: 'evening', external: 'part-time', all: 'All', level: 'Level', form: 'Study mode', language: 'Language', noPrograms: 'No programs match these filters.',
   faculties: 'Faculties', facultiesAll: 'Faculties and departments', chairs: 'Departments', chairsN: 'departments', chair: 'Department', faculty: 'Faculty', staffT: 'Academic and administrative staff', staffPh: 'First or last name', leaders: 'Leadership', people: 'Staff', email: 'Email', positions: 'Positions',
@@ -67,12 +72,13 @@ const en: Dict = {
   address: 'Address', phone: 'Phone', map: 'Open in maps', buildings: 'Buildings', emails: 'Email addresses', state: 'State symbols', flag: 'Flag', emblem: 'Emblem', anthem: 'Anthem', privacy: 'Privacy policy', social: 'Social media', rights: 'Please credit uzswlu.uz when using these materials.',
   official: 'Official website', heroSub: 'Educating linguists, translators, journalists and teachers since 1949.', forApplicants: 'For applicants', forStudents: 'For students', forStaff: 'For faculty and staff', forIntl: 'For international students', programsLead: 'Choose the language you want to study to see the matching programs.', research: 'Research and international rankings', qsText: 'QS World University Rankings by Subject 2026', linguistics: 'Linguistics', modernLangs: 'Modern Languages', place: 'place', openData: 'Open data', openDataText: 'Open data on the university’s work in one place. The requirements for such data are set by Presidential Decree No. UP-6247 of 16 June 2021 and the Law on the Openness of Activities of State Authorities and Administration.', basis: 'Legal basis', siteMap: 'Site map', otherPages: 'Other pages', useful: 'Useful links', govPortal: 'Government portal', myGov: 'Single portal of interactive public services', ministry: 'Ministry of Higher Education, Science and Innovation', lex: 'National legislation database', dataGov: 'Open data portal', share: 'Share', copyLink: 'Copy link', copied: 'Copied', print: 'Print',
   a11y: 'Accessibility', textSize: 'Text size', contrast: 'High contrast', noImages: 'Hide images', reset: 'Reset', readAloud: 'Read aloud', stop: 'Stop',
+  pause: 'Pause', resume: 'Resume', speed: 'Speed', slow: 'Slow', normal: 'Normal', fast: 'Fast', reading: 'Reading aloud', paused: 'Reading paused', stopped: 'Reading stopped', finished: 'Finished reading', noVoice: 'This browser has no voice for this language. Try opening the site in Microsoft Edge.', voiceError: 'The voice could not start. Try again or open the site in Microsoft Edge.',
 };
 const cn: Dict = {
   uni: '乌兹别克斯坦国立世界语言大学', short: 'UzSWLU',
   menu: '菜单', close: '关闭', search: '搜索', searchPh: '页面、新闻或教职工姓名', find: '搜索', nothing: '未找到结果，请换一个关键词。', minChars: '请至少输入两个字符。',
   skip: '跳到正文', news: '新闻', events: '活动', announcements: '公告', allNews: '全部新闻', allAnn: '全部公告', more: '更多内容', noPosts: '暂无内容。',
-  contact: '联系我们', appeal: '提交诉求', home: '首页', hotline: '热线电话', ext: '分机',
+  contact: '联系我们', appeal: '提交诉求', bot: '通过 Telegram 致信校长', home: '首页', hotline: '热线电话', ext: '分机',
   heroPick: '选择语言', heroAll: '全部专业', programsIn: '个专业', admission: '2026/2027 招生',
   programs: '专业设置', bachelor: '本科', master: '硕士', day: '全日制', evening: '夜校', external: '函授', all: '全部', level: '层次', form: '学习形式', language: '语言', noPrograms: '没有符合条件的专业。',
   faculties: '学院', facultiesAll: '学院与教研室', chairs: '教研室', chairsN: '个教研室', chair: '教研室', faculty: '学院', staffT: '教职工', staffPh: '姓名', leaders: '领导', people: '教职工', email: '电子邮箱', positions: '职务',
@@ -83,6 +89,7 @@ const cn: Dict = {
   address: '地址', phone: '电话', map: '在地图中打开', buildings: '教学楼', emails: '邮箱地址', state: '国家象征', flag: '国旗', emblem: '国徽', anthem: '国歌', privacy: '隐私政策', social: '社交媒体', rights: '转载请注明来源 uzswlu.uz。',
   official: '官方网站', heroSub: '自1949年起培养语言学家、翻译、记者和教师。', forApplicants: '申请人', forStudents: '在校学生', forStaff: '教职工', forIntl: '国际学生', programsLead: '选择您想学习的语言，查看相应专业。', research: '科研与国际排名', qsText: '2026年QS世界大学学科排名', linguistics: '语言学', modernLangs: '现代语言', place: '名', openData: '开放数据', openDataText: '本页汇集大学工作的公开数据。此类数据的公开要求由乌兹别克斯坦共和国总统2021年6月16日第UP-6247号令及《国家权力和管理机关活动公开法》规定。', basis: '法律依据', siteMap: '网站地图', otherPages: '其他页面', useful: '相关链接', govPortal: '政府门户网站', myGov: '国家互动服务统一门户', ministry: '高等教育、科学与创新部', lex: '国家立法数据库', dataGov: '开放数据门户', share: '分享', copyLink: '复制链接', copied: '已复制', print: '打印',
   a11y: '无障碍', textSize: '字号', contrast: '高对比度', noImages: '隐藏图片', reset: '重置', readAloud: '朗读', stop: '停止',
+  pause: '暂停', resume: '继续', speed: '语速', slow: '慢', normal: '正常', fast: '快', reading: '正在朗读', paused: '朗读已暂停', stopped: '朗读已停止', finished: '朗读完毕', noVoice: '此浏览器没有该语言的语音，请尝试使用 Microsoft Edge 打开。', voiceError: '无法启动语音，请重试或使用 Microsoft Edge 打开。',
 };
 const dicts: Record<Locale, Dict> = { uz, ru, en, cn };
 export const dict = (l: Locale): Dict => dicts[l];

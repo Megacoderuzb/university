@@ -11,4 +11,6 @@ coverage/
 deploy/uzswlu-web.caddy
 backup/
 backups/
+.local/
+_to_delete/
 apps/web/AGENTS.md

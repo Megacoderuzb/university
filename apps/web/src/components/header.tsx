@@ -1,16 +1,17 @@
 'use client';
-import { ChevronDown, ExternalLink, Eye, Menu, Phone, Search, X } from 'lucide-react';
+import { ChevronDown, ExternalLink, Eye, Menu, Phone, Search, Send, X } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useRef, useState, type PointerEvent as RPointer } from 'react';
+import { useEffect, useRef, useState, type ComponentProps, type PointerEvent as RPointer } from 'react';
 import type { Site } from '@/lib/api';
-import { href, LOCALE_NAME, LOCALES, HTML_LANG, type Dict, type Locale } from '@/lib/i18n';
+import { href, LOCALE_NAME, LOCALES, HTML_LANG, RECTOR_BOT, type Dict, type Locale } from '@/lib/i18n';
 import { AccessPanel } from './access';
+import { keepSelection } from './reader';
 import { Flag } from './flag';
 import { Goal } from './goal';
 import { Logo } from './logo';
 
-type Text = Pick<Dict, 'uni' | 'short' | 'menu' | 'close' | 'search' | 'news' | 'contact' | 'appeal' | 'programs' | 'hotline' | 'ext' | 'a11y' | 'textSize' | 'contrast' | 'noImages' | 'reset' | 'readAloud' | 'stop' | 'sdg' | 'official'>;
+type Text = ComponentProps<typeof AccessPanel>['d'] & Pick<Dict, 'uni' | 'short' | 'menu' | 'close' | 'search' | 'news' | 'contact' | 'appeal' | 'bot' | 'programs' | 'hotline' | 'a11y' | 'sdg' | 'official'>;
 
 type Item = Site['menu'][number]['items'][number];
 
@@ -79,33 +80,33 @@ export function Header({ l, d, menu, hotline }: { l: Locale; d: Text; menu: Site
     <div className="scrim fixed inset-0 z-30 bg-pine-deep/45" data-open={open ? '' : undefined} aria-hidden />
     <header ref={root} onPointerOver={over} onPointerLeave={leave} className="@container sticky top-0 z-40 border-b border-line bg-paper">
       <div className="on-dark bg-pine-deep text-sm text-white">
-        <div className="wrap flex min-h-10 items-center justify-between gap-2 sm:gap-4">
-          <div className="flex items-center gap-5">
-          <span className="flex items-center gap-2 whitespace-nowrap"><Flag className="h-3.5 w-7 rounded-[2px]" />{d.official}</span>
-          <a href={tel} className="hidden py-2 transition-colors hover:text-mint lg:block">
-            <span className="hidden sm:inline">{d.hotline}: </span>{hotline.phone}<span className="hidden text-white/70 md:inline"> ({d.ext} {hotline.ext})</span>
-          </a>
+        <div className="wrap flex min-h-11 items-center justify-between gap-2 sm:gap-4 lg:min-h-8">
+          <div className="flex min-w-0 items-center gap-5">
+          <span className="flex min-w-0 items-center gap-2 text-xs leading-tight sm:text-sm sm:whitespace-nowrap"><Flag className="h-3.5 w-7 shrink-0 rounded-[2px]" />{d.official}</span>
+          <a href={tel} className="hidden py-1 whitespace-nowrap transition-colors hover:text-mint lg:block">{d.hotline}: {hotline.phone}</a>
+          <a href={RECTOR_BOT} target="_blank" rel="noopener noreferrer" className="hidden items-center gap-1.5 py-1 whitespace-nowrap transition-colors hover:text-mint @min-[77rem]:flex"><Send size={15} aria-hidden />{d.bot}</a>
           </div>
-          <div className="flex items-center">
-            <button type="button" onClick={() => { setAccess(!access); close(); }} aria-expanded={access} className="flex min-h-10 items-center gap-1.5 px-2 transition-colors hover:text-mint sm:px-3">
-              <Eye size={17} aria-hidden /><span className="sr-only lg:not-sr-only">{d.a11y}</span>
+          <div className="flex shrink-0 items-center">
+            <button type="button" onMouseDown={keepSelection} onClick={() => { setAccess(!access); close(); }} aria-expanded={access} className="flex min-h-11 min-w-11 items-center justify-center gap-1.5 px-2 transition-colors hover:text-mint sm:px-3 lg:min-h-8">
+              <Eye size={17} aria-hidden /><span className="sr-only lg:not-sr-only lg:whitespace-nowrap">{d.a11y}</span>
             </button>
             <ul className="flex">
               {LOCALES.map((x) => (
                 <li key={x}><Link href={href(x, bare)} hrefLang={HTML_LANG[x]} lang={HTML_LANG[x]} title={LOCALE_NAME[x]} aria-label={x === 'cn' ? LOCALE_NAME[x] : `${x.toUpperCase()}, ${LOCALE_NAME[x]}`} aria-current={x === l ? 'true' : undefined} prefetch={false}
-                  className={`grid min-h-10 min-w-8 place-items-center uppercase sm:min-w-9 ${x === l ? 'font-semibold text-mint' : 'text-white/85 transition-colors hover:text-mint'}`}>{x === 'cn' ? '中文' : x}</Link></li>
+                  className={`grid min-h-11 min-w-9 place-items-center uppercase sm:min-w-11 lg:min-h-8 lg:min-w-9 ${x === l ? 'font-semibold text-mint' : 'text-white/85 transition-colors hover:text-mint'}`}>{x === 'cn' ? '中文' : x}</Link></li>
               ))}
             </ul>
           </div>
         </div>
       </div>
-      {access && <AccessPanel d={d} lang={HTML_LANG[l]} />}
-      <div className="wrap flex min-h-18 items-stretch justify-between gap-6">
-        <Link href={href(l, '/')} className="flex min-w-0 items-center gap-3 py-2">
-          <Logo className="size-12 shrink-0" />
-          <span className="max-w-[17rem] font-display text-[0.95rem] leading-tight font-semibold sm:text-base @min-[77rem]:max-w-[13rem] @min-[77rem]:text-[0.95rem]">
-            {/* Ruscha to'liq nom kompyuter menyusi yoniga sig'maydi */}
-            {l === 'ru' ? <><span className="@min-[77rem]:sr-only">{d.uni}</span><span aria-hidden className="hidden text-xl @min-[77rem]:inline">{d.short}</span></> : d.uni}
+      {access && <AccessPanel d={d} />}
+      <div className="wrap flex min-h-14 items-stretch justify-between gap-4 @min-[77rem]:min-h-15 @min-[77rem]:gap-6">
+        <Link href={href(l, '/')} className="flex min-w-0 items-center gap-2.5 py-1">
+          <Logo className="size-10 shrink-0" />
+          {/* To'liq nom ikki qatorga sig'magan joyda (telefon, ruscha kompyuter menyusi) qisqasi ko'rinadi */}
+          <span className="max-w-[16rem] font-display text-sm leading-tight font-semibold">
+            <span className={`sr-only @min-[34rem]:not-sr-only ${l === 'ru' ? '@min-[77rem]:sr-only' : ''}`}>{d.uni}</span>
+            <span aria-hidden className={`text-lg @min-[34rem]:hidden ${l === 'ru' ? '@min-[77rem]:inline' : ''}`}>{d.short}</span>
           </span>
         </Link>
         <nav aria-label={d.menu} className="hidden @min-[77rem]:block">
@@ -116,7 +117,7 @@ export function Header({ l, d, menu, hotline }: { l: Locale; d: Text; menu: Site
                   onKeyDown={(e) => { if (e.key === 'ArrowDown') { e.preventDefault(); pinned.current = true; setOpen(s.key); requestAnimationFrame(() => requestAnimationFrame(() => document.querySelector<HTMLElement>(`#menu-${s.key} a`)?.focus())); } }}>
                   {s.title}<ChevronDown size={16} aria-hidden className={`transition-transform duration-200 ${open === s.key ? 'rotate-180' : ''}`} />
                 </button>
-                <div id={`menu-${s.key}`} data-open={open === s.key ? '' : undefined} className="mega absolute inset-x-0 top-full max-h-[calc(100dvh-8rem)] overflow-y-auto overscroll-contain bg-paper shadow-[0_24px_48px_-24px_rgb(7_43_38/0.45)]">
+                <div id={`menu-${s.key}`} data-open={open === s.key ? '' : undefined} className="mega absolute inset-x-0 top-full max-h-[calc(100dvh-6.5rem)] overflow-y-auto overscroll-contain bg-paper shadow-[0_24px_48px_-24px_rgb(7_43_38/0.45)]">
                   <div className="wrap grid grid-cols-[13rem_1fr] gap-x-8 py-8">
                     <p className="font-display text-2xl leading-tight font-semibold text-balance">{s.key === 'sdg' ? d.sdg : s.title}</p>
                     <ul className="grid auto-cols-fr grid-flow-col gap-x-4 border-l border-line pl-5" style={{ gridTemplateRows: `repeat(${Math.ceil(s.items.length / 3)}, auto)` }}>
@@ -131,7 +132,7 @@ export function Header({ l, d, menu, hotline }: { l: Locale; d: Text; menu: Site
         </nav>
         <div className="flex shrink-0 items-center gap-1">
           <Link href={href(l, '/qidiruv')} aria-label={d.search} className="icon-btn"><Search size={21} aria-hidden /></Link>
-          <Link href={href(l, '/murojaat')} className="btn-main ml-1 hidden whitespace-nowrap @min-[48rem]:inline-flex">{d.appeal}</Link>
+          <Link href={href(l, '/murojaat')} className="btn-main ml-1 hidden min-h-10 py-1.5 whitespace-nowrap @min-[48rem]:inline-flex">{d.appeal}</Link>
           <button type="button" data-menu-button aria-haspopup="dialog" aria-label={d.menu} onClick={() => { setFold(null); setAccess(false); sheet.current?.showModal(); }} className="icon-btn @min-[77rem]:hidden"><Menu aria-hidden /></button>
         </div>
       </div>
@@ -159,6 +160,7 @@ export function Header({ l, d, menu, hotline }: { l: Locale; d: Text; menu: Site
         </nav>
         <div className="grid shrink-0 gap-2 border-t border-line p-4 pb-[max(1rem,env(safe-area-inset-bottom))] landscape:grid-cols-2 landscape:p-3">
           <Link href={href(l, '/murojaat')} onClick={() => sheet.current?.close()} className="btn-main">{d.appeal}</Link>
+          <a href={RECTOR_BOT} target="_blank" rel="noopener noreferrer" className="btn-line px-3"><Send size={17} aria-hidden />{d.bot}</a>
           <a href={tel} className="btn-line px-3 whitespace-nowrap"><Phone size={17} aria-hidden />{hotline.phone}</a>
         </div>
       </div>

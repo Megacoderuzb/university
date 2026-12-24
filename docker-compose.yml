@@ -15,11 +15,14 @@ x-api: &api
     PUBLIC_ORIGIN: ${SITE_URL:-https://${SITE_DOMAIN}}
     APPEALS_KEY: ${APPEALS_KEY:?.env faylida APPEALS_KEY yozing}
     INTERNAL_KEY: ${INTERNAL_KEY:?.env faylida INTERNAL_KEY yozing}
+    NODE_OPTIONS: --max-old-space-size=256
 
 services:
   db:
     <<: *base
     image: postgres:17-alpine
+    command: [postgres, -c, shared_buffers=64MB, -c, max_connections=40]
+    mem_limit: 384m
     environment: { POSTGRES_USER: uzswlu, POSTGRES_DB: uzswlu, POSTGRES_PASSWORD: "${DB_PASSWORD}" }
     volumes: [db:/var/lib/postgresql/data]
     healthcheck: { test: ["CMD-SHELL", "pg_isready -U uzswlu -h 127.0.0.1"], interval: 5s, retries: 30 }
@@ -35,28 +38,22 @@ services:
 
   api:
     <<: *api
+    mem_limit: 512m
     depends_on: { init: { condition: service_completed_successfully } }
     volumes: [uploads:/data/uploads]
     ports: ["127.0.0.1:${API_PORT:-4030}:4000"]
     healthcheck: { test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4000/v1/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"], interval: 5s, retries: 30 }
 
-  # Eski xabarlar rasmi va hujjatlarni eski saytdan orqa fonda yuklab oladi (4 GB dan ortiq), tugagach to'xtaydi
-  files:
-    <<: *api
-    profiles: [files]
-    restart: "no"
-    depends_on: { init: { condition: service_completed_successfully } }
-    volumes: [uploads:/data/uploads]
-    command: ["node", "dist/src/import/fetch-docs.js"]
-
   web:
     <<: *base
     build: { context: ., dockerfile: apps/web/Dockerfile }
+    mem_limit: 512m
     depends_on: { api: { condition: service_healthy } }
     environment:
       SITE_URL: ${SITE_URL:-https://${SITE_DOMAIN}}
       INTERNAL_KEY: ${INTERNAL_KEY}
       NOINDEX: ${NOINDEX:-}
+      NODE_OPTIONS: --max-old-space-size=256
     ports: ["127.0.0.1:${WEB_PORT:-3030}:3000"]
     healthcheck: { test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/robots.txt').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"], interval: 5s, retries: 30 }
 

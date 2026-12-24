@@ -10,8 +10,7 @@
     "db:migrate": "npm run db:migrate -w @uzswlu/api",
     "db:seed": "npm run db:seed -w @uzswlu/api",
     "db:load": "npm run db:load -w @uzswlu/api",
-    "docs:fetch": "npm run docs:fetch -w @uzswlu/api",
     "import": "npm run import -w @uzswlu/api --",
-    "test": "npm run test -w @uzswlu/api"
+    "test": "npm run test -w @uzswlu/web && npm run test -w @uzswlu/api"
   }
 }

@@ -6,6 +6,7 @@ import '../../globals.css';
 import { AccessRestore } from '@/components/access';
 import { Footer } from '@/components/footer';
 import { Header } from '@/components/header';
+import { Reader } from '@/components/reader';
 import { loc, site } from '@/lib/api';
 import { dict, href, HTML_LANG, LOCALES } from '@/lib/i18n';
 
@@ -35,6 +36,7 @@ export default async function Layout({ children, params }: P) {
         <Header l={l} d={d} menu={s.menu} hotline={s.settings.hotline} />
         <main id="main" tabIndex={-1} className="outline-none">{children}</main>
         <Footer l={l} d={d} s={s.settings} />
+        <Reader d={d} />
       </body>
     </html>
   );

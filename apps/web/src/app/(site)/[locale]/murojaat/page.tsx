@@ -15,7 +15,7 @@ export default async function Reception({ params }: LP) {
         <p className="mt-4 max-w-[65ch] leading-relaxed">{t.intro}</p>
         <p className="mt-2 max-w-[65ch]">{t.hotline} <a className="tlink whitespace-nowrap" href={`tel:${h.phone.replace(/\s/g, '')}`}>{h.phone}</a></p>
       </PageHead>
-      <div className="wrap pt-10"><AppealDesk l={l} t={t} /></div>
+      <div className="wrap pt-10"><AppealDesk l={l} t={t} bot={dict(l).bot} /></div>
     </>
   );
 }

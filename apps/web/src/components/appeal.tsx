@@ -1,9 +1,9 @@
 'use client';
-import { Copy } from 'lucide-react';
+import { Copy, Send } from 'lucide-react';
 import Link from 'next/link';
 import { useRef, useState, type FormEvent, type ReactNode } from 'react';
 import type { AppealText } from '@/lib/appeal-text';
-import { date, href, type Locale } from '@/lib/i18n';
+import { date, href, RECTOR_BOT, type Locale } from '@/lib/i18n';
 
 type Done = { number: number; code: string; dueAt: string };
 type Status = { number: number; status: keyof AppealText['states']; createdAt: string; dueAt: string; answer: string | null };
@@ -13,12 +13,13 @@ async function post(url: string, body: unknown): Promise<{ status: number; data:
   return { status: r.status, data: await r.json().catch(() => null) };
 }
 
-export function AppealDesk({ l, t }: { l: Locale; t: AppealText }) {
+export function AppealDesk({ l, t, bot }: { l: Locale; t: AppealText; bot: string }) {
   const [tab, setTab] = useState<'send' | 'track'>('send');
   return (
     <div>
-      <div className="mb-8 flex gap-2">
+      <div className="mb-8 flex flex-wrap gap-2">
         {(['send', 'track'] as const).map((k) => <button key={k} type="button" aria-pressed={tab === k} onClick={() => setTab(k)} className={tab === k ? 'btn-main' : 'btn-line'}>{t[k]}</button>)}
+        <a href={RECTOR_BOT} target="_blank" rel="noopener noreferrer" className="btn-line"><Send size={17} aria-hidden />{bot}</a>
       </div>
       {/* Yozilgan matn yo'qolmasligi uchun forma yashiriladi, o'chirilmaydi */}
       <div hidden={tab !== 'send'}><SendForm l={l} t={t} /></div>

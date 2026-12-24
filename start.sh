@@ -30,10 +30,6 @@ URL="https://$SITE"
 [ $LOCAL = 0 ] || { URL="http://localhost:$WEB_PORT"; export SITE_URL="$URL"; }
 [ -f backup/content.sql ] || echo "! backup/content.sql yo'q: sayt kontentsiz ochiladi"
 
-# Eski rasm va hujjatlar uchun joy yetarlimi
-FREE="$(df -Pk . | awk 'NR==2 {print int($4 / 1048576)}')"
-FILES=1; if [ "$FREE" -lt 12 ]; then FILES=0; echo "! Diskda $FREE GB joy bor, 12 GB kerak: eski rasm va hujjatlar yuklanmaydi"; fi
-
 mkdir -p backups
 # Konteyner ichidagi oddiy foydalanuvchi o'qiy olsin
 [ ! -d backup ] || chmod -R a+rX backup 2>/dev/null || true
@@ -47,7 +43,6 @@ done
 curl -fsS -o /dev/null -m 20 "http://127.0.0.1:$WEB_PORT/" || { docker compose logs --tail=40 web api; die "Sayt javob bermayapti"; }
 curl -fsS -o /dev/null -m 20 "http://127.0.0.1:$API_PORT/v1/health" || die "API javob bermayapti"
 echo "✓ Sayt va API ishlayapti"
-[ $FILES = 0 ] || { docker compose --profile files up -d --no-deps files >/dev/null 2>&1 || true; echo "✓ Eski rasm va hujjatlar orqa fonda yuklanmoqda: docker compose logs -f files"; }
 
 render() {
   sed -e "s|{\$SITE_DOMAIN}|$SITE|g" -e "s|{\$BACK_DOMAIN}|$BACK|g" \

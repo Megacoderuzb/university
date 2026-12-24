@@ -38,7 +38,6 @@
     "db:migrate": "tsc -p tsconfig.json && node --env-file-if-exists=.env dist/src/db/migrate.js",
     "db:seed": "tsc -p tsconfig.json && node --env-file-if-exists=.env dist/src/db/seed.js",
     "db:load": "tsc -p tsconfig.json && node --env-file-if-exists=.env dist/src/db/load.js",
-    "docs:fetch": "tsc -p tsconfig.json && node --env-file-if-exists=.env dist/src/import/fetch-docs.js",
     "import": "tsc -p tsconfig.json && node --env-file-if-exists=.env dist/src/import/import-site.js",
     "test": "tsc -p tsconfig.json && node --env-file-if-exists=.env --test --test-concurrency=1 dist/test/*.test.js",
     "typecheck": "tsc --noEmit"

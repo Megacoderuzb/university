@@ -7,5 +7,6 @@ node_modules
 .git
 backup
 backups
+.local
 _to_delete
 .env

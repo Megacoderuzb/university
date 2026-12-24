@@ -15,6 +15,8 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   const l = loc((await params).locale), d = dict(l), path = (await headers()).get('x-path') ?? '/';
   return {
     alternates: { canonical: href(l, path), languages: { ...Object.fromEntries(LOCALES.map((x) => [HTML_LANG[x], href(x, path)])), 'x-default': path }, types: { 'application/rss+xml': [{ url: `/rss/${l}`, title: d.news }] } },
+    // Sinov domenida qidiruvga chiqmasin (asl sayt nusxasi bo'lib ko'rinmasin)
+    robots: process.env.NOINDEX ? { index: false, follow: false } : undefined,
     metadataBase: new URL(process.env.SITE_URL ?? 'http://localhost:3000'),
     title: { default: d.uni, template: `%s | ${d.short}` }, description: d.aboutText,
     icons: { icon: '/logo.webp' }, openGraph: { siteName: d.uni, type: 'website', images: ['/campus-1200.webp'] },

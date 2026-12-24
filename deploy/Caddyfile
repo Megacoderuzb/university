@@ -1,0 +1,43 @@
+# Sayt va backend. HTTPS sertifikatni Caddy o'zi oladi.
+# start.sh buni ichki Caddy'ga beradi yoki serverdagi mavjud Caddy'ga qo'shadi.
+{$SITE_DOMAIN} {
+	encode zstd gzip
+	header -Server
+	request_body {
+		max_size 26MB
+	}
+	handle /api/* {
+		uri replace /api/ /v1/ 1
+		reverse_proxy {$API_UPSTREAM} {
+			header_up -X-Internal-Key
+		}
+	}
+	handle /uploads/* {
+		reverse_proxy {$API_UPSTREAM}
+	}
+	handle {
+		reverse_proxy {$WEB_UPSTREAM}
+	}
+}
+
+{$BACK_DOMAIN} {
+	encode zstd gzip
+	header {
+		-Server
+		Strict-Transport-Security "max-age=31536000"
+		X-Robots-Tag "noindex"
+	}
+	request_body {
+		max_size 26MB
+	}
+	redir / /v1/health
+	@backend path /v1/* /uploads/*
+	handle @backend {
+		reverse_proxy {$API_UPSTREAM} {
+			header_up -X-Internal-Key
+		}
+	}
+	handle {
+		respond 404
+	}
+}

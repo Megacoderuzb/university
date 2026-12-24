@@ -5,11 +5,33 @@ uzswlu.uz ning yangi versiyasi: Next.js 16 (sayt va admin panel), NestJS 12 (API
 ```
 apps/web   sayt (uz, ru, en, cn) va /admin
 apps/api   API, murojaatlar, eski saytdan import
-deploy     nginx sozlamasi
+start.sh   hammasini bitta buyruq bilan ishga tushiradi (Docker)
+deploy     serverga yuklash skripti va Caddy sozlamasi
 backup     ko‘chirilgan kontent (baza nusxasi va fayllar), git’ga kirmaydi
 ```
 
-## Kompyuterda ishga tushirish
+## Bitta buyruq bilan ishga tushirish (Docker)
+
+**DNS (bir marta):** `university.abduvaxobov.uz` va `back.university.abduvaxobov.uz` uchun server IP’siga A yozuv qo‘shing.
+
+**Serverga yuklash va ishga tushirish**, kompyuterdan Git Bash’da:
+
+```
+bash deploy/push.sh root@SERVER
+```
+
+Kod `/opt/uzswlu-web` ga tushadi va `start.sh` o‘zi: kalit va parollarni yaratadi (`.env`), bazani ochib kontentni yuklaydi, API va saytni yig‘ib ishga tushiradi, HTTPS’ni sozlaydi, oxirida admin login va parolini ko‘rsatadi. Keyingi yangilanishlar ham shu buyruq: baza, fayllar va `.env` saqlanadi.
+
+- Server ichida qayta ishga tushirish: `cd /opt/uzswlu-web && bash start.sh`
+- Shu kompyuterda sinash (Docker Desktop, Git Bash): `bash start.sh --local`, sayt http://localhost:3030
+- Serverda Caddy allaqachon ishlayotgan bo‘lsa, `start.sh` unga `/etc/caddy/uzswlu-web.caddy` faylini va bitta `import` qatorini qo‘shadi. 80/443 bo‘sh bo‘lsa, o‘zining Caddy’sini yoqadi.
+- `back.` domenida API (`/v1/...`) va fayllar (`/uploads/...`) ochiladi. Sayt o‘z domenidagi `/api` orqali ishlaydi: login cookie’si begona domenga chiqmaydi, CORS kerak emas.
+- Domenni almashtirish: `.env` da `SITE_DOMAIN` va `BACK_DOMAIN` ni o‘zgartirib, `bash start.sh`. Rasmiy domenda `NOINDEX=` ni bo‘sh qoldiring, aks holda sayt Google’da chiqmaydi.
+- Eski xabarlar rasmi va hujjatlar (4 GB dan ortiq) orqa fonda yuklanadi: `docker compose logs -f files`
+- Baza nusxasi har kuni `backups/` ga tushadi, 14 kun saqlanadi. `uploads` hajmi va `.env` dagi `APPEALS_KEY` ni alohida zaxiralang: kalit yo‘qolsa, murojaatlarni o‘qib bo‘lmaydi.
+- Birinchi kirishdan keyin admin hisobida ikki bosqichli kirishni yoqing va `.env` dagi `ADMIN_PASSWORD` ni bo‘shating.
+
+## Dasturchi uchun: Docker’siz ishga tushirish
 
 Kerak: Node.js 22+, PostgreSQL 16+.
 
@@ -29,19 +51,6 @@ Kerak: Node.js 22+, PostgreSQL 16+.
 - **Diqqat:** `--only=pages` va `--only=units` admin panelda qilingan tahrirlarni eski sayt matni bilan almashtiradi. Xabarlar esa ustidan yozilmaydi.
 
 - Ko‘chmagan fayllar ro‘yxati: `backup/kochmagan-fayllar.txt`. Undagi katta videolar hali eski saytga havola. Domen yangi saytga o‘tishidan oldin ularni YouTube’ga joylab, havolasini admin panelda almashtiring.
-
-## Serverga qo‘yish
-
-`.env.example` ni `.env` qilib to‘ldiring, sertifikatlarni `deploy/certs` ga qo‘ying, so‘ng:
-
-```
-docker compose up -d --build
-docker compose exec api node dist/src/db/seed.js
-```
-
-- Baza va `uploads` hajmini har kuni zaxiralang.
-- `APPEALS_KEY` ni alohida, xavfsiz joyda saqlang. U yo‘qolsa, murojaatlarni o‘qib bo‘lmaydi.
-- Birinchi kirishdan keyin admin hisobida ikki bosqichli kirishni yoqing va `.env` dan `ADMIN_PASSWORD` ni o‘chiring.
 
 ## Tekshirish
 

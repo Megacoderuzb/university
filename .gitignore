@@ -8,6 +8,7 @@ uploads/
 *.tsbuildinfo
 next-env.d.ts
 coverage/
-deploy/certs/
+deploy/uzswlu-web.caddy
 backup/
+backups/
 apps/web/AGENTS.md

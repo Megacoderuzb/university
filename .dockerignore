@@ -5,3 +5,7 @@ node_modules
 **/.env
 **/uploads
 .git
+backup
+backups
+_to_delete
+.env

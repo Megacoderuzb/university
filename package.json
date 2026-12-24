@@ -1,0 +1,15 @@
+{
+  "name": "uzswlu-web",
+  "private": true,
+  "workspaces": ["apps/*"],
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev:api": "npm run dev -w @uzswlu/api",
+    "dev:web": "npm run dev -w @uzswlu/web",
+    "build": "npm run build -w @uzswlu/api && npm run build -w @uzswlu/web",
+    "db:migrate": "npm run db:migrate -w @uzswlu/api",
+    "db:seed": "npm run db:seed -w @uzswlu/api",
+    "import": "npm run import -w @uzswlu/api --",
+    "test": "npm run test -w @uzswlu/api"
+  }
+}

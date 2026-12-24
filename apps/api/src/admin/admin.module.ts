@@ -1,0 +1,167 @@
+import {
+  BadRequestException, Body, ConflictException, Controller, Delete, Get, HttpCode, Inject, Ip, Module, NotFoundException, Param, ParseIntPipe,
+  ParseUUIDPipe, Patch, Post, Query, Req, UseGuards,
+} from '@nestjs/common';
+import { count, desc, eq, ilike } from 'drizzle-orm';
+import type { MultipartFile } from '@fastify/multipart';
+import { z } from 'zod';
+import { AuthGuard, Roles, User, type AuthedRequest } from '../auth/auth.guard.js';
+import { passwordSchema } from '../auth/auth.module.js';
+import { hashPassword, type SessionUser } from '../auth/auth.service.js';
+import { AuditService } from '../common/audit.service.js';
+import { i18nSchema, Zod } from '../common/http.js';
+import { cleanHtml, normalize, searchText } from '../common/text.js';
+import { DB, type Db } from '../db/db.module.js';
+import { auditLogs, pages, posts, sections, sessions, users, type I18n } from '../db/schema.js';
+import { storeFile } from '../media/store.js';
+
+const title = i18nSchema.refine((t) => !!t.uz?.trim(), 'Özbekça sarlavha kerak');
+const localUrl = z.string().regex(/^(\/(?!\/)|https:\/\/)/, 'Manzil / yoki https:// bilan boşlansin').max(1000);
+const slug = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'Faqat kiçik lotin harflari, raqam va çiziqça').max(160);
+const status = z.enum(['draft', 'published']);
+
+const postSchema = z.object({
+  slug: slug.optional(), kind: z.enum(['news', 'event', 'announcement']), title, body: i18nSchema, cover: localUrl.nullable(), status, publishedAt: z.coerce.date(),
+});
+const pageSchema = z.object({
+  slug, sectionKey: z.string().max(40).nullable(), parentId: z.number().int().nullable(), externalUrl: localUrl.nullable(), title, body: i18nSchema,
+  documents: z.array(z.object({ title, url: localUrl })).max(200), order: z.number().int().min(0).max(10_000), status,
+});
+const listSchema = z.object({ page: z.coerce.number().int().min(1).max(10_000).default(1), q: z.string().trim().max(100).default('') });
+const userSchema = z.object({ email: z.email().toLowerCase(), fullName: z.string().trim().min(3).max(200), role: z.enum(['admin', 'editor', 'reception']), password: passwordSchema });
+const userPatch = z.object({ active: z.boolean(), role: z.enum(['admin', 'editor', 'reception']) }).partial();
+
+const cleanBody = (b: I18n): I18n => Object.fromEntries(Object.entries(b).map(([k, v]) => [k, cleanHtml(v ?? '')]));
+const makeSlug = (t: string) => `${normalize(t).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 100) || 'post'}-${Math.floor(Date.now() / 1000)}`;
+const like = (s: string) => `%${normalize(s).replace(/[\\%_]/g, '\\$&')}%`;
+
+function conflict(e: unknown): never {
+  const c = (e as { cause?: { code?: string }; code?: string });
+  if (c.cause?.code === '23505' || c.code === '23505') throw new ConflictException('Bunday yozuv allaqaçon mavjud');
+  throw e;
+}
+
+@Controller('admin') @UseGuards(AuthGuard) @Roles('admin', 'editor')
+export class AdminController {
+  constructor(@Inject(DB) private readonly db: Db, @Inject(AuditService) private readonly audit: AuditService) {}
+
+  @Get('posts')
+  async posts(@Query(new Zod(listSchema)) f: z.output<typeof listSchema>) {
+    const where = f.q ? ilike(posts.search, like(f.q)) : undefined;
+    const [items, total] = await Promise.all([
+      this.db.select({ id: posts.id, slug: posts.slug, title: posts.title, kind: posts.kind, status: posts.status, publishedAt: posts.publishedAt }).from(posts)
+        .where(where).orderBy(desc(posts.publishedAt)).limit(20).offset((f.page - 1) * 20),
+      this.db.select({ n: count() }).from(posts).where(where),
+    ]);
+    return { items, total: total[0]!.n, page: f.page, size: 20 };
+  }
+
+  @Get('posts/:id')
+  async post(@Param('id', ParseIntPipe) id: number) {
+    const [p] = await this.db.select().from(posts).where(eq(posts.id, id));
+    if (!p) throw new NotFoundException();
+    return p;
+  }
+
+  @Post('posts')
+  async createPost(@Body(new Zod(postSchema)) b: z.output<typeof postSchema>, @User() u: SessionUser, @Ip() ip: string) {
+    const body = cleanBody(b.body);
+    const [p] = await this.db.insert(posts).values({ ...b, slug: b.slug ?? makeSlug(b.title.uz!), body, author: u.fullName, search: searchText(b.title, body) }).returning({ id: posts.id, slug: posts.slug }).catch(conflict);
+    await this.audit.log({ userId: u.id, action: 'post_created', entity: 'post', entityId: p!.id, ip });
+    return p;
+  }
+
+  @Patch('posts/:id') @HttpCode(204)
+  async updatePost(@Param('id', ParseIntPipe) id: number, @Body(new Zod(postSchema)) b: z.output<typeof postSchema>, @User() u: SessionUser, @Ip() ip: string) {
+    const body = cleanBody(b.body);
+    const r = await this.db.update(posts).set({ ...b, body, search: searchText(b.title, body) }).where(eq(posts.id, id)).returning({ id: posts.id }).catch(conflict);
+    if (!r.length) throw new NotFoundException();
+    await this.audit.log({ userId: u.id, action: 'post_updated', entity: 'post', entityId: id, ip });
+  }
+
+  @Delete('posts/:id') @HttpCode(204) @Roles('admin')
+  async deletePost(@Param('id', ParseIntPipe) id: number, @User() u: SessionUser, @Ip() ip: string) {
+    await this.db.delete(posts).where(eq(posts.id, id));
+    await this.audit.log({ userId: u.id, action: 'post_deleted', entity: 'post', entityId: id, ip });
+  }
+
+  @Get('pages')
+  async pages(@Query(new Zod(listSchema)) f: z.output<typeof listSchema>) {
+    const where = f.q ? ilike(pages.search, like(f.q)) : undefined;
+    const [items, total, secs] = await Promise.all([
+      this.db.select({ id: pages.id, slug: pages.slug, title: pages.title, sectionKey: pages.sectionKey, parentId: pages.parentId, status: pages.status, updatedAt: pages.updatedAt }).from(pages)
+        .where(where).orderBy(pages.sectionKey, pages.order, pages.id).limit(50).offset((f.page - 1) * 50),
+      this.db.select({ n: count() }).from(pages).where(where),
+      this.db.select().from(sections).orderBy(sections.order),
+    ]);
+    return { items, total: total[0]!.n, page: f.page, size: 50, sections: secs };
+  }
+
+  @Get('pages/:id')
+  async page(@Param('id', ParseIntPipe) id: number) {
+    const [p] = await this.db.select().from(pages).where(eq(pages.id, id));
+    if (!p) throw new NotFoundException();
+    return p;
+  }
+
+  @Post('pages')
+  async createPage(@Body(new Zod(pageSchema)) b: z.output<typeof pageSchema>, @User() u: SessionUser, @Ip() ip: string) {
+    const body = cleanBody(b.body);
+    const [p] = await this.db.insert(pages).values({ ...b, body, search: searchText(b.title, body) }).returning({ id: pages.id, slug: pages.slug }).catch(conflict);
+    await this.audit.log({ userId: u.id, action: 'page_created', entity: 'page', entityId: p!.id, ip });
+    return p;
+  }
+
+  @Patch('pages/:id') @HttpCode(204)
+  async updatePage(@Param('id', ParseIntPipe) id: number, @Body(new Zod(pageSchema)) b: z.output<typeof pageSchema>, @User() u: SessionUser, @Ip() ip: string) {
+    if (b.parentId === id) throw new BadRequestException('Sahifa öziga ota böla olmaydi');
+    const body = cleanBody(b.body);
+    const r = await this.db.update(pages).set({ ...b, body, search: searchText(b.title, body) }).where(eq(pages.id, id)).returning({ id: pages.id }).catch(conflict);
+    if (!r.length) throw new NotFoundException();
+    await this.audit.log({ userId: u.id, action: 'page_updated', entity: 'page', entityId: id, ip });
+  }
+
+  @Post('media')
+  async upload(@Req() req: AuthedRequest, @User() u: SessionUser, @Ip() ip: string) {
+    const f = await (req as unknown as { file: () => Promise<MultipartFile | undefined> }).file();
+    if (!f) throw new BadRequestException('Fayl tanlanmagan');
+    const m = await storeFile(this.db, await f.toBuffer(), { originalName: f.filename, uploadedBy: u.id });
+    if (!m) throw new BadRequestException('Faqat rasm, PDF, DOCX, XLSX yoki PPTX yuklaş mumkin');
+    await this.audit.log({ userId: u.id, action: 'media_uploaded', entity: 'media', entityId: m.id, ip });
+    return { url: m.url, mime: m.mime, name: m.originalName };
+  }
+}
+
+@Controller('admin/users') @UseGuards(AuthGuard) @Roles('admin')
+export class UsersController {
+  constructor(@Inject(DB) private readonly db: Db, @Inject(AuditService) private readonly audit: AuditService) {}
+
+  @Get() list() {
+    return this.db.select({ id: users.id, email: users.email, fullName: users.fullName, role: users.role, active: users.active, totpEnabled: users.totpEnabled }).from(users).orderBy(users.fullName);
+  }
+
+  @Post()
+  async create(@Body(new Zod(userSchema)) { password, ...b }: z.output<typeof userSchema>, @User() u: SessionUser, @Ip() ip: string) {
+    const [n] = await this.db.insert(users).values({ ...b, passwordHash: await hashPassword(password) }).returning({ id: users.id }).catch(conflict);
+    await this.audit.log({ userId: u.id, action: 'user_created', entity: 'user', entityId: n!.id, ip });
+    return n;
+  }
+
+  @Patch(':id') @HttpCode(204)
+  async update(@Param('id', ParseUUIDPipe) id: string, @Body(new Zod(userPatch)) b: z.output<typeof userPatch>, @User() u: SessionUser, @Ip() ip: string) {
+    if (id === u.id) throw new BadRequestException('Öz huquqingizni özgartira olmaysiz');
+    if (!Object.keys(b).length) return;
+    await this.db.update(users).set(b).where(eq(users.id, id));
+    await this.db.delete(sessions).where(eq(sessions.userId, id));
+    await this.audit.log({ userId: u.id, action: 'user_updated', entity: 'user', entityId: id, ip });
+  }
+
+  @Get('audit')
+  auditLog() {
+    return this.db.select({ id: auditLogs.id, action: auditLogs.action, entity: auditLogs.entity, entityId: auditLogs.entityId, ip: auditLogs.ip, createdAt: auditLogs.createdAt, user: users.fullName })
+      .from(auditLogs).leftJoin(users, eq(users.id, auditLogs.userId)).orderBy(desc(auditLogs.id)).limit(100);
+  }
+}
+
+@Module({ controllers: [AdminController, UsersController] })
+export class AdminModule {}

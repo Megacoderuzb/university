@@ -18,19 +18,21 @@ export function Finder({ l, d, programs }: { l: Locale; d: Text; programs: Progr
   }
   const list = [...rows.values()];
   return (
-    <section className="mt-20 bg-mist py-16 lg:mt-28 lg:py-20">
-      <div className="wrap">
-        <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
-          <div><h2 className="h-sec">{d.programs}</h2><p className="mt-2 max-w-[60ch] text-muted">{d.programsLead}</p></div>
-          <Link href={href(l, '/dasturlar')} className="tlink inline-flex min-h-11 items-center">{d.heroAll}</Link>
-        </div>
-        <fieldset className="mt-7">
+    <section className="bg-pine">
+      <div className="on-dark wrap pt-20 pb-14 text-center text-white lg:pt-28 lg:pb-16">
+        <h2 className="h-big">{d.programs}</h2>
+        <p className="mx-auto mt-6 max-w-[48ch] text-lg text-white/85">{d.programsLead}</p>
+        <Link href={href(l, '/dasturlar')} className="btn-mint mt-8">{d.heroAll}</Link>
+      </div>
+      <div className="bg-linear-to-b from-pine from-50% to-paper to-50%"><div className="wrap">
+        <div className="rounded-2xl border border-line bg-paper p-5 shadow-[0_30px_60px_-40px_rgb(7_43_38/0.6)] sm:p-10">
+        <fieldset>
           <legend className="sr-only">{d.heroPick}</legend>
           <div className="flex flex-wrap gap-2">
             {TONGUES.map((x) => (
               <label key={x.code} className="cursor-pointer">
                 <input type="radio" name="tongue" value={x.code} checked={x.code === code} onChange={() => setCode(x.code)} className="peer sr-only" />
-                <span lang={x.lang} className="grid min-h-11 place-items-center rounded-md border border-line bg-paper px-4 transition-colors duration-150 peer-checked:border-pine peer-checked:bg-pine peer-checked:text-white peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-link hover:border-link active:bg-press">{x.name}</span>
+                <span lang={x.lang} className="grid min-h-11 place-items-center rounded-full border border-line bg-paper px-5 transition-colors duration-150 peer-checked:border-pine peer-checked:bg-pine peer-checked:text-white peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-link hover:border-link active:bg-press">{x.name}</span>
               </label>
             ))}
           </div>
@@ -40,7 +42,7 @@ export function Finder({ l, d, programs }: { l: Locale; d: Text; programs: Progr
             const items = list.filter((x) => x.p.level === level);
             return items.length > 0 && (
               <div key={level}>
-                <h3 className="font-semibold">{d[level]} <span className="font-normal text-muted">({items.length})</span></h3>
+                <h3 className="text-lg font-semibold">{d[level]} <span className="font-normal text-muted">({items.length})</span></h3>
                 <ul className="mt-3 divide-y divide-line border-y border-line">
                   {items.map(({ p, forms }) => (
                     <li key={p.code + p.name} className="py-3">
@@ -53,7 +55,8 @@ export function Finder({ l, d, programs }: { l: Locale; d: Text; programs: Progr
             );
           })}
         </div>
-      </div>
+        </div>
+      </div></div>
     </section>
   );
 }

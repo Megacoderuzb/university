@@ -1,54 +1,52 @@
 'use client';
-import { useParams, useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { upload } from '@/components/admin/editor';
+import { EditLayout, errorText, Head, ImageField, LangTabs, Num, RowTools, Select, slugify, Text, useRecord } from '@/components/admin/form';
 import { LangFields } from '@/components/admin/lang-fields';
 import { Notice } from '@/components/admin/shell';
-import { call, useData, type T4 } from '@/lib/admin';
+import { useData, type T4 } from '@/lib/admin';
+import type { Locale } from '@/lib/i18n';
 
-type Page = { slug: string; sectionKey: string | null; parentId: number | null; externalUrl: string | null; title: T4; body: T4; documents: { title: T4; url: string }[]; order: number; status: string };
+type Doc = { title: T4; url: string };
+type Card = { name: T4; role: T4; note: T4; photo: string | null; href: string | null };
+type Page = { slug: string; sectionKey: string | null; parentId: number | null; externalUrl: string | null; title: T4; body: T4; documents: Doc[]; staff: Card[]; order: number; status: string };
 export default function EditPage() {
-  const id = String(useParams().id), isNew = id === 'yangi', router = useRouter();
-  const { data, error: loadError } = useData<Page>(isNew ? null : `/admin/pages/${id}`);
-  const secs = useData<{ sections: { key: string; title: T4 }[] }>('/admin/pages').data?.sections ?? [];
-  const [p, setP] = useState<Page | null>(isNew ? { slug: '', sectionKey: null, parentId: null, externalUrl: null, title: {}, body: {}, documents: [], order: 100, status: 'draft' } : null);
-  const [msg, setMsg] = useState({ ok: false, text: '' }), [busy, setBusy] = useState(false);
-  useEffect(() => { if (data) setP(data); }, [data]);
-  if (!p) return <Notice text={loadError} />;
-  const set = (x: Partial<Page>) => setP((o) => ({ ...o!, ...x }));
-  const fail = (text: string) => setMsg({ ok: false, text });
-  async function save() {
-    if (!p) return;
-    setBusy(true); setMsg({ ok: false, text: '' });
-    const { slug, sectionKey, parentId, externalUrl, title, body, documents, order, status } = p;
-    try {
-      const b = { slug, sectionKey, parentId, externalUrl: externalUrl || null, title, body, documents, order, status };
-      if (isNew) { const r = await call<{ id: number }>('POST', '/admin/pages', b); router.replace(`/admin/sahifalar/${r.id}`); }
-      else { await call('PATCH', `/admin/pages/${id}`, b); setMsg({ ok: true, text: 'Saqlandi. Saytda bir daqiqa içida körinadi.' }); }
-    } catch (e) { const f = (e as { fields?: Record<string, string> }).fields; fail(f && Object.values(f)[0] ? Object.values(f).join('. ') : (e as Error).message); }
-    setBusy(false);
-  }
+  const r = useRecord<Page>('/admin/pages', '/admin/sahifalar', { slug: '', sectionKey: null, parentId: null, externalUrl: null, title: {}, body: {}, documents: [], staff: [], order: 100, status: 'draft' }), { p, set } = r;
+  const secs = useData<{ sections: { key: string; title: T4 }[] }>('/admin/pages').data?.sections ?? [], all = useData<{ id: number; title: T4 }[]>('/admin/pages/options').data ?? [];
+  const [l, setL] = useState<Locale>('uz'), [link, setLink] = useState('');
+  if (!p) return <Notice text={r.loadError} />;
+  const doc = (i: number, x: Partial<Doc>) => set({ documents: p.documents.map((y, j) => (j === i ? { ...y, ...x } : y)) });
+  const card = (i: number, x: Partial<Card>) => set({ staff: p.staff.map((y, j) => (j === i ? { ...y, ...x } : y)) });
+  const save = () => {
+    const { sectionKey, parentId, externalUrl, title, body, documents, staff, order, status } = p, slug = p.slug || slugify(title.uz ?? '');
+    set({ slug });
+    return r.save({ slug, sectionKey, parentId, externalUrl: externalUrl || null, title, body, documents, staff: staff.map((s) => ({ ...s, href: s.href || null })), order, status });
+  };
   return (
     <>
-      <h1 className="mb-6 text-3xl font-semibold">{isNew ? 'Yangi sahifa' : 'Sahifani tahrirlaş'}</h1>
-      <div className="grid items-start gap-6 xl:grid-cols-[1fr_19rem]">
-        <div className="min-w-0 space-y-8 rounded-lg bg-paper p-5 sm:p-6">
-          <LangFields title={p.title} body={p.body} onTitle={(title) => set({ title })} onBody={(body) => set({ body })} onError={fail} />
-          <section>
-            <h2 className="mb-3 text-xl font-semibold">Hujjatlar</h2>
-            <ul className="space-y-2">{p.documents.map((x, i) => <li key={x.url + i} className="flex items-center gap-2"><input aria-label="Hujjat nomi" className="field" value={x.title.uz ?? ''} onChange={(e) => set({ documents: p.documents.map((y, j) => (j === i ? { ...y, title: { ...y.title, uz: e.target.value } } : y)) })} /><a className="tlink shrink-0" href={x.url} target="_blank" rel="noopener noreferrer">Oçiş</a><button type="button" className="min-h-11 shrink-0 px-2 text-[#a3231f] hover:underline" onClick={() => set({ documents: p.documents.filter((_, j) => j !== i) })}>Olib taşlaş</button></li>)}</ul>
-            <label className="label mt-4" htmlFor="doc">Hujjat qöşiş (PDF, DOCX, XLSX, PPTX)</label><input id="doc" type="file" accept=".pdf,.docx,.xlsx,.pptx" onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) try { const m = await upload(f); setP((o) => ({ ...o!, documents: [...o!.documents, { title: { uz: f.name.replace(/\.\w+$/, '') }, url: m.url }] })); } catch (x) { fail((x as Error).message); } }} />
-          </section>
-        </div>
-        <div className="space-y-5 rounded-lg bg-paper p-5">
-          <div><label className="label" htmlFor="slug">Manzil</label><input id="slug" className="field" value={p.slug} onChange={(e) => set({ slug: e.target.value })} /><p className="mt-1 text-sm text-muted">uzswlu.uz/{p.slug || '…'}</p></div>
-          <div><label className="label" htmlFor="sec">Menyu bölimi</label><select id="sec" className="field" value={p.sectionKey ?? ''} onChange={(e) => set({ sectionKey: e.target.value || null })}><option value="">Menyuda körinmaydi</option>{secs.map((s) => <option key={s.key} value={s.key}>{s.title.uz}</option>)}</select></div>
-          <div><label className="label" htmlFor="ord">Tartib raqami</label><input id="ord" type="number" min={0} className="field" value={p.order} onChange={(e) => set({ order: Number(e.target.value) || 0 })} /></div>
-          <div><label className="label" htmlFor="ext">Boşqa manzilga yönaltiriş (ixtiyoriy)</label><input id="ext" className="field" placeholder="https://…" value={p.externalUrl ?? ''} onChange={(e) => set({ externalUrl: e.target.value })} /></div>
-          <div><label className="label" htmlFor="st">Holati</label><select id="st" className="field" value={p.status} onChange={(e) => set({ status: e.target.value })}><option value="published">Saytda</option><option value="draft">Qoralama</option></select></div>
-          <Notice ok={msg.ok} text={msg.text} /><button type="button" className="btn-main w-full" disabled={busy} onClick={save}>Saqlaş</button>
-        </div>
-      </div>
+      <Head title={r.isNew ? 'Yangi sahifa' : 'Sahifani tahrirlaş'} view={!r.isNew && p.status === 'published' && (p.externalUrl || `/${p.slug}`)} />
+      <EditLayout msg={r.msg} busy={r.busy} onSave={save} onDelete={!r.isNew && (() => r.remove('Sahifa butunlay öçirilsinmi?'))} side={<>
+        <Select label="Holati" value={p.status} options={[['published', 'Saytda'], ['draft', 'Qoralama']]} onChange={(status) => set({ status })} />
+        <Text label="Manzil" value={p.slug} onChange={(slug) => set({ slug })} hint={p.slug ? `/${p.slug}` : 'Böş qoldirsangiz, sarlavhadan yasaladi.'} />
+        <Select label="Menyu bölimi" empty="Menyuda körinmaydi" value={p.sectionKey ?? ''} options={secs.map((s) => [s.key, s.title.uz ?? s.key] as const)} onChange={(v) => set({ sectionKey: v || null })} />
+        <Select label="Ota sahifa" empty="Yöq" value={String(p.parentId ?? '')} options={all.filter((x) => String(x.id) !== r.id).map((x) => [String(x.id), x.title.uz ?? `№${x.id}`] as const)} onChange={(v) => set({ parentId: Number(v) || null })} />
+        <Num label="Tartib raqami" value={p.order} onChange={(order) => set({ order })} hint="Kiçik raqam yuqorida turadi." />
+        <Text label="Boşqa manzilga yönaltiriş (ixtiyoriy)" placeholder="https://…" value={p.externalUrl ?? ''} onChange={(externalUrl) => set({ externalUrl })} />
+      </>}>
+        <LangFields title={p.title} body={p.body} onTitle={(title) => set({ title })} onBody={(body) => set({ body })} onError={r.fail} />
+        <section className="space-y-4 border-t border-line pt-6"><h2 className="text-xl font-semibold">Hujjatlar va xodimlar kartalari</h2><p className="text-muted">Nomlar qaysi tilda yozilişini tanlang.</p><LangTabs l={l} set={setL} />
+          <h3 className="pt-2 font-semibold">Hujjatlar</h3>
+          <ul className="space-y-2">{p.documents.map((x, i) => <li key={i} className="flex flex-wrap items-center gap-2"><input aria-label={`Hujjat ${i + 1} nomi`} placeholder={x.title.uz} className="field w-auto min-w-0 flex-[1_1_14rem]" value={x.title[l] ?? ''} onChange={(e) => doc(i, { title: { ...x.title, [l]: e.target.value } })} /><a className="tlink" href={x.url} target="_blank" rel="noopener noreferrer">Oçiş</a><RowTools list={p.documents} i={i} name="Hujjat" set={(documents) => set({ documents })} /></li>)}</ul>
+          <div><label className="label" htmlFor="doc">Fayl yuklaş (PDF, DOCX, XLSX, PPTX)</label><input id="doc" type="file" accept=".pdf,.docx,.xlsx,.pptx" onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) try { const m = await upload(f); set({ documents: [...p.documents, { title: { uz: f.name.replace(/\.\w+$/, '') }, url: m.url }] }); } catch (x) { r.fail(errorText(x)); } }} /></div>
+          <div className="flex items-end gap-2"><div className="flex-1"><Text label="Yoki havola qöşiş" placeholder="https://…" value={link} onChange={setLink} /></div><button type="button" className="btn-line" disabled={!/^https:\/\/./.test(link)} onClick={() => { set({ documents: [...p.documents, { title: { uz: decodeURIComponent(link.split('/').pop() || 'Hujjat').replace(/\.\w+$/, '') }, url: link }] }); setLink(''); }}>Qöşiş</button></div>
+          <h3 className="pt-2 font-semibold">Xodimlar kartalari</h3><p className="text-sm text-muted">Masalan, rektorat yoki bölim rahbariyati uçun.</p>
+          <ul className="space-y-4">{p.staff.map((x, i) => <li key={i} className="space-y-4 rounded-md border border-line p-4"><div className="flex items-center justify-between gap-3"><p className="font-medium">{x.name.uz || 'Yangi karta'}</p><RowTools list={p.staff} i={i} name="Karta" set={(staff) => set({ staff })} /></div>
+            <div className="grid gap-4 sm:grid-cols-2"><Text label="Ism, familiya" value={x.name[l] ?? ''} onChange={(v) => card(i, { name: { ...x.name, [l]: v } })} /><Text label="Lavozimi" value={x.role[l] ?? ''} onChange={(v) => card(i, { role: { ...x.role, [l]: v } })} />
+              <Text label="Izoh (telefon, qabul vaqti)" value={x.note[l] ?? ''} onChange={(v) => card(i, { note: { ...x.note, [l]: v } })} /><Text label="Havola (ixtiyoriy)" placeholder="/teacher/… yoki https://…" value={x.href ?? ''} onChange={(href) => card(i, { href })} />
+              <ImageField label="Fotosurat" value={x.photo} onChange={(photo) => card(i, { photo })} onError={r.fail} /></div></li>)}</ul>
+          <button type="button" className="btn-line" onClick={() => set({ staff: [...p.staff, { name: {}, role: {}, note: {}, photo: null, href: null }] })}>Karta qöşiş</button>
+        </section>
+      </EditLayout>
     </>
   );
 }

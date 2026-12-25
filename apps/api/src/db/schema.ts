@@ -147,6 +147,9 @@ export const people = pgTable('people', {
   photo: text('photo'),
   email: text('email'),
   search: text('search').notNull().default(''),
+  phone: text('phone'),
+  /** Tarjimai hol, ilmiy ishlar va qabul vaqti */
+  bio: jsonb('bio').$type<I18n>().notNull().default({}),
 }, (t) => [index('people_search_idx').using('gin', sql`${t.search} gin_trgm_ops`)]);
 
 export const facultyStaff = pgTable('faculty_staff', {

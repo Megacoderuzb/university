@@ -2,7 +2,8 @@ import Link from 'next/link';
 import { ChevronLeft, ChevronRight, Download, ExternalLink, User } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { Member, Post } from '@/lib/api';
-import { date, href, type Dict, type Locale } from '@/lib/i18n';
+import { date, dict, href, type Dict, type Locale } from '@/lib/i18n';
+import { Logo } from './logo';
 
 export function Img({ src, alt, className, sizes = '100vw', eager }: { src: string; alt: string; className?: string; sizes?: string; eager?: boolean }) {
   const local = /^\/uploads\/.+\.webp$/.test(src);
@@ -32,7 +33,7 @@ export function Crumbs({ l, d, items }: { l: Locale; d: Dict; items: { name: str
 export function PageHead({ l, d, crumbs = [], title, children }: { l: Locale; d: Dict; crumbs?: { name: string; to?: string }[]; title: string; children?: ReactNode }) {
   return (
     <div className="border-b border-line bg-mist">
-      <div className="wrap py-8 sm:py-12">
+      <div className="wrap pt-8 pb-10 sm:pt-10 sm:pb-16">
         <Crumbs l={l} d={d} items={crumbs} />
         <h1 className="h-page max-w-[24ch] break-words sm:max-w-[30ch]">{title}</h1>
         {children}
@@ -52,18 +53,23 @@ export const Body = ({ html, l, d, untranslated }: { html: string; l: Locale; d:
   </>
 );
 
-export function PostCard({ p, l, lead }: { p: Post; l: Locale; lead?: boolean }) {
+/** `plain`: kulrang fon ustidagi oq karta */
+export function PostCard({ p, l, plain }: { p: Post; l: Locale; plain?: boolean }) {
+  const d = dict(l), kind = { news: d.news, event: d.events, announcement: d.announcements }[p.kind];
   return (
-    <article className="group relative flex flex-col">
-      <div className={`overflow-hidden rounded-lg bg-mist ${lead ? 'aspect-[16/10]' : 'aspect-[3/2]'}`}>
-        {p.cover ? <Img src={p.cover} alt="" sizes={lead ? '(min-width: 1024px) 640px, 100vw' : '(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw'} className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:group-hover:scale-100" />
-          : <div className="flex size-full items-end bg-pine p-5 font-display text-2xl font-semibold text-mint" aria-hidden>UzSWLU</div>}
+    <article className={`group relative flex flex-col overflow-hidden rounded-xl transition-shadow duration-300 hover:shadow-[0_18px_40px_-22px_rgb(7_43_38/0.5)] ${plain ? 'bg-paper' : 'bg-mist'}`}>
+      <div className="aspect-[3/2] overflow-hidden bg-pine">
+        {p.cover ? <Img src={p.cover} alt="" sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw" className="size-full object-cover transition-transform duration-700 group-hover:scale-[1.03] motion-reduce:group-hover:scale-100" />
+          : <div className="grid size-full place-items-center" aria-hidden><Logo className="size-20 opacity-80" /></div>}
       </div>
-      <time dateTime={p.publishedAt} className="mt-4 text-sm text-muted">{date(l, p.publishedAt)}</time>
-      <h3 className={`mt-1.5 font-semibold text-pretty break-words ${lead ? 'text-2xl leading-snug' : 'text-lg leading-snug'}`}>
-        <Link href={href(l, `/news/${p.slug}`)} className="underline decoration-transparent decoration-2 underline-offset-4 transition-colors duration-150 group-hover:text-link group-hover:decoration-current after:absolute after:inset-0">{p.title}</Link>
-      </h3>
-      {lead && p.excerpt && <p className="mt-2 line-clamp-3 text-muted">{p.excerpt}</p>}
+      <div className="flex flex-1 flex-col p-5 sm:p-6">
+        <p className="text-sm font-semibold text-link">{kind}</p>
+        <h3 className="mt-2 text-lg leading-snug font-semibold text-pretty break-words">
+          <Link href={href(l, `/news/${p.slug}`)} className="line-clamp-4 underline decoration-transparent decoration-1 underline-offset-4 transition-colors duration-150 group-hover:decoration-current after:absolute after:inset-0">{p.title}</Link>
+        </h3>
+        {p.excerpt && !p.excerpt.startsWith(p.title.slice(0, 40)) && <p className="mt-2.5 line-clamp-3 text-[0.9375rem] text-muted">{p.excerpt}</p>}
+        <time dateTime={p.publishedAt} className="mt-auto pt-5 text-sm text-muted">{date(l, p.publishedAt)}</time>
+      </div>
     </article>
   );
 }

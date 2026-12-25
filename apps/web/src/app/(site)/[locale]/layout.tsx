@@ -4,6 +4,7 @@ import { connection } from 'next/server';
 import type { ReactNode } from 'react';
 import '../../globals.css';
 import { AccessRestore } from '@/components/access';
+import { Cursor } from '@/components/cursor';
 import { Footer } from '@/components/footer';
 import { Header } from '@/components/header';
 import { Reader } from '@/components/reader';
@@ -37,6 +38,7 @@ export default async function Layout({ children, params }: P) {
         <main id="main" tabIndex={-1} className="outline-none">{children}</main>
         <Footer l={l} d={d} s={s.settings} />
         <Reader d={d} />
+        <Cursor />
       </body>
     </html>
   );

@@ -78,7 +78,7 @@ export function Header({ l, d, menu, hotline }: { l: Locale; d: Text; menu: Site
   return (
     <>
     <div className="scrim fixed inset-0 z-30 bg-pine-deep/45" data-open={open ? '' : undefined} aria-hidden />
-    <header ref={root} onPointerOver={over} onPointerLeave={leave} className="@container sticky top-0 z-40 border-b border-line bg-paper">
+    <header ref={root} onPointerOver={over} onPointerLeave={leave} className="@container sticky top-0 z-40">
       <div className="on-dark bg-pine-deep text-sm text-white">
         <div className="wrap flex min-h-11 items-center justify-between gap-2 sm:gap-4 lg:min-h-8">
           <div className="flex min-w-0 items-center gap-5">
@@ -100,11 +100,12 @@ export function Header({ l, d, menu, hotline }: { l: Locale; d: Text; menu: Site
         </div>
       </div>
       {access && <AccessPanel d={d} />}
-      <div className="wrap flex min-h-14 items-stretch justify-between gap-4 @min-[77rem]:min-h-15 @min-[77rem]:gap-6">
+      <div className="on-dark bg-pine text-white">
+      <div className="wrap flex min-h-15 items-stretch justify-between gap-4 @min-[77rem]:min-h-17 @min-[77rem]:gap-6">
         <Link href={href(l, '/')} className="flex min-w-0 items-center gap-2.5 py-1">
           <Logo className="size-10 shrink-0" />
           {/* To'liq nom ikki qatorga sig'magan joyda (telefon, ruscha kompyuter menyusi) qisqasi ko'rinadi */}
-          <span className="max-w-[16rem] font-display text-sm leading-tight font-semibold">
+          <span className="max-w-[16rem] font-display text-[0.9375rem] leading-[1.15] font-medium">
             <span className={`sr-only @min-[34rem]:not-sr-only ${l === 'ru' ? '@min-[77rem]:sr-only' : ''}`}>{d.uni}</span>
             <span aria-hidden className={`text-lg @max-[17rem]:hidden @min-[34rem]:hidden ${l === 'ru' ? '@min-[77rem]:inline' : ''}`}>{d.short}</span>
           </span>
@@ -117,9 +118,9 @@ export function Header({ l, d, menu, hotline }: { l: Locale; d: Text; menu: Site
                   onKeyDown={(e) => { if (e.key === 'ArrowDown') { e.preventDefault(); pinned.current = true; setOpen(s.key); requestAnimationFrame(() => requestAnimationFrame(() => document.querySelector<HTMLElement>(`#menu-${s.key} a`)?.focus())); } }}>
                   {s.title}<ChevronDown size={16} aria-hidden className={`transition-transform duration-200 ${open === s.key ? 'rotate-180' : ''}`} />
                 </button>
-                <div id={`menu-${s.key}`} data-open={open === s.key ? '' : undefined} className="mega absolute inset-x-0 top-full max-h-[calc(100dvh-6.5rem)] overflow-y-auto overscroll-contain bg-paper shadow-[0_24px_48px_-24px_rgb(7_43_38/0.45)]">
+                <div id={`menu-${s.key}`} data-open={open === s.key ? '' : undefined} className="mega absolute inset-x-0 top-full max-h-[calc(100dvh-6.5rem)] overflow-y-auto overscroll-contain bg-paper text-ink shadow-[0_24px_48px_-24px_rgb(7_43_38/0.45)]">
                   <div className="wrap grid grid-cols-[13rem_1fr] gap-x-8 py-8">
-                    <p className="font-display text-2xl leading-tight font-semibold text-balance">{s.key === 'sdg' ? d.sdg : s.title}</p>
+                    <p className="font-display text-3xl leading-tight text-balance">{s.key === 'sdg' ? d.sdg : s.title}</p>
                     <ul className="grid auto-cols-fr grid-flow-col gap-x-4 border-l border-line pl-5" style={{ gridTemplateRows: `repeat(${Math.ceil(s.items.length / 3)}, auto)` }}>
                       {s.items.map((i) => <li key={i.slug} className="grid">{item(s, i, 'min-h-11 py-2')}</li>)}
                     </ul>
@@ -131,10 +132,11 @@ export function Header({ l, d, menu, hotline }: { l: Locale; d: Text; menu: Site
           </ul>
         </nav>
         <div className="flex shrink-0 items-center gap-1">
-          <Link href={href(l, '/qidiruv')} aria-label={d.search} className="icon-btn"><Search size={21} aria-hidden /></Link>
-          <Link href={href(l, '/murojaat')} className="btn-main ml-1 hidden min-h-10 py-1.5 whitespace-nowrap @min-[48rem]:inline-flex">{d.appeal}</Link>
-          <button type="button" data-menu-button aria-haspopup="dialog" aria-label={d.menu} onClick={() => { setFold(null); setAccess(false); sheet.current?.showModal(); }} className="icon-btn @min-[77rem]:hidden"><Menu aria-hidden /></button>
+          <Link href={href(l, '/qidiruv')} aria-label={d.search} className="icon-btn hover:bg-white/10 hover:text-mint"><Search size={21} aria-hidden /></Link>
+          <Link href={href(l, '/murojaat')} className="btn-mint ml-1 hidden min-h-10 py-1.5 whitespace-nowrap @min-[48rem]:inline-flex">{d.appeal}</Link>
+          <button type="button" data-menu-button aria-haspopup="dialog" aria-label={d.menu} onClick={() => { setFold(null); setAccess(false); sheet.current?.showModal(); }} className="icon-btn hover:bg-white/10 hover:text-mint @min-[77rem]:hidden"><Menu aria-hidden /></button>
         </div>
+      </div>
       </div>
     </header>
 
@@ -142,7 +144,7 @@ export function Header({ l, d, menu, hotline }: { l: Locale; d: Text; menu: Site
       className="sheet fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-full max-w-none bg-paper text-ink sm:w-[26rem]">
       <div className="flex h-full flex-col">
         <div className="flex min-h-16 shrink-0 items-center justify-between border-b border-line pr-3 pl-5">
-          <p className="font-display text-xl font-semibold">{d.menu}</p>
+          <p className="font-display text-2xl">{d.menu}</p>
           <button type="button" aria-label={d.close} onClick={() => sheet.current?.close()} className="icon-btn"><X aria-hidden /></button>
         </div>
         <nav aria-label={d.menu} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 py-3">

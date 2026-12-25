@@ -8,5 +8,5 @@ export const metadata: Metadata = { title: 'Boşqaruv | ÖzDJTU', robots: { inde
 
 export default async function AdminLayout({ children }: { children: ReactNode }) {
   await connection();
-  return <html lang="uz"><body className="bg-mist"><AdminShell>{children}</AdminShell></body></html>;
+  return <html lang="uz"><body className="admin bg-mist"><AdminShell>{children}</AdminShell></body></html>;
 }

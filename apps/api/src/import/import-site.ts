@@ -2,6 +2,7 @@
  * uzswlu.uz kontentini yangi bazaga ko'chiradi. Qayta ishga tushirish xavfsiz: yozuvlar slug bo'yicha yangilanadi,
  * yuklangan fayllar takror olinmaydi.
  *   npm run import -- [--only=pages,units,people,news,links] [--news-pages=3] [--no-media]
+ * --limit=10 — har turdan (yangilik, e'lon, tadbir) oxirgi 10 ta xabar. --no-docs — hujjat va videolar yuklanmaydi, asl manziliga havola qoladi.
  * --news-pages=all — barcha yangiliklar (5300+; to'rt tilda bir necha soat oladi).
  */
 import * as cheerio from 'cheerio';
@@ -13,7 +14,11 @@ import { chairs, chairStaff, faculties, facultyStaff, LOCALES, pages, people, po
 import { findBySource, storeFile } from '../media/store.js';
 import { absolute, fixHref, internalPath, ORIGIN, parseEmail, parseMenu, parsePage, parsePeople, parsePost, parsePostList, parseUnit, type RawPage } from './parse.js';
 
-const { values: args } = parseArgs({ options: { only: { type: 'string', default: 'pages,units,people,news,links' }, 'news-pages': { type: 'string', default: '3' }, kind: { type: 'string', default: 'event,announcement,news' }, 'from-page': { type: 'string', default: '1' }, 'no-media': { type: 'boolean', default: false } } });
+const { values: args } = parseArgs({ options: { only: { type: 'string', default: 'pages,units,people,news,links' }, 'news-pages': { type: 'string', default: '3' }, kind: { type: 'string', default: 'event,announcement,news' }, 'from-page': { type: 'string', default: '1' }, 'no-media': { type: 'boolean', default: false },
+  limit: { type: 'string' }, 'no-docs': { type: 'boolean', default: false } } });
+/** Har turdan nechta xabar olinadi */
+const limit = args.limit ? Number(args.limit) : Infinity;
+const HEAVY = /\.(pdf|docx?|xlsx?|pptx?|zip|rar|mp4|avi|mov)$/i;
 const only = new Set(args.only.split(','));
 const MEDIA_HOSTS = new Set(['uzswlu.uz', 'www.uzswlu.uz', 'hemis.uzswlu.uz']);
 const { db, pool } = connect();
@@ -54,6 +59,7 @@ const dead = new Set<string>();
 /** Faylni o'zimizga ko'chiradi; imkoni bo'lmasa eski manzilni qoldiradi. */
 async function localize(url: string): Promise<string> {
   if (args['no-media'] || !/^https?:/.test(url) || !MEDIA_HOSTS.has(new URL(url).host)) return url;
+  if (args['no-docs'] && HEAVY.test(new URL(url).pathname)) return url;
   const hit = mediaCache.get(url) ?? (await findBySource(db, url));
   if (hit) return hit;
   let result = url;
@@ -231,7 +237,7 @@ async function importNews() {
     if (!args.kind.split(',').includes(kind)) continue;
     const done = new Set<string>();
     for (let page = Number(args['from-page']); page <= max; page++) {
-      const fresh = parsePostList((await get(`/yangiliklar?tab=${tab}&q=&page=${page}`, 'uz')) ?? '').filter((s) => !done.has(s));
+      const fresh = parsePostList((await get(`/yangiliklar?tab=${tab}&q=&page=${page}`, 'uz')) ?? '').filter((s) => !done.has(s)).slice(0, limit - done.size);
       if (!fresh.length) break;
       fresh.forEach((s) => done.add(s));
       // Beshtadan parallel: eski saytga ortiqcha yuk bermaydi
@@ -293,7 +299,7 @@ async function repairLinks() {
   for (const p of cards) for (const s of p.staff) if (s.href && !have.has(pathOf(s.href))) missing.add(pathOf(s.href));
   for (const path of missing) {
     const news = path.match(/^\/news\/(.+)$/)?.[1], slug = path.match(/^\/([\w-]+)$/)?.[1];
-    if (news) await importPost(news, 'news');
+    if (news) { if (limit === Infinity) await importPost(news, 'news'); }
     else if (slug) {
       // Sahifaning boshqa tildagi manzili bo'lishi mumkin: asl (uz) manzilini til almashtirgichdan olamiz
       const html = await get(path, 'uz');

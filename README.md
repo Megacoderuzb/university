@@ -47,6 +47,7 @@ Kerak: Node.js 22+, PostgreSQL 16+.
 
 `npm run import` sahifalar, fakultet va kafedralar, xodimlar hamda har turdagi oxirgi 60 ta xabarni oladi. Qayta ishga tushirsa bo‘ladi.
 
+- Har turdan oxirgi 10 ta xabar, hujjatlarsiz: `npm run import -- --limit=10 --no-docs`
 - Barcha yangiliklar: `npm run import -- --only=news --news-pages=all` (5300+ xabar, bir necha soat)
 - **Diqqat:** `--only=pages` va `--only=units` admin panelda qilingan tahrirlarni eski sayt matni bilan almashtiradi. Xabarlar esa ustidan yozilmaydi.
 

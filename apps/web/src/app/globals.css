@@ -1,24 +1,22 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/onest';
-@import '@fontsource-variable/geologica';
+@import '@fontsource-variable/source-serif-4/opsz.css';
 
 @theme {
   --color-ink: #10231f;
   --color-muted: #52665f;
   --color-line: #d5e0dc;
-  --color-mist: #eff5f3;
+  --color-mist: #f1f5f3;
   --color-paper: #ffffff;
   --color-pine: #0b3d36;
   --color-pine-deep: #072b26;
-  /* mint bilan 4.58:1, text-white/75 bilan 5.19:1 (WCAG AA). Bundan ochroq qilinsa mint o'tmaydi */
-  --color-footer: #1c5c51;
   --color-link: #0a6b5c;
   --color-mint: #2be0ac;
   /* Hover foni: istalgan fon ustida ishlaydi */
   --color-tint: color-mix(in srgb, var(--color-link) 10%, transparent);
   --color-press: color-mix(in srgb, var(--color-link) 20%, transparent);
   --font-sans: 'Onest Variable', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
-  --font-display: 'Geologica Variable', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
+  --font-display: 'Source Serif 4 Variable', 'Songti SC', 'Noto Serif SC', 'SimSun', Georgia, serif;
 }
 
 @layer base {
@@ -26,9 +24,13 @@
   :where(.grid) { grid-template-columns: minmax(0, 1fr); }
   html { font-size: calc(100% * var(--text-scale, 1)); scroll-padding-top: 7rem; }
   body { @apply bg-paper text-ink font-sans antialiased wrap-break-word; }
-  h1, h2, h3 { @apply font-display text-balance; }
+  h1, h2 { @apply font-display; }
+  h1, h2, h3 { @apply text-balance; }
+  /* Boshqaruv paneli ish quroli: u yerda bezak shrifti va dumaloq tugmalar yo'q */
+  .admin { --font-display: var(--font-sans); --btn-radius: 0.375rem; }
   :focus-visible { outline: 3px solid var(--color-link); outline-offset: 2px; border-radius: 2px; }
   .on-dark :focus-visible { outline-color: var(--color-mint); }
+  .on-dark .mega :focus-visible { outline-color: var(--color-link); }
   button:not(:disabled), summary { cursor: pointer; }
   [hidden] { display: none !important; }
 }
@@ -49,21 +51,26 @@
 @utility cols-3 { grid-template-columns: repeat(auto-fill, minmax(min(100%, max(17rem, (100% - 5rem) / 3)), 1fr)); }
 @utility qlink { @apply underline decoration-transparent decoration-1 underline-offset-4 transition-colors duration-150 hover:decoration-current active:decoration-current; }
 @utility nav-top {
-  @apply relative flex items-center gap-1 px-2.5 text-[0.9375rem] font-medium whitespace-nowrap transition-colors duration-150 hover:text-link;
-  &::after { content: ''; @apply absolute inset-x-2.5 -bottom-px h-[3px] origin-left scale-x-0 bg-link transition-transform duration-200; }
-  &:is([aria-expanded='true'], [aria-current]) { @apply text-link; }
+  @apply relative flex items-center gap-1 px-2.5 text-[0.9375rem] font-medium whitespace-nowrap transition-colors duration-150 hover:text-mint;
+  &::after { content: ''; @apply absolute inset-x-2.5 -bottom-px h-[3px] origin-left scale-x-0 bg-mint transition-transform duration-200; }
+  &:is([aria-expanded='true'], [aria-current]) { @apply text-mint; }
   &:is([aria-expanded='true'], [aria-current])::after { @apply scale-x-100; }
   @media (hover: hover) { &:hover::after { @apply scale-x-100; } }
 }
 @utility icon-btn { @apply grid size-11 place-items-center rounded-md transition-colors duration-150 hover:bg-tint hover:text-link active:bg-press; }
 
-@utility btn { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-5 py-2.5 font-medium transition-[color,background-color,border-color,scale] duration-150 active:scale-[0.98] disabled:opacity-60; }
+@utility btn { @apply inline-flex min-h-11 items-center justify-center gap-2 px-5 py-2.5 font-medium transition-[color,background-color,border-color,scale] duration-150 active:scale-[0.98] disabled:opacity-60; border-radius: var(--btn-radius, 999px); }
 @utility tlink { @apply text-link transition-colors duration-150 underline decoration-link/35 underline-offset-4 hover:decoration-link; }
 
 @layer components {
   .wrap { @apply mx-auto w-full max-w-[80rem] px-5 sm:px-8; }
-  .h-page { @apply text-[clamp(min(1.9rem,10vw),4vw,3.1rem)] leading-[1.1] font-semibold tracking-[-0.02em]; }
-  .h-sec { @apply text-[clamp(min(1.5rem,9vw),2.6vw,2.15rem)] leading-tight font-semibold tracking-[-0.015em]; }
+  .h-page { @apply text-[clamp(min(2.1rem,10vw),4.6vw,3.75rem)] leading-[1.08] tracking-[-0.02em]; }
+  .h-sec { @apply text-[clamp(min(1.75rem,9vw),3.2vw,2.75rem)] leading-[1.12] tracking-[-0.015em]; }
+  /* Bosh sahifadagi markaziy sarlavhalar */
+  .h-big { @apply text-[clamp(min(2.25rem,11vw),5.6vw,4.75rem)] leading-[1.04] tracking-[-0.025em]; }
+  /* Chapda sarlavha, o'ngda mazmun. Matn kattalashtirilganda o'zi bitta ustunga o'tadi */
+  .split { @apply grid gap-x-16 gap-y-9 @min-[60rem]:grid-cols-[minmax(0,1fr)_minmax(0,1.75fr)]; }
+  .split > :first-child { @apply @min-[60rem]:sticky @min-[60rem]:top-32 @min-[60rem]:self-start; }
   .btn-main { @apply btn bg-pine text-white hover:bg-pine-deep; }
   .btn-mint { @apply btn bg-mint text-pine-deep hover:bg-white; }
   .btn-line { @apply btn border border-line bg-paper hover:border-link hover:bg-tint hover:text-link; }
@@ -96,11 +103,20 @@
 /* Maxsus imkoniyatlar */
 html[data-contrast] {
   --color-ink: #000; --color-muted: #000; --color-line: #000; --color-mist: #fff; --color-link: #00329e;
-  --color-pine: #000; --color-pine-deep: #000; --color-footer: #000; --color-mint: #ffe600;
+  --color-pine: #000; --color-pine-deep: #000; --color-mint: #ffe600;
 }
 /* Ovoz chiqarib o'qilayotgan xatboshi */
 [data-reading] { background: color-mix(in srgb, var(--color-mint) 28%, transparent); box-shadow: 0 0 0 0.35rem color-mix(in srgb, var(--color-mint) 28%, transparent); border-radius: 2px; }
 html[data-noimg] :is(main, header) img { visibility: hidden; }
+
+/* Surat ustida kursor yonidagi salomlashuv (components/cursor.tsx) */
+.cursor { position: fixed; inset: 0 auto auto 0; z-index: 60; pointer-events: none; }
+.cursor-word {
+  position: absolute; left: 1.5rem; top: 1rem; padding: 0.3rem 0.85rem; border-radius: 99px; white-space: nowrap;
+  background: var(--color-pine-deep); color: #fff; font-size: 0.9375rem; line-height: 1.4;
+  opacity: 0; translate: -0.4rem -0.4rem; transition: opacity 0.2s, translate 0.28s cubic-bezier(0.2, 0.7, 0.2, 1);
+  .cursor[data-state='hello'] & { opacity: 1; translate: 0; }
+}
 
 /* Ochiladigan menyu paneli va yon oyna */
 html:has(dialog[open]) { overflow: hidden; }
@@ -124,5 +140,14 @@ html:has(dialog[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: no-preference) {
   .word-in { animation: word-in 0.45s cubic-bezier(0.2, 0.7, 0.2, 1); }
   @keyframes word-in { from { opacity: 0; transform: translateY(0.18em); } }
+  .settle { animation: settle 2.2s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  @keyframes settle { from { transform: scale(1.05); } }
+  /* Ekranga kirganda ohista ko'tariladi. Brauzer bilmasa, shunchaki joyida turadi */
+  @supports (animation-timeline: view()) {
+    @media screen {
+      .rise { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 60%; }
+    }
+  }
+  @keyframes rise { from { opacity: 0.2; transform: translateY(1.75rem); } }
 }
 @media print { header, footer, .no-print { display: none !important; } }

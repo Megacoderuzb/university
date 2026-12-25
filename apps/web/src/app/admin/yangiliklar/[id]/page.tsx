@@ -2,6 +2,7 @@
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { upload } from '@/components/admin/editor';
+import { Head } from '@/components/admin/form';
 import { LangFields } from '@/components/admin/lang-fields';
 import { Notice, useMe } from '@/components/admin/shell';
 import { call, useData, type T4 } from '@/lib/admin';
@@ -32,7 +33,7 @@ export default function EditPost() {
   }
   return (
     <>
-      <h1 className="mb-6 text-3xl font-semibold">{isNew ? 'Yangi xabar' : 'Xabarni tahrirlaş'}</h1>
+      <Head title={isNew ? 'Yangi xabar' : 'Xabarni tahrirlaş'} view={!isNew && data?.status === 'published' && `/news/${p.slug}`} />
       <div className="grid items-start gap-6 xl:grid-cols-[1fr_19rem]">
         <div className="min-w-0 rounded-lg bg-paper p-5 sm:p-6"><LangFields title={p.title} body={p.body} onTitle={(title) => set({ title })} onBody={(body) => set({ body })} onError={fail} /></div>
         <div className="space-y-5 rounded-lg bg-paper p-5">

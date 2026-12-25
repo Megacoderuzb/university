@@ -9,7 +9,6 @@ x-base: &base
 x-api: &api
   <<: *base
   image: uzswlu-web-api
-  build: { context: ., dockerfile: apps/api/Dockerfile }
   environment: &api-env
     DATABASE_URL: postgres://uzswlu:${DB_PASSWORD:?.env yo'q, bash start.sh bering}@db:5432/uzswlu
     PUBLIC_ORIGIN: ${SITE_URL:-https://${SITE_DOMAIN}}
@@ -30,6 +29,7 @@ services:
   # Bir martalik: jadvallar, kontent (faqat bo'sh bazaga), rasmlar, birinchi admin. Qayta ishlasa zarari yo'q
   init:
     <<: *api
+    pull_policy: never
     restart: "no"
     depends_on: { db: { condition: service_healthy } }
     environment: { <<: *api-env, ADMIN_EMAIL: "${ADMIN_EMAIL:-}", ADMIN_PASSWORD: "${ADMIN_PASSWORD:-}" }
@@ -38,6 +38,8 @@ services:
 
   api:
     <<: *api
+    # Faqat shu yerda yig'iladi: init ham shu image'ni ishlatadi, ikki marta yig'ilsa nomi to'qnashadi
+    build: { context: ., dockerfile: apps/api/Dockerfile }
     mem_limit: 512m
     depends_on: { init: { condition: service_completed_successfully } }
     volumes: [uploads:/data/uploads]

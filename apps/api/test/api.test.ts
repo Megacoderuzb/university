@@ -152,3 +152,93 @@ test('xato so‘rovlar 500 bermaydi', async () => {
   assert.equal(long.status, 404); assert.doesNotMatch(JSON.stringify(long.body), /Cannot GET/); // yo'l topilgan, sahifa yo'q
   assert.equal((await call('POST', '/auth/login', { raw: Buffer.from('{bad'), headers: { 'content-type': 'application/json' } })).status, 400);
 });
+
+const person = { name: 'Karimova Nodira', photo: null, email: '', phone: '', bio: {}, positions: [] as unknown[] };
+/** Admin sinovida ikki bosqichli kirish yoqiladi, shuning uchun bu yerda alohida administrator */
+async function boss() {
+  await db.insert(s.users).values({ email: 'boss@x.test', fullName: 'Boshliq', role: 'admin', passwordHash: await hashPassword(PASS) }).onConflictDoNothing();
+  const a = await login('boss@x.test');
+  return (method: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE', url: string, body?: unknown) => call(method as 'GET', url, { cookie: a.cookie, csrf: a.csrf, body });
+}
+
+test('xodim: fakultet va kafedraga biriktiriladi, saytda ko‘rinadi, o‘chiriladi', async () => {
+  const a = await boss();
+  const f = await a('POST', '/admin/faculties', { slug: 'sinov-fakulteti', name: { uz: 'Sinov fakulteti' }, body: {}, image: null, order: 1 });
+  assert.equal(f.status, 201);
+  assert.equal((await a('POST', '/admin/faculties', { slug: 'sinov-fakulteti', name: { uz: 'X' }, body: {}, image: null, order: 1 })).status, 409);
+  const c = await a('POST', '/admin/chairs', { slug: 'sinov-kafedrasi', name: { uz: 'Sinov kafedrasi' }, body: {}, facultyId: f.body.id, order: 1 });
+  const pos = [{ type: 'faculty', unitId: f.body.id, position: 'Dekan', order: 1 }, { type: 'chair', unitId: c.body.id, position: 'Dotsent', order: 2 }];
+  const p = await a('POST', '/admin/people', { ...person, phone: '+998 71 230 00 00', bio: { uz: '<p>Filolog<script>x</script></p>' }, positions: pos });
+  assert.equal(p.status, 201); assert.ok(p.body.id >= 1_000_000);
+  const pub = (await call('GET', `/people/${p.body.id}`)).body;
+  assert.equal(pub.positions.length, 2); assert.equal(pub.bio, '<p>Filolog</p>'); assert.equal(pub.email, null);
+  assert.equal((await call('GET', '/faculties/sinov-fakulteti')).body.staff[0].position, 'Dekan');
+  assert.equal((await a('GET', '/admin/people?q=nodira')).body.items[0].position, 'Dekan');
+  assert.equal((await a('PATCH', `/admin/people/${p.body.id}`, { ...person, positions: [pos[1]] })).status, 204);
+  assert.deepEqual((await a('GET', `/admin/people/${p.body.id}`)).body.positions, [pos[1]]);
+  // Yo'q bo'linma: butun o'zgarish bekor bo'ladi, eski lavozim saqlanadi
+  assert.equal((await a('PATCH', `/admin/people/${p.body.id}`, { ...person, positions: [{ ...pos[0], unitId: 99999 }] })).status, 400);
+  assert.equal((await a('GET', `/admin/people/${p.body.id}`)).body.positions.length, 1);
+  assert.equal((await a('DELETE', `/admin/faculties/${f.body.id}`)).status, 409);
+  const two = await Promise.all([a('POST', '/admin/people', person), a('POST', '/admin/people', person)]);
+  assert.deepEqual(two.map((x) => x.status), [201, 201]);
+  assert.equal((await a('DELETE', `/admin/people/${p.body.id}`)).status, 204);
+  assert.equal((await call('GET', `/people/${p.body.id}`)).status, 404);
+  assert.equal((await a('DELETE', `/admin/chairs/${c.body.id}`)).status, 204);
+  assert.equal((await a('DELETE', `/admin/faculties/${f.body.id}`)).status, 204);
+});
+
+test('dastur, menyu bo‘limi va sahifa: yaratish, bog‘liqlik, o‘chirish', async () => {
+  const a = await boss();
+  const g = { code: '60230100', level: 'bachelor', form: 'day', name: { uz: 'Filologiya' }, language: 'en', order: 1 };
+  const p = await a('POST', '/admin/programs', g);
+  assert.equal(p.status, 201); assert.equal((await a('POST', '/admin/programs', g)).status, 409);
+  assert.equal((await a('PATCH', `/admin/programs/${p.body.id}`, { ...g, form: 'evening' })).status, 204);
+  assert.equal((await call('GET', '/programs')).body.find((x: { code: string }) => x.code === g.code).form, 'evening');
+  assert.equal((await a('DELETE', `/admin/programs/${p.body.id}`)).status, 204);
+
+  assert.equal((await a('POST', '/admin/sections', { key: 'sinov', title: { uz: 'Sinov' }, order: 9 })).status, 201);
+  const page = { slug: 'ota', sectionKey: 'sinov', parentId: null as number | null, externalUrl: null, title: { uz: 'Ota' }, body: {}, documents: [], staff: [{ name: { uz: 'Rahbar' }, role: { uz: 'Rektor' }, note: {}, photo: null, href: null }], order: 1, status: 'published' };
+  const x = await a('POST', '/admin/pages', page), y = await a('POST', '/admin/pages', { ...page, slug: 'bola', parentId: x.body.id });
+  assert.equal((await call('GET', '/pages/ota')).body.staff[0].role, 'Rektor');
+  assert.equal((await a('PATCH', `/admin/pages/${x.body.id}`, { ...page, parentId: y.body.id })).status, 400);
+  assert.equal((await a('DELETE', `/admin/pages/${x.body.id}`)).status, 409);
+  assert.equal((await a('DELETE', '/admin/sections/sinov')).status, 409);
+  for (const id of [y.body.id, x.body.id]) assert.equal((await a('DELETE', `/admin/pages/${id}`)).status, 204);
+  assert.equal((await a('DELETE', '/admin/sections/sinov')).status, 204);
+});
+
+test('sozlamalar: shakli tekshiriladi, muharrirga yopiq', async () => {
+  const a = await boss(), e = await login('editor@x.test');
+  assert.equal((await a('PUT', '/admin/settings/emails', { value: ['a@b.uz'] })).status, 204);
+  assert.deepEqual((await call('GET', '/site')).body.settings.emails, ['a@b.uz']);
+  for (const [k, value] of [['emails', []], ['buildings', []], ['services', [{ name: 'X', url: 'javascript:alert(1)', key: 'x' }]], ['social', { telegram: 'yoq' }]] as const) {
+    assert.equal((await a('PUT', `/admin/settings/${k}`, { value })).status, 400, k);
+  }
+  for (const k of ['_seeded', 'constructor']) assert.equal((await a('PUT', `/admin/settings/${k}`, { value: 1 })).status, 404);
+  assert.equal((await call('GET', '/admin/settings', { cookie: e.cookie })).status, 403);
+  assert.equal((await call('GET', '/admin/stats', { cookie: e.cookie })).status, 200);
+});
+
+test('fayl: ishlatilayotgani o‘chmaydi', async () => {
+  const a = await boss(), b = await login('boss@x.test');
+  const img = await sharp({ create: { width: 20, height: 20, channels: 3, background: 'blue' } }).png().toBuffer();
+  const raw = Buffer.concat([Buffer.from('--b\r\nContent-Disposition: form-data; name="file"; filename="kok.png"\r\nContent-Type: image/png\r\n\r\n'), img, Buffer.from('\r\n--b--\r\n')]);
+  const { url } = (await call('POST', '/admin/media', { cookie: b.cookie, csrf: b.csrf, raw, headers: { 'content-type': 'multipart/form-data; boundary=b' } })).body;
+  const m = (await a('GET', '/admin/media?q=kok&type=image')).body.items[0];
+  assert.equal(m.url, url);
+  const p = await a('POST', '/admin/people', { ...person, photo: url });
+  assert.equal((await a('DELETE', `/admin/media/${m.id}`)).status, 409);
+  await a('DELETE', `/admin/people/${p.body.id}`);
+  assert.equal((await a('DELETE', `/admin/media/${m.id}`)).status, 204);
+  assert.equal((await app.inject({ url })).statusCode, 404);
+});
+
+test('administrator boshqa foydalanuvchi parolini tiklaydi, eski seansi yopiladi', async () => {
+  const a = await boss(), q = await login('qabul@x.test');
+  const id = (await a('GET', '/admin/users')).body.find((u: { email: string }) => u.email === 'qabul@x.test').id;
+  assert.equal((await a('PATCH', `/admin/users/${id}`, { password: 'yangi-uzun-parol-2' })).status, 204);
+  assert.equal((await call('GET', '/auth/me', { cookie: q.cookie })).status, 401);
+  assert.equal((await login('qabul@x.test')).r.status, 401);
+  assert.equal((await call('POST', '/auth/login', { body: { email: 'qabul@x.test', password: 'yangi-uzun-parol-2' } })).status, 200);
+});

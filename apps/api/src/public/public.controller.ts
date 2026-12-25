@@ -40,7 +40,7 @@ export class PublicController {
         key: s.key, title: pick(s.title, l),
         items: menu.filter((p) => p.sectionKey === s.key).map((p) => ({ slug: p.slug, title: pick(p.title, l), url: p.externalUrl })),
       })),
-      settings: Object.fromEntries(sets.map((s) => [s.key, s.value])),
+      settings: Object.fromEntries(sets.filter((s) => !s.key.startsWith('_')).map((s) => [s.key, s.value])),
     };
   }
 
@@ -166,7 +166,7 @@ export class PublicController {
   async person(@Param('id', ParseIntPipe) id: number, @Lang() l: Locale) {
     const [p] = await this.db.select().from(people).where(eq(people.id, id));
     if (!p) throw new NotFoundException('Xodim topilmadi');
-    return { id: p.id, name: p.name, photo: p.photo, email: p.email, positions: (await this.positions([id], l)).get(id) ?? [] };
+    return { id: p.id, name: p.name, photo: p.photo, email: p.email, phone: p.phone, bio: pick(p.bio, l), untranslated: untranslated(p.bio, l), positions: (await this.positions([id], l)).get(id) ?? [] };
   }
 
   @Get('programs') @Header('cache-control', 'public, max-age=60')

@@ -2,7 +2,7 @@
 import { mergeAttributes, Node } from '@tiptap/core';
 import { EditorContent, useEditor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
-import { Bold, Heading2, Heading3, ImageIcon, Italic, Link2, List, ListOrdered, Quote, Redo2, Undo2 } from 'lucide-react';
+import { Bold, Heading2, Heading3, ImageIcon, Italic, Link2, List, ListOrdered, Quote, Redo2, SquarePlay, Undo2 } from 'lucide-react';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { call } from '@/lib/admin';
 
@@ -33,6 +33,10 @@ export function RichText({ value, onChange, onError, label }: { value: string; o
   const c = () => ed.chain().focus();
   const B = ({ on, name, run, children }: { on?: boolean; name: string; run: () => void; children: ReactNode }) => <button type="button" title={name} aria-label={name} aria-pressed={on} onClick={run} className={`grid size-10 place-items-center rounded ${on ? 'bg-pine text-white' : 'hover:bg-mist'}`}>{children}</button>;
   const link = () => { const u = prompt('Havola manzili (böş qoldirsangiz havola olib taşlanadi)', ed.getAttributes('link').href ?? 'https://'); if (u === null) return; if (u && u !== 'https://') c().extendMarkRange('link').setLink({ href: u }).run(); else c().extendMarkRange('link').unsetLink().run(); };
+  const video = () => {
+    const u = prompt('YouTube havolasi', 'https://'), id = u?.match(/(?:youtu\.be\/|[?&]v=|\/(?:embed|shorts|live)\/)([\w-]{11})/)?.[1];
+    if (id) c().insertContent({ type: 'raw', attrs: { html: `<iframe src="https://www.youtube-nocookie.com/embed/${id}" title="Video" allowfullscreen></iframe>` } }).run(); else if (u && u !== 'https://') onError('YouTube havolasi notöğri');
+  };
   return (
     <div className="rounded-md border border-[#8fa39c] bg-paper">
       <div className="flex flex-wrap gap-0.5 border-b border-line p-1">
@@ -45,6 +49,7 @@ export function RichText({ value, onChange, onError, label }: { value: string; o
         <B name="Iqtibos" on={ed.isActive('blockquote')} run={() => c().toggleBlockquote().run()}><Quote size={18} /></B>
         <B name="Havola" on={ed.isActive('link')} run={link}><Link2 size={18} /></B>
         <B name="Rasm" run={() => pick.current?.click()}><ImageIcon size={18} /></B>
+        <B name="YouTube video" run={video}><SquarePlay size={18} /></B>
         <B name="Bekor qiliş" run={() => c().undo().run()}><Undo2 size={18} /></B><B name="Qaytariş" run={() => c().redo().run()}><Redo2 size={18} /></B>
       </div>
       <input ref={pick} type="file" accept="image/*" hidden onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) try { const m = await upload(f); c().insertContent({ type: 'image', attrs: { src: m.url, alt: '' } }).run(); } catch (x) { onError((x as Error).message); } }} />

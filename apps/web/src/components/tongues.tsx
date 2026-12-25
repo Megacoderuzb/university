@@ -28,3 +28,16 @@ export function Tongues({ l, d, programs }: { l: Locale; d: Dict; programs: Prog
     </section>
   );
 }
+
+/** Fakultet yoki kafedrada o'qitiladigan tillar, har biri o'z dasturlariga olib boradi */
+export function TongueLinks({ list, l, d }: { list: typeof TONGUES; l: Locale; d: Dict }) {
+  if (!list.length) return null;
+  return (
+    <ul aria-label={d.programs} className="-mx-2.5 mt-5 flex flex-wrap gap-x-3 gap-y-1">
+      {list.map((t) => {
+        const name = d.tongue[t.code as keyof typeof d.tongue];
+        return <li key={t.code}><Link href={href(l, `/dasturlar?language=${t.code}#${t.code}`)} className="row-link min-h-11 justify-start gap-2.5 px-2.5"><bdi lang={t.lang} className="font-tongue text-[1.625rem] leading-[1.4]">{t.name}</bdi>{name !== t.name && <span className="text-[0.9375rem] text-muted">{name}</span>}</Link></li>;
+      })}
+    </ul>
+  );
+}

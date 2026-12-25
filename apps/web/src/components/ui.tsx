@@ -64,12 +64,15 @@ export function PostCard({ p, l, plain }: { p: Post; l: Locale; plain?: boolean 
 }
 
 export function PersonRow({ m, l }: { m: Member & { unit?: string }; l: Locale }) {
+  const post = m.position && position(dict(l), m.position);
   return (
-    <li className="relative -mx-3 flex items-center gap-4 rounded-md px-3 py-2 transition-colors duration-150 has-[a]:hover:bg-tint has-[a]:active:bg-press">
+    <li className="relative -mx-3 grid grid-cols-[4rem_minmax(0,1fr)] items-start gap-x-4 rounded-md px-3 py-2.5 leading-snug transition-colors duration-150 has-[a.who]:hover:bg-tint has-[a.who]:active:bg-press">
       <Photo src={m.photo} />
-      <div className="min-w-0">
-        <Link href={href(l, `/teacher/${m.id}`)} className="font-medium transition-colors after:rounded-md hover:text-link after:absolute after:inset-0">{m.name}</Link>
-        {(m.position || m.unit) && <p className="text-sm text-muted">{[position(dict(l), m.position), m.unit].filter(Boolean).join(', ')}</p>}
+      <div className="pt-1">
+        <Link href={href(l, `/teacher/${m.id}`)} className="who block font-medium transition-colors after:absolute after:inset-0 after:rounded-md hover:text-link">{m.name}</Link>
+        {post && <p className="mt-0.5 text-sm text-muted">{post}</p>}
+        {m.unit && <p className="mt-0.5 text-sm text-muted">{m.unit}</p>}
+        {m.email && <a href={`mailto:${m.email}`} className="qlink relative inline-block py-1 text-sm text-muted wrap-anywhere hover:text-link">{m.email}</a>}
       </div>
     </li>
   );

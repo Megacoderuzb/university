@@ -3,16 +3,26 @@ import { useRef, useState, type ReactNode } from 'react';
 import { Search } from 'lucide-react';
 import { simple } from '@/lib/find';
 
-/** Uzun ro'yxat ustidagi qidiruv: yozilgan so'zlar uchramagan qatorlarni yashiradi. Ro'yxatning o'zi serverda chiziladi. */
+/** Qatorning o'z matni, ichidagi ro'yxatsiz */
+const own = (li: Element) => simple([...li.childNodes].filter((x) => !(x instanceof Element && x.querySelector('li'))).map((x) => x.textContent).join(' '));
+
+/**
+ * Uzun ro'yxat ustidagi qidiruv: yozilgan so'zlar uchramagan qatorlarni yashiradi. Ro'yxatning o'zi serverda chiziladi.
+ * Guruhli ro'yxatda (fakultet va kafedralari) guruh nomi ichidagi qatorlarga ham tegishli.
+ */
 export function Filter({ label, none, children }: { label: string; none: string; children: ReactNode }) {
   const box = useRef<HTMLDivElement>(null), [left, setLeft] = useState(-1);
   const run = (value: string) => {
     const words = simple(value).split(' ').filter(Boolean);
+    const text = new Map<Element, string>();
     let n = 0;
     for (const li of box.current!.querySelectorAll('li')) {
-      const text = words.length ? simple(li.textContent ?? '') : '';
-      li.hidden = !words.every((w) => text.includes(w));
-      if (!li.hidden) n++;
+      const group = li.parentElement!.closest('li');
+      if (words.length) text.set(li, `${(group && text.get(group)) ?? ''} ${own(li)}`);
+      li.hidden = !words.every((w) => text.get(li)!.includes(w));
+      if (li.hidden) continue;
+      n++;
+      if (group) group.hidden = false;
     }
     setLeft(words.length ? n : -1);
   };

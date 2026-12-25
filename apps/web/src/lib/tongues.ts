@@ -28,3 +28,6 @@ export function units(t: (typeof TONGUES)[number], faculties: (Ref & { chairs: R
     ...faculties.flatMap((f) => f.chairs).filter((c) => t.chair?.test(c.slug)).map((c) => ({ name: c.name, to: `/chair/${c.slug}` })),
   ];
 }
+
+/** Fakultet yoki kafedrada o'qitiladigan tillar */
+export const taughtAt = (faculty: string | null, chairs: string[]) => TONGUES.filter((t) => (faculty && t.faculty?.test(faculty)) || chairs.some((c) => t.chair?.test(c)));

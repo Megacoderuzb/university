@@ -1,5 +1,5 @@
 /** Xodim kartasidagi erkin yozilgan izohdan ish vaqti, telefon va emailni ajratadi: "Duşanba: 15.00-17.00 Telefon: (+998 71) 230-13-40 (Içki raqam 1009) E-mail: …" */
-export type Contact = { hours: string; phones: { tel: string; text: string }[]; ext: string; emails: string[]; rest: string };
+export type Contact = { hours: string; phones: { tel: string; text: string }[]; ext: string; emails: string[]; rest: string; place?: string };
 
 const EMAIL = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g;
 const PHONE = /(?<!\d)(?:\(?\+?\s?998[\s()–-]*)?\(?(\d{2})\)?[\s–-]*(\d{3})[\s–-]*(\d{2})[\s–-]*(\d{2})(?!\d)/g;

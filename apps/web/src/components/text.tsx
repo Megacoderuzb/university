@@ -5,7 +5,7 @@ import { Toc } from './toc';
 
 /** Matn ichidagi tilsiz ichki havola ("/rektorat") o'quvchini joriy tilda qoldirsin */
 const localize = (html: string, l: Locale) => (l === 'uz' ? html : html.replace(/(<a\b[^>]*?\shref=")(\/(?!\/|uploads\/|(?:uz|ru|en|cn)(?:[/"?#]))[^"]*)/g, (_, a: string, to: string) => a + href(l, to)));
-export const read = (html: string, l: Locale, name = '') => prose(localize(html, l), name, dict(l).uni);
+export const read = (html: string, l: Locale, ...names: string[]) => prose(localize(html, l), ...names, dict(l).uni);
 
 /** `short`: uzun matnning faqat boshi ko'rinadi, davomi tugma bilan ochiladi */
 export function Text({ doc, d, untranslated, short }: { doc: Doc; d: Dict; untranslated?: boolean; short?: boolean }) {
@@ -26,7 +26,7 @@ export function Text({ doc, d, untranslated, short }: { doc: Doc; d: Dict; untra
   );
 }
 
-export const Body = ({ html, l, d, untranslated, name }: { html: string; l: Locale; d: Dict; untranslated?: boolean; name?: string }) => <Text doc={read(html, l, name)} d={d} untranslated={untranslated} />;
+export const Body = ({ html, l, d, untranslated, name }: { html: string; l: Locale; d: Dict; untranslated?: boolean; name?: string }) => <Text doc={read(html, l, name ?? '')} d={d} untranslated={untranslated} />;
 
 /** Kamida uchta sarlavhasi bor matngagina mundarija kerak. Telefonda matn ustida yig'ilgan holda, keng ekranda yonda turadi. */
 export const hasToc = (doc: Doc) => doc.toc.length > 2;

@@ -32,9 +32,13 @@ export type Page = {
 };
 export type Ref = { slug: string; name: string };
 export type Member = { id: number; name: string; photo: string | null; position: string; email?: string | null };
-export type Faculty = Ref & { image: string | null; chairs: Ref[] };
-export type FacultyFull = Ref & { image: string | null; body: string; untranslated: boolean; staff: Member[]; chairs: (Ref & { people: number; head: Omit<Member, 'position'> | null })[] };
-export type Chair = Ref & { body: string; untranslated: boolean; staff: Member[]; faculty: Ref | null; near: Ref[] };
+type Head = { id: number; name: string; photo: string | null };
+/** `office`: fakultet emas, bo'lim */
+export type Faculty = Ref & { image: string | null; office: boolean; dean: Head | null; chairs: Ref[] };
+/** `named`: matn boshidagi aloqa qatorlari hozirgi rahbarniki */
+export type FacultyFull = Ref & { named: boolean; image: string | null; body: string; untranslated: boolean; staff: Member[]; chairs: (Ref & { people: number; head: Head | null })[] };
+export type Person = Head & { email: string | null; phone: string | null; bio: string; untranslated: boolean; positions: { position: string; unit: string; href: string }[]; mates: Member[] };
+export type Chair = Ref & { named: boolean; body: string; untranslated: boolean; staff: Member[]; faculty: Ref | null; near: Ref[] };
 export type Program = { code: string; level: 'bachelor' | 'master'; form: 'day' | 'evening' | 'external'; language: string | null; name: string; standard: string | null; plan: string | null };
 
 const read = keeper(async (url) => {

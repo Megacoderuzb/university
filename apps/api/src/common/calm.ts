@@ -25,13 +25,13 @@ const WORD = /[\p{L}\p{M}\d’‘ʻʼ'`]+(?:-[\p{L}\p{M}\d’‘ʻʼ'`]+)*/gu;
 const isUp = (w: string) => w === w.toUpperCase() && w !== w.toLowerCase();
 const cap = (w: string) => w.replace(/\p{L}/u, (c) => c.toUpperCase());
 
-const KIN = /^(?:qizi|öğli|o[‘’ʻ']g[‘’ʻ']li|qi‘zi‘|kizi|ugli|ogli|qyzy|кизи|қизи|кызы|угли|ўғли|оглы)$/iu;
+const KIN = /^(?:qizi|öğli|uğli|o[‘’ʻ']g[‘’ʻ']li|qi‘zi‘|kizi|ugli|ogli|qyzy|кизи|қизи|кызы|угли|ўғли|оглы)$/iu;
 const FATHER = /(?:[oe]v(?:na|iç|ich)|[ое]в(?:на|ич)|(?:^|\s)(?:qizi|öğli|кизи|угли))$/iu;
 /** RADJABOV SARDOR BAXTIYOROVIÇ → Radjabov Sardor Baxtiyoroviç. Otasining ismi o'rniga yozilgan XXX tushib qoladi. Oddiy yozilgan ismga tegmaydi. */
 export function personName(name: string): string {
   const s = name.replace(/&#0?39;/g, '’').replace(/(?:^|\s)XXX(?=\s|$)/g, '').replace(/\s+/g, ' ').trim();
-  if (!isUp(s)) return s;
-  return s.replace(/-(?=qizi$|öğli$)/iu, ' ').split(' ').map((w) => (KIN.test(w) ? w.toLowerCase() : w.toLowerCase().replace(/(^|-)\p{L}/gu, (c) => c.toUpperCase()))).join(' ');
+  if (!isUp(s)) return s.replace(/ (?:Uğli|Öğli)$/, ' öğli').replace(/ Qizi$/, ' qizi');
+  return s.replace(/-(?=qizi$|öğli$)/iu, ' ').split(' ').map((w) => (KIN.test(w) ? w.toLowerCase().replace('uğli', 'öğli') : w.toLowerCase().replace(/(^|-)\p{L}/gu, (c) => c.toUpperCase()))).join(' ');
 }
 
 const letters = (w: string[]) => w.join('').match(/\p{L}/gu)?.length ?? 0;

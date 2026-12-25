@@ -20,10 +20,18 @@ const searchSchema = z.object({ q: z.string().trim().min(2).max(100) }).loose();
 
 const like = (s: string) => `%${normalize(s).replace(/[\\%_]/g, '\\$&')}%`;
 const published = and(eq(posts.status, 'published'), lte(posts.publishedAt, sql`now()`));
-const HEAD = 'Kafedra mudiri';
+const HEAD = 'Kafedra mudiri', DEAN = 'Dekan';
 const PERSON = { id: people.id, name: people.name, photo: people.photo, email: people.email };
 /** Tarjima yo'qligini sahifada aytish uchun */
 const untranslated = (v: I18n, l: Locale) => l !== 'uz' && !v[l] && !!v.uz;
+
+/** Eski saytda bir kafedrada bir necha kishi mudir deb yozilgan. Birinchisi mudir, qolganlarining lavozimi aytilmaydi. */
+const oneHead = <T extends { position: string }>(staff: T[]) => { const head = staff.find((m) => m.position === HEAD); return staff.map((m) => (m.position === HEAD && m !== head ? { ...m, position: '' } : m)); };
+/** Matn boshida shu odamning familiyasi bormi. Turlicha yozilgani (Madrahimov, Madraximov) uchun oxiri solishtirilmaydi. */
+const mentions = (html: string | undefined, name: string) => {
+  const key = (s: string) => normalize(s).replace(/x/g, 'h'), [first] = name.split(' '), surname = name.split(' ').find((w) => /[oe]va?$/i.test(w)) ?? first!;
+  return key(stripHtml(html ?? '').slice(0, 600)).includes(key(surname).slice(0, 7));
+};
 
 @Controller()
 export class PublicController {
@@ -137,14 +145,20 @@ export class PublicController {
 
   @Get('faculties') @Header('cache-control', 'public, max-age=60')
   async faculties(@Lang() l: Locale) {
-    const [fs, cs] = await Promise.all([
+    const [fs, cs, deans] = await Promise.all([
       this.db.select().from(faculties).orderBy(asc(faculties.order)),
       this.db.select({ slug: chairs.slug, name: chairs.name, facultyId: chairs.facultyId }).from(chairs).orderBy(asc(chairs.order)),
+      this.db.select({ facultyId: facultyStaff.facultyId, id: people.id, name: people.name, photo: people.photo }).from(facultyStaff)
+        .innerJoin(people, eq(people.id, facultyStaff.personId)).where(eq(facultyStaff.position, DEAN)).orderBy(asc(facultyStaff.order)),
     ]);
-    return fs.map((f) => ({
-      slug: f.slug, name: pick(f.name, l), image: f.image,
-      chairs: cs.filter((c) => c.facultyId === f.id).map((c) => ({ slug: c.slug, name: pick(c.name, l) })),
-    }));
+    return fs.map((f) => {
+      const dean = deans.find((x) => x.facultyId === f.id);
+      return {
+        slug: f.slug, name: pick(f.name, l), image: f.image, office: !/fakultet/i.test(f.name.uz ?? ''),
+        dean: dean ? { id: dean.id, name: dean.name, photo: dean.photo } : null,
+        chairs: cs.filter((c) => c.facultyId === f.id).map((c) => ({ slug: c.slug, name: pick(c.name, l) })),
+      };
+    });
   }
 
   @Get('faculties/:slug')
@@ -161,7 +175,7 @@ export class PublicController {
       this.db.select({ chair: chairStaff.chairId, n: count() }).from(chairStaff).innerJoin(chairs, eq(chairs.id, chairStaff.chairId)).where(mine).groupBy(chairStaff.chairId),
     ]);
     return {
-      slug, name: pick(f.name, l), body: pick(f.body, l), untranslated: untranslated(f.body, l), image: f.image, staff,
+      slug, name: pick(f.name, l), body: pick(f.body, l), untranslated: untranslated(f.body, l), image: f.image, staff, named: !!staff[0] && mentions(f.body.uz, staff[0].name),
       chairs: cs.map((c) => {
         const head = heads.find((h) => h.chair === c.id);
         return { slug: c.slug, name: pick(c.name, l), people: counts.find((x) => x.chair === c.id)?.n ?? 0, head: head ? { id: head.id, name: head.name, photo: head.photo } : null };
@@ -173,15 +187,15 @@ export class PublicController {
   async chair(@Param('slug') slug: string, @Lang() l: Locale) {
     const [c] = await this.db.select().from(chairs).where(eq(chairs.slug, slug));
     if (!c) throw new NotFoundException('Kafedra topilmadi');
-    const [staff, fac, near] = await Promise.all([
+    const [all, fac, near] = await Promise.all([
       this.db.select({ ...PERSON, position: chairStaff.position }).from(chairStaff)
         .innerJoin(people, eq(people.id, chairStaff.personId)).where(eq(chairStaff.chairId, c.id)).orderBy(asc(chairStaff.order)),
       c.facultyId ? this.db.select({ slug: faculties.slug, name: faculties.name }).from(faculties).where(eq(faculties.id, c.facultyId)) : [],
-      c.facultyId ? this.db.select({ slug: chairs.slug, name: chairs.name }).from(chairs).where(and(eq(chairs.facultyId, c.facultyId), ne(chairs.id, c.id))).orderBy(asc(chairs.order)) : [],
+      c.facultyId ? this.db.select({ slug: chairs.slug, name: chairs.name }).from(chairs).where(eq(chairs.facultyId, c.facultyId)).orderBy(asc(chairs.order)) : [],
     ]);
-    const name = (x: { slug: string; name: I18n }) => ({ slug: x.slug, name: pick(x.name, l) });
+    const name = (x: { slug: string; name: I18n }) => ({ slug: x.slug, name: pick(x.name, l) }), staff = oneHead(all), head = staff.find((m) => m.position === HEAD);
     return {
-      slug, name: pick(c.name, l), body: pick(c.body, l), untranslated: untranslated(c.body, l), staff,
+      slug, name: pick(c.name, l), body: pick(c.body, l), untranslated: untranslated(c.body, l), staff, named: !!head && mentions(c.body.uz, head.name),
       faculty: fac[0] ? name(fac[0]) : null, near: near.map(name),
     };
   }
@@ -200,7 +214,7 @@ export class PublicController {
     ]);
     const pos = await this.positions(items.map((p) => p.id), l);
     return {
-      items: items.map((p) => ({ id: p.id, name: p.name, photo: p.photo, position: pos.get(p.id)?.[0]?.position ?? '', unit: pos.get(p.id)?.[0]?.unit ?? '' })),
+      items: items.map((p) => ({ id: p.id, name: p.name, photo: p.photo, email: p.email, position: pos.get(p.id)?.[0]?.position ?? '', unit: pos.get(p.id)?.[0]?.unit ?? '' })),
       total: total[0]!.n, page: f.page, size,
     };
   }
@@ -211,8 +225,11 @@ export class PublicController {
     const [f, c] = await Promise.all([
       this.db.select({ id: facultyStaff.personId, position: facultyStaff.position, unit: faculties.name, slug: faculties.slug }).from(facultyStaff)
         .innerJoin(faculties, eq(faculties.id, facultyStaff.facultyId)).where(inArray(facultyStaff.personId, ids)),
-      this.db.select({ id: chairStaff.personId, position: chairStaff.position, unit: chairs.name, slug: chairs.slug }).from(chairStaff)
-        .innerJoin(chairs, eq(chairs.id, chairStaff.chairId)).where(inArray(chairStaff.personId, ids)),
+      this.db.select({
+        id: chairStaff.personId, unit: chairs.name, slug: chairs.slug,
+        // oneHead bilan bir xil qoida
+        position: sql<string>`case when ${chairStaff.position} = ${HEAD} and exists (select 1 from chair_staff h where h.chair_id = ${chairStaff.chairId} and h.position = ${HEAD} and h."order" < ${chairStaff.order}) then '' else ${chairStaff.position} end`,
+      }).from(chairStaff).innerJoin(chairs, eq(chairs.id, chairStaff.chairId)).where(inArray(chairStaff.personId, ids)),
     ]);
     for (const [rows, base] of [[f, '/faculty/'], [c, '/chair/']] as const) {
       for (const r of rows) map.set(r.id, [...(map.get(r.id) ?? []), { position: r.position, unit: pick(r.unit, l), href: base + r.slug }]);
@@ -224,7 +241,23 @@ export class PublicController {
   async person(@Param('id', ParseIntPipe) id: number, @Lang() l: Locale) {
     const [p] = await this.db.select().from(people).where(eq(people.id, id));
     if (!p) throw new NotFoundException('Xodim topilmadi');
-    return { id: p.id, name: p.name, photo: p.photo, email: p.email, phone: p.phone, bio: pick(p.bio, l), untranslated: untranslated(p.bio, l), positions: (await this.positions([id], l)).get(id) ?? [] };
+    const positions = ((await this.positions([id], l)).get(id) ?? []).sort((a, b) => Number(!a.position) - Number(!b.position));
+    return {
+      id: p.id, name: p.name, photo: p.photo, email: p.email, phone: p.phone, bio: pick(p.bio, l), untranslated: untranslated(p.bio, l),
+      positions, mates: await this.mates(id, positions[0]?.href),
+    };
+  }
+
+  /** Shu bo'linmadagi hamkasblari: rahbari birinchi, keyin lavozimi yaqinlari. `unit`: "/chair/…" yoki "/faculty/…" */
+  private async mates(id: number, unit?: string) {
+    const [, kind, slug] = unit?.split('/') ?? [];
+    if (!slug) return [];
+    const row = { id: people.id, name: people.name, photo: people.photo };
+    const all = oneHead(kind === 'chair'
+      ? await this.db.select({ ...row, position: chairStaff.position }).from(chairStaff).innerJoin(chairs, eq(chairs.id, chairStaff.chairId)).innerJoin(people, eq(people.id, chairStaff.personId)).where(eq(chairs.slug, slug)).orderBy(asc(chairStaff.order))
+      : await this.db.select({ ...row, position: facultyStaff.position }).from(facultyStaff).innerJoin(faculties, eq(faculties.id, facultyStaff.facultyId)).innerJoin(people, eq(people.id, facultyStaff.personId)).where(eq(faculties.slug, slug)).orderBy(asc(facultyStaff.order)));
+    const own = all.find((m) => m.id === id)?.position, rank = (p: string) => (p === HEAD || p === DEAN ? 0 : p === own ? 1 : 2);
+    return all.filter((m) => m.id !== id).sort((a, b) => rank(a.position) - rank(b.position)).slice(0, 6);
   }
 
   @Get('programs') @Header('cache-control', 'public, max-age=60')

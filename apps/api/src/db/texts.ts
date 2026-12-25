@@ -208,4 +208,28 @@ export const ROLES: Record<string, string> = {
   'ARMY DIRECTOR': 'Director of the Information Resource Center', 'ДИРЕКТОР АРМ': 'Директор информационно-ресурсного центра',
   'THE LIBRARIAN': 'Librarian', 'CLASS 1 LIBRARIAN': 'Librarian, 1st category', 'БИБЛИОТЕКАРЬ 1 КЛАССА': 'Библиотекарь 1-й категории',
   'HEAD OF THE DEPARTMENT.': 'Head of the Department',
+  'Рукаводитель отдела': 'Руководитель отдела', 'Рукаводитель отдела Back office': 'Руководитель отдела Back office', 'методист': 'Методист',
+  'Chef specialist': 'Chief Specialist', 'Economist Category-1': 'Economist, 1st category', 'Economist category-1': 'Economist, 1st category', 'Экономист 1-категории': 'Экономист 1-й категории',
+  'Documentary specialist': 'Documentalist', 'Chairman Council': 'Chair of the Council', 'Technical Staff': 'Technician',
+};
+
+/** Xitoycha lavozimlar: eski saytda yozilmagan. Kalit: o'zbekcha lavozim */
+export const ROLES_CN: Record<string, string> = {
+  'Menejer': '经理', 'Uslubçi': '教学法专员', 'Bölim boşliği': '部门主任', 'Boş mutaxassis': '首席专员', 'Kasaba uyuşmasi qömitasi raisi': '工会委员会主席', '1-toifali iqtisodçi': '一级经济师',
+  'Ta’lim sifatini nazorat qiliş bölimi boş mutaxassisi': '教育质量监控处首席专员', 'Ta’lim sifatini nazorat qiliş bölimi boşliği': '教育质量监控处处长',
+  'Qöşma ta’lim dasturlarini muvofiqlaştiriş bölimi boşliği': '联合教育项目协调处处长', 'Bölimining ilmiy tadqiqot işlari böyiça muhandisi': '科研工程师', 'Reja-moliya bölimi boşliği': '计划财务处处长',
+  'Inson resurslarini boşqariş bölimi boşliği': '人力资源管理处处长', 'Universiteti kengaşi kotibi': '大学委员会秘书', 'Kengaş raisi': '委员会主席', 'Back office bölim boşliği': '后台服务部主任',
+  'Özbekiston davlat jahon tillari universiteti Işlar boşqarmasi boşliği': '大学事务管理局局长', 'Öquv-uslubiy boşqarma boşliği': '教学与教学法管理处处长',
+  'Ilmiy innovatsion loyihlar va işlanmalar böyiça muhandis': '科研创新项目工程师', 'Innovatsion va axborot texnologiyalari böyiça muhandis': '创新与信息技术工程师',
+  'Yoşlar masalalari va ma’naviy-ma’rifiy işlar böyiça birinçi prorektorning iş yurituvçi kotibi': '主管青年与思想教育工作的第一副校长执行秘书',
+  'Registrator ofisi xizmat körsatiş bölimi (Front Office) boşliği': '注册服务处服务部（Front Office）主任', 'Registrator ofisi ma’lumotlar bazasi bölimi (Back Office) boşliği': '注册服务处数据库部（Back Office）主任', 'Registrator ofisi boşliği': '注册服务处处长',
+  'Ilmiy innovatsion işlanmalarni tijoratlaştiriş bölimi boşliği': '科研创新成果商业化处处长',
+  'Özbekiston davlat jahon tillari universiteti matbuot kotibi – axborot siyosati masalalari böyiça rektor maslahatçisi': '大学新闻秘书、校长信息政策顾问', 'Universitet psixologi': '大学心理咨询师',
+  'Ilmiy tadqiqotlar, innovatsiyalar va ilmiy-pedagogik kadrlar tayyorlaş bölimi boşliği': '科研、创新与科教人才培养处处长', 'Texnik xodim': '技术人员', 'Fuqaro va mehnat muhofazasi bölimi boşliği': '民防与劳动保护处处长',
+  'Xaridlar bilan işlaş va ta’minot bölimi boşliği': '采购与供应处处长', 'Boşqarma boşliği': '管理处处长', 'Tyutorlar faoliyatini muvofiqlaştiriş bölimi boşliği': '辅导员工作协调处处长', 'Tyutorlar faoliyatini muvoffiqlaştiriş bölimi boşliği': '辅导员工作协调处处长',
+  'Axborot-resurs markazi direktori': '信息资源中心主任', 'Buxgalteriya bölimi boşliği': '会计处处长', 'Xalqaro aloqalar bölimi boşliği': '国际关系处处长', 'Karyera markazi': '职业发展中心', 'Devonxona mudiri': '文书处主任',
+  'Boş muhandis': '总工程师', 'Boş energetik': '总动力师', 'Pedagog kadrlarni qayta tayyorlaş va ularning malakasini oşiriş tarmoq markazi direktori': '教师再培训与进修行业中心主任',
+  'Iqtidorli talabalarning ilmiy-tadqiqot faoliyatini taşkil etiş bölim boşliği': '优秀学生科研活动组织处处长', 'Magistratura bölimi boşliği': '硕士教育处处长', 'Raqamli ta’lim texnologiyalari markazi direktori': '数字教育技术中心主任',
+  'Xalqaro reytinglar bilan işlaş bölimi boşliği': '国际排名工作处处长', 'Texnik foydalaniş va xöjalik bölimi boşliği': '技术运营与后勤处处长', 'Front office bölim boşliği': '前台服务部主任', 'Profilaktika katta inspektori': '预防工作高级督察员',
+  'Korrupsiyaga qarşi kuraşiş «Komplayens-nazorat» tizimini boşqariş bölimi boşliği': '反腐败合规监督系统管理处处长', 'Yoşlar bilan işlaş, ma’naviyat va ma’rifat bölimi boşliği': '青年工作与思想文化教育处处长', 'Xotin-qizlar maslahat kengaşi raisi': '妇女咨询委员会主席',
 };

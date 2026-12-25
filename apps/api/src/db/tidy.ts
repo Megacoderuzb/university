@@ -5,7 +5,7 @@ import { normalize, searchText, stripHtml } from '../common/text.js';
 import { ADMISSION, DOCTORAL_ADMISSION, DOCTORAL_FIELDS, INDEPENDENT_RESEARCH, PROGRAM_PAGES, REGISTER } from './admission.js';
 import type { Tx } from './fixes.js';
 import { chairs, faculties, facultyStaff, pages, people, posts, settings, type DocLink, type I18n, type Locale, type PersonCard } from './schema.js';
-import { CARBON_METHOD, DOCUMENTS, INTERNATIONAL, ROLES } from './texts.js';
+import { CARBON_METHOD, DOCUMENTS, INTERNATIONAL, ROLES, ROLES_CN } from './texts.js';
 import { DEANS, RECTORATE, unitName } from './unit-names.js';
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
@@ -29,10 +29,21 @@ const OLD_HAN = '學電茲語國賽間烏積資話郵別際績獲訊築數樓園
 const NEW_HAN = '学电兹语国赛间乌积资话邮别际绩获讯筑数楼园绿时长参独协并这与创优异举办讲荣该奖现环极务专业诺习项响晋级决还亚来脱颖励礼纪扎实发潜体师骄悦们热贺愿后术动辉';
 const simplified = (t: string) => swap(t, OLD_HAN, NEW_HAN);
 
+/** O'zbekcha matn ichida kirill yozuvida qolgan gaplar. Ruscha iboralar va nashr etilgan maqola nomlari (« ») shundayligicha qoladi */
+const KIRILL: Record<string, string> = { а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', ё: 'yo', ж: 'j', з: 'z', и: 'i', й: 'y', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'x', ц: 's', ч: 'ç', ш: 'ş', ъ: '’', ы: 'i', ь: '', э: 'e', ю: 'yu', я: 'ya', ў: 'ö', қ: 'q', ғ: 'ğ', ҳ: 'h' };
+export const latin = (t: string) => t.replace(/[\u0400-\u04FF]/g, (c, i: number) => {
+  const low = c.toLowerCase(), before = t[i - 1] ?? '';
+  const r = low === 'е' ? (/[аеёиоуэюяўъь]/i.test(before) || !/\p{L}/u.test(before) ? 'ye' : 'e') : KIRILL[low] ?? c;
+  if (c === low) return r;
+  return r.length > 1 && !/\p{Lu}/u.test(t[i + 1] ?? '') ? r[0]!.toUpperCase() + r.slice(1) : r.toUpperCase();
+});
+const uzbekCyrillic = (t: string) => /[ўқғҳЎҚҒҲ]|(?<!\p{L})(?:ва|билан|учун|йил|бўйича|мақола|устозлар|базасида|Ўриндош|та)(?!\p{L})/u.test(t);
+
 /** Yopishib qolgan so'zlar va gaplar, bir xil tutuq belgisi */
 function clean(t: string, l: Locale): string {
   if (l === 'cn') return simplified(t).replace(/\*\*/g, '');
   let s = oneScript(t, l);
+  if (l === 'uz' && uzbekCyrillic(s) && !/^\s*\d+\. \p{Lu}\./u.test(s)) s = latin(s.replace(/Хужалик/g, 'Хўжалик').replace(/Махаллий/g, 'Маҳаллий'));
   // Sayt yangi alifboda, eski yozuvdagi «o‘», «g‘» kirill «о» bilan yozilgani uchun o'girilmay qolgan
   if (l === 'uz') {
     s = s.replace(/(?<!obr|CHT)([oOgG])(?:\s?[‘ʻ]|[’'])(?=\p{L}|\.\p{Lu})|(?<!\p{L})(G)’(?=\.)/gu, (_, a: string, b: string) => ({ o: 'ö', O: 'Ö', g: 'ğ', G: 'Ğ' })[a ?? b]!)
@@ -146,7 +157,9 @@ const card = (s: PersonCard, slug: string): PersonCard => {
   const hit = fix?.was.test(s.role.uz ?? '');
   // Xitoycha izoh boshida lavozim takrorlangan
   const note = each(s.note, (t, l) => { const x = clean(t, l); return hit && l === 'cn' ? x.replace(/^\S*校长\s+/, '') : x; });
-  return { ...s, name, role: hit ? fix!.role : each(s.role, (t, l) => ROLES[t.trim()] ?? line(t, l).replace(/Registrar’s Offic$/, 'Registrar’s Office')), note };
+  const role = hit ? fix!.role : each(s.role, (t, l) => ROLES[t.trim()] ?? line(t, l).replace(/Registrar’s Offic$/, 'Registrar’s Office'));
+  if (!role.cn && ROLES_CN[role.uz ?? '']) role.cn = ROLES_CN[role.uz!]!;
+  return { ...s, name, role, note };
 };
 
 async function pageTexts(tx: Tx) {

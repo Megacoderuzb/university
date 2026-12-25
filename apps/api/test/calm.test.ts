@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { calm, loud, personName } from '../src/common/calm.js';
+import { latin } from '../src/db/tidy.js';
 
 test('ism bosh harflardan oddiy yozuvga o‘tadi', () => {
   assert.equal(personName('RADJABOV SARDOR BAXTIYOROVIÇ'), 'Radjabov Sardor Baxtiyoroviç');
@@ -33,4 +34,11 @@ test('qisqartma, guruh kodi va oddiy gap baqirish hisoblanmaydi', () => {
     assert.equal(loud(t), false, t);
     assert.equal(calm(t), t);
   }
+});
+
+test('kirill yozuvida qolgan o‘zbekcha gap yangi alifboga o‘tadi', () => {
+  assert.equal(latin('Бугун ЎзДЖТУ профессор-ўқитувчилари'), 'Bugun ÖzDJTU professor-öqituvçilari');
+  assert.equal(latin('Яшнобод туманидаги ёшлар'), 'Yaşnobod tumanidagi yoşlar');
+  assert.equal(latin('Европа ва Осиё, маънавий, ЯНГИ'), 'Yevropa va Osiyo, ma’naviy, YANGI');
+  assert.equal(latin('PhD даражаси 3 та'), 'PhD darajasi 3 ta');
 });

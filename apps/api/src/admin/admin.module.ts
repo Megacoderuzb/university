@@ -20,7 +20,10 @@ const status = z.enum(['draft', 'published']);
 
 const postSchema = z.object({
   slug: slug.optional(), kind: z.enum(['news', 'event', 'announcement']), title, body: i18nSchema, cover: localUrl.nullable(), status, publishedAt: z.coerce.date(),
+  eventAt: z.coerce.date().nullable().default(null), featured: z.boolean().default(false),
 });
+// Manzil keyin o'zgarmaydi: havolalar buzilmasin. Eski saytdan ko'chgan juda uzun yoki "--" li manzillar ham saqlashga to'sqinlik qilmaydi.
+const postPatch = postSchema.omit({ slug: true });
 // Eski saytdan ko'chgan ayrim manzillarda katta harf bor (/Tadbirlar)
 const pageSlug = z.string().regex(/^[\w-]+$/, 'Faqat lotin harflari, raqam va çiziqça').max(160);
 const pageSchema = z.object({
@@ -46,7 +49,7 @@ export class AdminController {
   async posts(@Query(new Zod(postList)) f: z.output<typeof postList>) {
     const where = and(f.q ? ilike(posts.search, like(f.q)) : undefined, f.kind && eq(posts.kind, f.kind), f.status && eq(posts.status, f.status));
     const [items, total] = await Promise.all([
-      this.db.select({ id: posts.id, slug: posts.slug, title: posts.title, kind: posts.kind, status: posts.status, publishedAt: posts.publishedAt }).from(posts)
+      this.db.select({ id: posts.id, slug: posts.slug, title: posts.title, kind: posts.kind, status: posts.status, publishedAt: posts.publishedAt, cover: posts.cover, eventAt: posts.eventAt, featured: posts.featured }).from(posts)
         .where(where).orderBy(desc(posts.publishedAt)).limit(20).offset((f.page - 1) * 20),
       this.db.select({ n: count() }).from(posts).where(where),
     ]);
@@ -69,7 +72,7 @@ export class AdminController {
   }
 
   @Patch('posts/:id') @HttpCode(204)
-  async updatePost(@Param('id', ParseIntPipe) id: number, @Body(new Zod(postSchema)) b: z.output<typeof postSchema>, @User() u: SessionUser, @Ip() ip: string) {
+  async updatePost(@Param('id', ParseIntPipe) id: number, @Body(new Zod(postPatch)) b: z.output<typeof postPatch>, @User() u: SessionUser, @Ip() ip: string) {
     const body = cleanBody(b.body);
     const r = await this.db.update(posts).set({ ...b, body, search: searchText(b.title, body) }).where(eq(posts.id, id)).returning({ id: posts.id }).catch(conflict);
     if (!r.length) throw new NotFoundException();

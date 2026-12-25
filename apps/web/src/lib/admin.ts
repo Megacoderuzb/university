@@ -3,6 +3,10 @@ import { useCallback, useEffect, useState } from 'react';
 import type { Locale } from './i18n';
 
 export type T4 = Partial<Record<Locale, string>>;
+export type Section = { key: string; parentKey: string | null; title: T4; order: number; hidden: boolean };
+/** Bo'lim, keyin uning guruhlari: “Universitet”, “Universitet → Boşqaruv” */
+export const sectionNames = (all: Section[]) => all.filter((s) => !s.parentKey).flatMap((s) => [s, ...all.filter((g) => g.parentKey === s.key)]
+  .map((x) => [x.key, (x === s ? '' : `${s.title.uz} → `) + (x.title.uz ?? x.key)] as const));
 export type Me = { id: string; email: string; fullName: string; role: 'admin' | 'editor' | 'reception'; totpEnabled: boolean; csrfToken: string };
 let csrf = '';
 export const setCsrf = (t: string) => { csrf = t; };

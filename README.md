@@ -28,7 +28,7 @@ Kod `/opt/uzswlu-web` ga tushadi va `start.sh` o‘zi: kalit va parollarni yarat
 - `back.` domenida API (`/v1/...`) va fayllar (`/uploads/...`) ochiladi. Sayt o‘z domenidagi `/api` orqali ishlaydi: login cookie’si begona domenga chiqmaydi, CORS kerak emas.
 - Domenni almashtirish: `.env` da `SITE_DOMAIN` va `BACK_DOMAIN` ni o‘zgartirib, `bash start.sh`. Rasmiy domenda `NOINDEX=` ni bo‘sh qoldiring, aks holda sayt Google’da chiqmaydi.
 - Sahifalardagi PDF va boshqa hujjatlar (3 GB) serverda saqlanmaydi, uzswlu.uz dagi asl fayliga havola. **Rasmiy domen yangi saytga o‘tishidan oldin** eski fayllarni boshqa manzilga (masalan, eski.uzswlu.uz) ko‘chirib, havolalarni almashtiring, aks holda ular ochilmaydi.
-- Baza nusxasi har kuni `backups/` ga tushadi, 14 kun saqlanadi. `uploads` hajmi va `.env` dagi `APPEALS_KEY` ni alohida zaxiralang: kalit yo‘qolsa, murojaatlarni o‘qib bo‘lmaydi.
+- Baza nusxasi har kuni `backups/` ga tushadi, 14 kun saqlanadi. Har yangilashdan oldin ham nusxa olinadi (`backups/db-…-yangilashdan-oldin.sql.gz`). Qaytarish: `gunzip -c backups/FAYL | docker compose exec -T db psql -q -U uzswlu uzswlu`. `uploads` hajmi va `.env` dagi `APPEALS_KEY` ni alohida zaxiralang: kalit yo‘qolsa, murojaatlarni o‘qib bo‘lmaydi.
 - Birinchi kirishdan keyin admin hisobida ikki bosqichli kirishni yoqing va `.env` dagi `ADMIN_PASSWORD` ni bo‘shating.
 
 ## Dasturchi uchun: Docker’siz ishga tushirish

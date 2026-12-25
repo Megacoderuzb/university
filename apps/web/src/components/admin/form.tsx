@@ -77,6 +77,10 @@ export function Select({ label, value, onChange, options, empty }: { label: stri
   return <div className="min-w-0"><label className="label" htmlFor={id}>{label}</label><select id={id} className="field" value={value} onChange={(e) => onChange(e.target.value)}>{empty !== undefined && <option value="">{empty}</option>}{options.map(([v, n]) => <option key={v} value={v}>{n}</option>)}</select></div>;
 }
 
+export const Check = ({ label, hint, value, onChange }: { label: string; hint?: ReactNode; value: boolean; onChange: (v: boolean) => void }) => (
+  <div><label className="flex min-h-11 cursor-pointer items-center gap-3 font-medium"><input type="checkbox" className="size-5 shrink-0 accent-pine" checked={value} onChange={(e) => onChange(e.target.checked)} />{label}</label>{hint && <p className="text-sm text-muted">{hint}</p>}</div>
+);
+
 export function LangTabs({ l, set, filled }: { l: Locale; set: (l: Locale) => void; filled?: T4 }) {
   return <div className="flex flex-wrap gap-1.5">{LOCALES.map((x) => <button key={x} type="button" aria-pressed={x === l} onClick={() => set(x)} className={x === l ? 'btn-main' : 'btn-line'}>{LOCALE_NAME[x]}{filled && !filled[x] && <span className="text-sm font-normal opacity-75">böş</span>}</button>)}</div>;
 }

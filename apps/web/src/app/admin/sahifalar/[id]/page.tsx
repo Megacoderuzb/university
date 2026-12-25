@@ -4,7 +4,7 @@ import { upload } from '@/components/admin/editor';
 import { EditLayout, errorText, Head, ImageField, LangTabs, Num, RowTools, Select, slugify, Text, useRecord } from '@/components/admin/form';
 import { LangFields } from '@/components/admin/lang-fields';
 import { Notice } from '@/components/admin/shell';
-import { useData, type T4 } from '@/lib/admin';
+import { sectionNames, useData, type Section, type T4 } from '@/lib/admin';
 import type { Locale } from '@/lib/i18n';
 
 type Doc = { title: T4; url: string };
@@ -12,7 +12,7 @@ type Card = { name: T4; role: T4; note: T4; photo: string | null; href: string |
 type Page = { slug: string; sectionKey: string | null; parentId: number | null; externalUrl: string | null; title: T4; body: T4; documents: Doc[]; staff: Card[]; order: number; status: string };
 export default function EditPage() {
   const r = useRecord<Page>('/admin/pages', '/admin/sahifalar', { slug: '', sectionKey: null, parentId: null, externalUrl: null, title: {}, body: {}, documents: [], staff: [], order: 100, status: 'draft' }), { p, set } = r;
-  const secs = useData<{ sections: { key: string; title: T4 }[] }>('/admin/pages').data?.sections ?? [], all = useData<{ id: number; title: T4 }[]>('/admin/pages/options').data ?? [];
+  const secs = useData<{ sections: Section[] }>('/admin/pages').data?.sections ?? [], all = useData<{ id: number; title: T4 }[]>('/admin/pages/options').data ?? [];
   const [l, setL] = useState<Locale>('uz'), [link, setLink] = useState('');
   if (!p) return <Notice text={r.loadError} />;
   const doc = (i: number, x: Partial<Doc>) => set({ documents: p.documents.map((y, j) => (j === i ? { ...y, ...x } : y)) });
@@ -28,7 +28,7 @@ export default function EditPage() {
       <EditLayout msg={r.msg} busy={r.busy} onSave={save} onDelete={!r.isNew && (() => r.remove('Sahifa butunlay öçirilsinmi?'))} side={<>
         <Select label="Holati" value={p.status} options={[['published', 'Saytda'], ['draft', 'Qoralama']]} onChange={(status) => set({ status })} />
         <Text label="Manzil" value={p.slug} onChange={(slug) => set({ slug })} hint={p.slug ? `/${p.slug}` : 'Böş qoldirsangiz, sarlavhadan yasaladi.'} />
-        <Select label="Menyu bölimi" empty="Menyuda körinmaydi" value={p.sectionKey ?? ''} options={secs.map((s) => [s.key, s.title.uz ?? s.key] as const)} onChange={(v) => set({ sectionKey: v || null })} />
+        <Select label="Menyudagi joyi" empty="Menyuda körinmaydi" value={p.sectionKey ?? ''} options={sectionNames(secs)} onChange={(v) => set({ sectionKey: v || null })} />
         <Select label="Ota sahifa" empty="Yöq" value={String(p.parentId ?? '')} options={all.filter((x) => String(x.id) !== r.id).map((x) => [String(x.id), x.title.uz ?? `№${x.id}`] as const)} onChange={(v) => set({ parentId: Number(v) || null })} />
         <Num label="Tartib raqami" value={p.order} onChange={(order) => set({ order })} hint="Kiçik raqam yuqorida turadi." />
         <Text label="Boşqa manzilga yönaltiriş (ixtiyoriy)" placeholder="https://…" value={p.externalUrl ?? ''} onChange={(externalUrl) => set({ externalUrl })} />

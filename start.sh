@@ -33,6 +33,14 @@ URL="https://$SITE"
 mkdir -p backups
 # Konteyner ichidagi oddiy foydalanuvchi o'qiy olsin
 [ ! -d backup ] || chmod -R a+rX backup 2>/dev/null || true
+# Yangi kod mazmunni ham o'zgartirishi mumkin: avval hozirgi bazadan nusxa olinadi. Kundalik nusxalar bilan birga 14 kundan keyin o'chadi
+if docker volume inspect uzswlu-web_db >/dev/null 2>&1; then
+  OLD="backups/db-$(date +%F-%H%M%S)-yangilashdan-oldin.sql.gz"
+  docker compose up -d --wait db >/dev/null 2>&1 || die "Baza ishga tushmadi: docker compose logs db"
+  (umask 077; docker compose exec -T db pg_dump -U uzswlu --clean --if-exists uzswlu | gzip > backups/nusxa.part) || die "Baza nusxasi olinmadi, yangilash boshlanmadi"
+  mv backups/nusxa.part "$OLD"
+  echo "✓ Baza nusxasi: $OLD"
+fi
 echo "== Yig'ish va ishga tushirish (birinchi marta bir necha daqiqa)"
 docker compose build
 docker compose up -d --remove-orphans || { docker compose logs --tail=40 init api; die "Ishga tushmadi, sababi yuqorida"; }

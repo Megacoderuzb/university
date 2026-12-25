@@ -5,12 +5,15 @@ import { keeper } from './keep';
 
 const API = process.env.API_URL ?? 'http://localhost:4000';
 
-export type Post = { slug: string; kind: 'news' | 'event' | 'announcement'; title: string; excerpt: string; cover: string | null; publishedAt: string };
+export type Post = { slug: string; kind: 'news' | 'event' | 'announcement'; title: string; excerpt: string; cover: string | null; publishedAt: string; eventAt: string | null };
 export type PostList = { items: Post[]; total: number; page: number; size: number };
 export type PostFull = Post & { body: string; untranslated: boolean; author: string | null; more: Post[] };
 type T4 = Partial<Record<Locale, string>>;
+export type MenuItem = { slug: string; title: string; url: string | null };
+export type MenuGroup = { key: string; title: string; items: MenuItem[] };
 export type Site = {
-  menu: { key: string; title: string; items: { slug: string; title: string; url: string | null }[] }[];
+  /** `items`: guruhga ajratilmagan sahifalar. `hidden`: yuqori menyuda ko'rinmaydigan bo'lim */
+  menu: (MenuGroup & { hidden: boolean; groups: MenuGroup[] })[];
   settings: {
     hotline: { phone: string; ext: string }; emails: string[];
     stats: { faculties: number; staff: number; chairs: number; students: number; founded: number; partners: number };
@@ -21,7 +24,9 @@ export type Site = {
 export type Page = {
   slug: string; title: string; body: string; untranslated: boolean; sectionKey: string | null; updatedAt: string;
   documents: { title: string; url: string }[]; staff: { name: string; role: string; note: string; photo: string | null; href: string | null }[];
-  children: { slug: string; title: string; url: string | null }[]; parent: { slug: string; title: string } | null;
+  children: MenuItem[]; siblings: MenuItem[];
+  /** Yuqoridagi sahifalar, eng tepadagisidan boshlab */
+  trail: { slug: string; title: string }[];
 };
 export type Ref = { slug: string; name: string };
 export type Member = { id: number; name: string; photo: string | null; position: string };

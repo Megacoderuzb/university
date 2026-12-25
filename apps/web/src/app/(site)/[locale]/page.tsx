@@ -1,142 +1,161 @@
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
-import { Finder } from '@/components/finder';
+import { Logo } from '@/components/logo';
 import { Services } from '@/components/services';
-import { PostCard } from '@/components/ui';
-import { api, loc, pickPages, site, tree, type Faculty, type LP, type PostList, type Program } from '@/lib/api';
-import { date, dict, href } from '@/lib/i18n';
+import { Tongues } from '@/components/tongues';
+import { Img } from '@/components/ui';
+import { api, loc, site, type Faculty, type LP, type Post, type PostList, type Program } from '@/lib/api';
+import { date, dayTime, dict, href, plural, shortDate, type Locale } from '@/lib/i18n';
+import { distinct, TONGUES } from '@/lib/tongues';
+
+/** Son va so'z: xitoychada orasi ochilmaydi */
+const count = (l: Locale, n: number, forms: string[]) => `${num(n)}${l === 'cn' ? '' : ' '}${plural(l, n, forms)}`;
+const num = (n: number) => n.toLocaleString('ru-RU').replace(/\s/g, '\u00a0');
+
+function More({ to, children }: { to: string; children: string }) {
+  return <Link href={to} className="tlink inline-flex min-h-11 items-center gap-2 font-medium">{children}<ArrowRight size={18} aria-hidden className="go" /></Link>;
+}
+
+/** Bosh sahifadagi surat asosiy xabar: matni surat ostida, kartasiz */
+function Story({ p, l, big, className = '' }: { p: Post; l: Locale; big?: boolean; className?: string }) {
+  return (
+    <article className={`group relative flex min-w-0 flex-col ${className}`}>
+      <div className={`overflow-hidden rounded-lg bg-mist ${big ? 'aspect-[3/2] @min-[48rem]:aspect-auto @min-[48rem]:min-h-0 @min-[48rem]:flex-1' : 'aspect-[3/2]'}`}>
+        {p.cover ? <Img src={p.cover} alt="" sizes={big ? '(min-width: 1280px) 800px, (min-width: 768px) 65vw, 100vw' : '(min-width: 1280px) 390px, (min-width: 768px) 33vw, 50vw'} className="size-full object-cover transition-transform duration-700 group-hover:scale-[1.03] motion-reduce:group-hover:scale-100" />
+          : <div className="grid size-full place-items-center bg-pine" aria-hidden><Logo className="size-20 opacity-80" /></div>}
+      </div>
+      <time dateTime={p.publishedAt} title={date(l, p.publishedAt)} className="mt-3 text-sm text-muted">{shortDate(l, p.publishedAt)}</time>
+      <h3 className={`mt-1 text-pretty ${big ? 'max-w-[32ch] font-display text-[clamp(1.5rem,2.6vw,2.25rem)] leading-[1.16] tracking-[-0.01em]' : 'text-base leading-snug font-semibold @min-[64rem]:text-lg'}`}>
+        <Link href={href(l, `/news/${p.slug}`)} className={`${big ? 'line-clamp-3' : 'line-clamp-5'} underline decoration-transparent decoration-1 underline-offset-4 transition-colors duration-150 group-hover:decoration-current after:absolute after:inset-0`}>{p.title}</Link>
+      </h3>
+    </article>
+  );
+}
+
+/** "Ism familiya: nima bo'lishi" sarlavhasi ikki qatorga ajraladi */
+function split(title: string): [string, string] {
+  const m = /^(.{3,80}?)(?:: |：)(.+)$/su.exec(title);
+  return m ? [m[1]!, m[2]!.charAt(0).toUpperCase() + m[2]!.slice(1)] : [title, ''];
+}
 
 export default async function Home({ params }: LP) {
   const l = loc((await params).locale), d = dict(l);
-  const [s, programs, news, ann, faculties, all] = await Promise.all([
-    site(l), api<Program[]>('/programs', l), api<PostList>('/posts', l, { kind: 'news', size: 4 }),
-    api<PostList>('/posts', l, { kind: 'announcement', size: 5 }), api<Faculty[]>('/faculties', l), tree(l),
+  const [s, programs, life, soon, ann, faculties] = await Promise.all([
+    site(l), api<Program[]>('/programs', l), api<Post[]>('/posts/life', l), api<Post[]>('/posts/calendar', l, { size: 4 }),
+    api<PostList>('/posts', l, { kind: 'announcement', size: 12 }), api<Faculty[]>('/faculties', l),
   ]);
-  const st = s.settings.stats;
-  const svc = (...keys: string[]) => keys.flatMap((k) => { const x = s.settings.services.find((y) => y.key === k); return x ? [{ title: d.svc[k] ?? x.name, to: x.url }] : []; });
-  const audiences = [
-    { title: d.forApplicants, items: [...pickPages(all, ['qabul-20262027', 'bakalavriat', 'magistratura', 'toelov-kontrakt-miqdori'])] },
-    { title: d.forStudents, items: [...svc('student'), ...pickPages(all, ['stipendiyalar', 'axborot-resurs-markazi']), ...svc('career')] },
-    { title: d.forStaff, items: [...svc('hemis', 'kpi', 'mail'), ...pickPages(all, ['meyoriy-hujjatlar'])] },
-    { title: d.forIntl, items: pickPages(all, ['xalqaro-talabalar-va-oeqituvcilar-ucun', 'xorijiy-talabalar-uchun-qabul-shartlari', 'qoesma-talim-dasturlari', 'toskent-haqida']) },
+  const st = s.settings.stats, student = s.settings.services.find((x) => x.key === 'student');
+  const langs = TONGUES.filter((t) => programs.some((p) => p.language === t.code)).length;
+  const line = [count(l, langs, d.count.langs), count(l, distinct(programs).length, d.count.programs), count(l, st.students, d.count.students)].join(l === 'cn' ? '，' : ', ') + (l === 'cn' ? '。' : '.');
+  const tasks = [
+    { to: '/qabul-20262027', name: d.admission, hint: d.quick.admission },
+    ...(student ? [{ to: student.url, name: d.svc.student!, hint: d.quick.student }] : []),
+    { to: '/xalqaro-talabalar-va-oeqituvcilar-ucun', name: d.forIntl, hint: d.quick.intl },
+    { to: '/murojaat', name: d.quick.rector, hint: d.quick.rectorHint },
   ];
-  const science = pickPages(all, ['ilmiy-tadqiqot-faoliyati', 'lmiy-jurnallar', 'konferensiya-malumotlari', 'ilmiy-kengash', 'xalqaro-akkreditatsiya', 'xalqaro-reytinglar-bilan-ishlash-bolimi']);
-  const num = (n: number) => n.toLocaleString('ru-RU').replace(/\s/g, '\u00a0');
-  const facts = [[num(st.students), d.facts.students], [`${num(st.partners)}+`, d.facts.partners], [num(faculties.reduce((n, f) => n + f.chairs.length, 0) || st.chairs), d.facts.chairs], [`${num(st.staff)}+`, d.facts.staff]];
+  // Katta joyda suratli xabar turadi: eng yangisining surati bo'lmasa, keyingisi oldinga o'tadi
+  const lead = life.find((p) => p.cover) ?? life[0], stories = lead ? [lead, ...life.filter((p) => p !== lead)] : [];
+  // Kuni belgilangan e'lonlar taqvimda turadi, bu yerda takrorlanmaydi
+  const notes = ann.items.filter((p) => !p.eventAt).slice(0, 3);
+  const chairs = faculties.reduce((n, f) => n + f.chairs.length, 0) || st.chairs;
+  const facts = [[num(st.students), d.facts.students], [`${num(st.partners)}+`, d.facts.partners], [num(chairs), d.facts.chairs], [`${num(st.staff)}+`, d.facts.staff], ['201–250', `QS 2026, ${d.linguistics}`], ['301–350', `QS 2026, ${d.modernLangs}`]];
   return (
     <>
-      <section data-hello className="on-dark relative isolate flex min-h-[min(84svh,54rem)] items-end overflow-hidden bg-pine-deep text-white">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/campus-1200.webp" srcSet="/campus-640.webp 640w, /campus-1200.webp 1200w, /campus-2400.webp 2400w" sizes="max(100vw, 150vh)" alt="" fetchPriority="high" className="settle absolute inset-0 -z-20 size-full object-cover object-[50%_40%]" />
-        <div className="absolute inset-0 -z-10 bg-linear-to-t from-pine-deep/95 from-5% via-pine-deep/45 via-45% to-transparent to-80%" />
-        <div className="wrap pt-56 pb-10 lg:pb-16">
-          <h1 className="max-w-[19ch] text-[clamp(min(2.25rem,11vw),5vw,4.5rem)] leading-[1.04] tracking-[-0.02em]">{d.uni}</h1>
-          <div className="mt-6 flex flex-wrap items-end justify-between gap-x-12 gap-y-7">
-            <p className="max-w-[46ch] text-lg text-white/90 lg:text-xl">{d.heroSub}</p>
-            <div className="flex flex-wrap gap-3">
-              <Link href={href(l, '/qabul-20262027')} className="btn bg-white text-pine-deep hover:bg-mint">{d.admission}</Link>
-              <Link href={href(l, '/dasturlar')} className="btn border border-white/60 hover:border-white hover:bg-white/15">{d.programs}</Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="wrap pt-20 text-center lg:pt-32">
-        <h2 className="h-big mx-auto max-w-[16ch]">{d.motto}</h2>
-        <p className="mx-auto mt-6 max-w-[56ch] text-lg leading-relaxed text-pretty lg:mt-8">{d.aboutText}</p>
-        <Link href={href(l, '/universitet-haqida')} className="btn-main mt-8">{d.about}</Link>
-        {/* Surat va raqamlar bitta kadr: balandligi ekrandan oshmaydi, matn kattalashsa kadr o'zi cho'ziladi */}
-        <div className="rise on-dark @container relative isolate mt-12 flex min-h-[clamp(27rem,74svh,44rem)] items-end overflow-hidden rounded-2xl bg-pine-deep text-white lg:mt-16">
+      <section data-hello className="on-dark relative isolate flex min-h-[35rem] items-end overflow-hidden bg-pine-deep text-white md:min-h-[clamp(27rem,calc(100svh-13rem),44rem)]">
+        <picture>
+          <source media="(max-width: 47.99rem)" srcSet="/salom-tel.webp" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/bino-1200.webp" srcSet="/bino-640.webp 640w, /bino-1200.webp 1200w, /bino-2400.webp 2400w" sizes="(min-width: 1280px) 1216px, max(100vw, 130vh)" alt="" loading="lazy" decoding="async" className="absolute inset-0 -z-20 size-full object-cover object-[50%_35%]" />
-          <dl className="grid w-full gap-y-7 bg-[linear-gradient(to_top,var(--color-pine-deep),color-mix(in_srgb,var(--color-pine-deep)_80%,transparent)_calc(100%-9.5rem),transparent)] px-3 pt-40 pb-8 @min-[19rem]:grid-cols-2 @min-[60rem]:grid-cols-4 @min-[60rem]:px-6 @min-[60rem]:pb-11">
-            {facts.map(([n, t]) => (
-              <div key={t} className="flex flex-col-reverse justify-end border-white/25 px-3 @min-[19rem]:even:border-l @min-[60rem]:not-first:border-l">
-                <dt className="mx-auto mt-2 max-w-[20ch] text-white/90">{t}</dt><dd className="font-display text-[clamp(2.25rem,4vw,3.5rem)] leading-none tabular-nums">{n}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </section>
-
-      <section className="wrap @container pt-20 lg:pt-28">
-        <h2 className="h-sec">{d.infoFor}</h2>
-        <div className="mt-8 grid gap-x-10 gap-y-10 @min-[36rem]:grid-cols-2 @min-[66rem]:grid-cols-4">
-          {audiences.map((a) => (
-            <div key={a.title} className="border-t-2 border-pine pt-4">
-              <h3 className="text-lg leading-snug font-semibold @min-[66rem]:min-h-[2lh]">{a.title}</h3>
-              <ul className="mt-2">{a.items.map((i) => <li key={i.to}><Link href={href(l, i.to)} className="row-link -mx-3 min-h-11 py-2 leading-snug">{i.title}</Link></li>)}</ul>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="mt-20 bg-mist py-20 lg:mt-32 lg:py-28">
-        <div className="wrap @container"><div className="split">
+          <img src="/salom-1600.webp" srcSet="/salom-960.webp 960w, /salom-1600.webp 1600w, /salom-2400.webp 2400w" sizes="100vw" alt="" fetchPriority="high" className="absolute inset-x-0 top-0 -z-20 h-[76%] w-full object-cover object-top md:h-full md:object-[50%_24%]" />
+        </picture>
+        <div className="absolute inset-0 -z-10 bg-linear-to-t from-pine-deep from-26% via-pine-deep/70 via-42% to-transparent to-66% md:from-4% md:via-pine-deep/80 md:via-26% md:to-68%" />
+        <div className="wrap flex flex-wrap items-end justify-between gap-x-12 gap-y-6 pt-64 pb-8 lg:pb-11">
           <div>
-            <h2 className="h-sec">{d.news}</h2>
-            <p className="mt-4 max-w-[34ch] text-lg text-muted">{d.newsLead}</p>
-            <Link href={href(l, '/yangiliklar')} className="btn-main mt-7">{d.allNews}</Link>
+            <h1 className="max-w-[21ch] text-[clamp(min(2.75rem,12vw),5.9vw,5.25rem)] leading-[1.02] tracking-[-0.025em] [:lang(zh)_&]:leading-[1.14]">{d.motto}</h1>
+            <p className="mt-4 max-w-[40ch] text-lg text-balance text-white/90 lg:text-xl">{line}</p>
           </div>
-          {news.items.length ? <div className="grid gap-5 @min-[36rem]:grid-cols-2">{news.items.map((p) => <div key={p.slug} className="rise grid"><PostCard p={p} l={l} plain /></div>)}</div>
-            : <p className="text-muted">{d.noPosts}</p>}
-        </div></div>
-      </section>
-
-      <section className="wrap @container py-20 lg:py-28"><div className="split">
-        <div>
-          <h2 className="h-sec">{d.announcements}</h2>
-          <Link href={href(l, '/yangiliklar?kind=announcement')} className="btn-line mt-7">{d.allAnn}</Link>
+          <Link href={href(l, '/dasturlar')} className="btn group bg-white text-pine-deep hover:bg-mint">{d.programs}<ArrowRight size={18} aria-hidden className="transition-transform duration-200 group-hover:translate-x-1" /></Link>
         </div>
-        {ann.items.length ? <ul className="divide-y divide-line border-y border-line">
-          {ann.items.map((p) => (
-            <li key={p.slug} className="group relative grid gap-x-8 gap-y-1 py-6 @min-[40rem]:grid-cols-[9rem_1fr_auto]">
-              <time dateTime={p.publishedAt} className="pt-0.5 text-sm text-muted">{date(l, p.publishedAt)}</time>
-              <Link href={href(l, `/news/${p.slug}`)} className="line-clamp-3 text-lg leading-snug font-medium break-words transition-colors group-hover:text-link after:absolute after:inset-0">{p.title}</Link>
-              <ArrowRight size={20} aria-hidden className="mt-1 hidden text-link transition-transform duration-200 group-hover:translate-x-1 @min-[40rem]:block" />
+      </section>
+      <nav aria-label={d.useful} className="on-dark @container border-t border-white/20 bg-pine-deep text-white">
+        <ul className="mx-auto grid max-w-[80rem] grid-cols-2 px-2 @max-[17rem]:grid-cols-1 @min-[60rem]:grid-cols-4 sm:px-3">
+          {tasks.map((t) => (
+            <li key={t.to} className="border-white/20 even:border-l nth-[n+3]:border-t @min-[60rem]:border-t-0! @min-[60rem]:not-first:border-l">
+              <Link href={href(l, t.to)} className="group flex h-full gap-3 px-3 py-4 transition-colors duration-150 hover:bg-white/8 active:bg-white/15 sm:px-5 sm:py-5">
+                <span className="min-w-0 flex-1"><span className="block leading-snug font-semibold sm:text-lg">{t.name}</span><span className="mt-1 block text-sm leading-snug text-white/75">{t.hint}</span></span>
+                <ArrowRight size={18} aria-hidden className="mt-1 shrink-0 text-mint transition-transform duration-200 group-hover:translate-x-1" />
+              </Link>
             </li>
           ))}
-        </ul> : <p className="text-muted">{d.noPosts}</p>}
-      </div></section>
-
-      <Finder l={l} d={d} programs={programs} />
-
-      <section className="wrap @container pt-20 lg:pt-32"><div className="split">
-        <div>
-          <h2 className="h-sec">{d.faculties}</h2>
-          <p className="mt-4 max-w-[34ch] text-lg text-muted">{d.facultiesLead}</p>
-          <Link href={href(l, '/fakultetlar-va-kafedralar')} className="btn-main mt-7">{d.facultiesAll}</Link>
-        </div>
-        <ul className="grid gap-2.5 @min-[36rem]:grid-cols-2 @min-[36rem]:gap-4">
-          {faculties.map((f) => (
-            <li key={f.slug}><Link href={href(l, `/faculty/${f.slug}`)} className="on-dark group flex h-full flex-col justify-between gap-3 rounded-xl bg-mist p-5 @min-[36rem]:min-h-36 @min-[36rem]:gap-6 @min-[36rem]:p-6 transition-colors duration-300 hover:bg-pine hover:text-white active:bg-pine-deep active:text-white">
-              <span className="font-display text-[1.375rem] leading-tight">{f.name}</span>
-              <span className="flex items-center justify-between gap-4 text-sm text-muted transition-colors duration-300 group-hover:text-white/80">{f.chairs.length > 0 ? `${f.chairs.length} ${d.chairsN}` : ''}<ArrowRight size={20} aria-hidden className="ml-auto shrink-0 text-link transition-[color,translate] duration-300 group-hover:translate-x-1 group-hover:text-mint" /></span>
-            </Link></li>
-          ))}
         </ul>
-      </div></section>
+      </nav>
 
-      <section className="mt-20 bg-mist py-20 lg:mt-32 lg:py-28">
-        <div className="wrap @container">
-          <div className="grid items-center gap-x-16 gap-y-10 @min-[60rem]:grid-cols-2">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/kirish-1200.webp" srcSet="/kirish-640.webp 640w, /kirish-1200.webp 1200w" sizes="(min-width: 1024px) 1000px, 100vw" alt="" loading="lazy" decoding="async" className="rise w-full rounded-2xl object-cover aspect-[4/3] @min-[60rem]:aspect-[5/6]" />
+      <section className="wrap @container py-16 lg:py-24">
+        <div className="mb-7 flex flex-wrap items-end justify-between gap-x-8 lg:mb-9"><h2 className="h-sec">{d.life}</h2><More to={href(l, '/yangiliklar')}>{d.allNews}</More></div>
+        {stories.length ? (
+          <div className="grid grid-cols-2 gap-x-4 gap-y-8 @min-[48rem]:grid-cols-3 @min-[48rem]:gap-x-7 @min-[48rem]:gap-y-10">
+            {stories.map((p, i) => <Story key={p.slug} p={p} l={l} big={i === 0} className={i === 0 ? 'col-span-2 @min-[48rem]:row-span-2' : i === 5 ? '@max-[48rem]:hidden' : ''} />)}
+          </div>
+        ) : <p className="text-muted">{d.noPosts}</p>}
+      </section>
+
+      <Tongues l={l} d={d} programs={programs} />
+
+      <section className="wrap @container pt-16 lg:pt-24">
+        <div className={`grid gap-x-20 gap-y-14 ${soon.length ? '@min-[60rem]:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]' : ''}`}>
+          {soon.length > 0 && (
             <div>
-              <h2 className="h-sec">{d.research}</h2>
-              <dl className="mt-9 grid gap-x-8 gap-y-6 @min-[26rem]:grid-cols-2">
-                {[['201–250', d.linguistics], ['301–350', d.modernLangs]].map(([n, t]) => (
-                  <div key={t} className="flex flex-col-reverse justify-end border-t-2 border-pine pt-4"><dt className="mt-1.5 text-muted">{t}</dt><dd className="font-display text-[clamp(2.25rem,3.6vw,3.25rem)] leading-none tabular-nums">{n}</dd></div>
-                ))}
-              </dl>
-              <p className="mt-4 text-sm text-muted">{d.qsText}</p>
-              <ul className="mt-8 divide-y divide-line border-y border-line">{science.map((i) => <li key={i.to}><Link href={href(l, i.to)} className="row-link -mx-3 min-h-13 py-3 leading-snug font-medium">{i.title}<ArrowRight size={18} aria-hidden className="go" /></Link></li>)}</ul>
+              <h2 className="h-sec mb-7">{d.soon}</h2>
+              <ul className="divide-y divide-line border-y border-line">
+                {soon.map((p) => {
+                  const at = dayTime(l, p.eventAt!), [name, what] = split(p.title);
+                  return (
+                    <li key={p.slug} className="group relative grid grid-cols-[5rem_minmax(0,1fr)] items-start gap-x-4 py-5 @min-[36rem]:grid-cols-[8.5rem_minmax(0,1fr)_auto] @min-[36rem]:items-center @min-[36rem]:gap-x-6">
+                      <time dateTime={p.eventAt!} className="flex flex-col gap-x-2 @min-[36rem]:flex-row @min-[36rem]:items-baseline"><span className="font-display text-[2.5rem] leading-none tabular-nums">{at.day}</span><span className="text-sm text-muted">{at.month}</span></time>
+                      <div>
+                        <h3 className="leading-snug font-semibold text-pretty @min-[36rem]:text-lg"><Link href={href(l, `/news/${p.slug}`)} className="transition-colors group-hover:text-link after:absolute after:inset-0">{name}</Link></h3>
+                        {what && <p className="mt-0.5 text-[0.9375rem] text-muted">{what}</p>}
+                      </div>
+                      <p className="col-start-2 mt-1 font-medium text-link @min-[36rem]:col-start-3 @min-[36rem]:mt-0">{at.time}</p>
+                    </li>
+                  );
+                })}
+              </ul>
             </div>
+          )}
+          <div className={soon.length ? '' : '@container'}>
+            <h2 className="h-sec mb-7">{d.announcements}</h2>
+            {notes.length ? (
+              <ul className={`grid gap-4 ${soon.length ? '' : '@min-[48rem]:grid-cols-3'}`}>
+                {notes.map((p) => (
+                  <li key={p.slug} className="group relative rounded-xl bg-mist p-5 transition-colors duration-150 hover:bg-press sm:p-6">
+                    <h3 className="leading-snug font-semibold text-pretty sm:text-lg"><Link href={href(l, `/news/${p.slug}`)} className="line-clamp-3 after:absolute after:inset-0 after:rounded-xl">{p.title}</Link></h3>
+                    <time dateTime={p.publishedAt} className="mt-1.5 block text-sm text-muted">{shortDate(l, p.publishedAt)}</time>
+                  </li>
+                ))}
+              </ul>
+            ) : <p className="text-muted">{d.noPosts}</p>}
+            <p className="mt-4"><More to={href(l, '/yangiliklar?kind=announcement')}>{d.allAnn}</More></p>
           </div>
         </div>
       </section>
 
       <Services d={d} items={s.settings.services} />
+
+      <section className="bleed @container bg-mist">
+        <div className="grid @min-[60rem]:grid-cols-[1.1fr_1fr]">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/bino-1200.webp" srcSet="/bino-640.webp 640w, /bino-1200.webp 1200w, /bino-2400.webp 2400w" sizes="(min-width: 960px) 53vw, 100vw" alt="" loading="lazy" decoding="async" className="aspect-[3/2] size-full object-cover object-[50%_60%] @min-[60rem]:aspect-auto" />
+          <div className="px-5 py-14 sm:px-8 lg:max-w-[42rem] lg:px-16 lg:py-20">
+            <h2 className="h-sec">{d.since.replace('{year}', String(st.founded))}</h2>
+            <p className="mt-4 max-w-[44ch] text-lg text-muted">{d.sinceText}</p>
+            <dl className="mt-9 grid grid-cols-2 gap-x-8 gap-y-7">
+              {facts.map(([n, t]) => <div key={t} className="flex flex-col-reverse justify-end"><dt className="mt-1.5 text-[0.9375rem] leading-snug text-muted">{t}</dt><dd className="font-display text-[clamp(2.125rem,3.4vw,3rem)] leading-none tracking-[-0.01em] tabular-nums">{n}</dd></div>)}
+            </dl>
+            <p className="mt-6 text-sm text-muted">{d.qsText}</p>
+            <div className="mt-8 flex flex-wrap gap-3"><Link href={href(l, '/universitet-haqida')} className="btn-main">{d.about}</Link><Link href={href(l, '/fakultetlar-va-kafedralar')} className="btn-line">{d.facultiesAll}</Link></div>
+          </div>
+        </div>
+      </section>
     </>
   );
 }

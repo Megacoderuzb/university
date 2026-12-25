@@ -1,5 +1,5 @@
 import { Controller, Get, Header, Inject, NotFoundException, Param, ParseIntPipe, Query } from '@nestjs/common';
-import { and, asc, count, desc, eq, ilike, inArray, isNull, lte, ne, sql } from 'drizzle-orm';
+import { and, asc, count, desc, eq, gt, ilike, inArray, isNotNull, isNull, lte, ne, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { Lang, Zod } from '../common/http.js';
 import { normalize, pick, stripHtml } from '../common/text.js';
@@ -13,6 +13,7 @@ const q = z.string().trim().max(100).default('');
 const listSchema = z.object({
   kind: z.enum(['news', 'event', 'announcement']).default('news'), page, q, size: z.coerce.number().int().min(1).max(24).default(12),
 }).loose();
+const calendarSchema = z.object({ size: z.coerce.number().int().min(1).max(24).default(4) }).loose();
 const staffSchema = z.object({ page, q }).loose();
 const searchSchema = z.object({ q: z.string().trim().min(2).max(100) }).loose();
 
@@ -32,14 +33,15 @@ export class PublicController {
     const [secs, menu, sets] = await Promise.all([
       this.db.select().from(sections).orderBy(asc(sections.order)),
       this.db.select({ slug: pages.slug, title: pages.title, sectionKey: pages.sectionKey, externalUrl: pages.externalUrl })
-        .from(pages).where(and(eq(pages.status, 'published'), isNull(pages.parentId))).orderBy(asc(pages.order)),
+        .from(pages).where(and(eq(pages.status, 'published'), isNotNull(pages.sectionKey))).orderBy(asc(pages.order), asc(pages.id)),
       this.db.select().from(settings),
     ]);
+    const block = (s: typeof secs[number]) => ({
+      key: s.key, title: pick(s.title, l),
+      items: menu.filter((p) => p.sectionKey === s.key).map((p) => ({ slug: p.slug, title: pick(p.title, l), url: p.externalUrl })),
+    });
     return {
-      menu: secs.map((s) => ({
-        key: s.key, title: pick(s.title, l),
-        items: menu.filter((p) => p.sectionKey === s.key).map((p) => ({ slug: p.slug, title: pick(p.title, l), url: p.externalUrl })),
-      })),
+      menu: secs.filter((s) => !s.parentKey).map((s) => ({ ...block(s), hidden: s.hidden, groups: secs.filter((g) => g.parentKey === s.key && !g.hidden).map(block) })),
       settings: Object.fromEntries(sets.filter((s) => !s.key.startsWith('_')).map((s) => [s.key, s.value])),
     };
   }
@@ -49,26 +51,56 @@ export class PublicController {
     const [p] = await this.db.select().from(pages).where(and(eq(pages.slug, slug), eq(pages.status, 'published')));
     if (!p) {
       const [a] = await this.db.select().from(slugAliases).where(eq(slugAliases.alias, slug));
-      if (a) return { redirect: a.slug };
+      if (a) return { redirect: `/${a.slug}`, permanent: true };
       throw new NotFoundException('Sahifa topilmadi');
     }
-    const [children, parent] = await Promise.all([
-      this.db.select({ slug: pages.slug, title: pages.title, url: pages.externalUrl }).from(pages)
-        .where(and(eq(pages.parentId, p.id), eq(pages.status, 'published'))).orderBy(asc(pages.order)),
-      p.parentId ? this.db.select({ slug: pages.slug, title: pages.title }).from(pages).where(eq(pages.id, p.parentId)) : [],
-    ]);
+    if (p.externalUrl && p.externalUrl !== `/${p.slug}`) return { redirect: p.externalUrl, permanent: false };
+    const under = (id: number) => this.db.select({ slug: pages.slug, title: pages.title, url: pages.externalUrl }).from(pages)
+      .where(and(eq(pages.parentId, id), eq(pages.status, 'published'))).orderBy(asc(pages.order), asc(pages.id));
+    const [children, siblings, trail] = await Promise.all([under(p.id), p.parentId ? under(p.parentId) : [], this.trail(p.parentId)]);
+    const name = <T extends { title: I18n }>(x: T) => ({ ...x, title: pick(x.title, l) });
     return {
       slug: p.slug, title: pick(p.title, l), body: pick(p.body, l), untranslated: untranslated(p.body, l),
-      sectionKey: p.sectionKey, updatedAt: p.updatedAt,
+      sectionKey: p.sectionKey ?? trail[0]?.sectionKey ?? null, updatedAt: p.updatedAt,
       documents: p.documents.map((d) => ({ title: pick(d.title, l), url: d.url })),
       staff: p.staff.map((s) => ({ name: pick(s.name, l), role: pick(s.role, l), note: pick(s.note, l), photo: s.photo, href: s.href })),
-      children: children.map((c) => ({ ...c, title: pick(c.title, l) })),
-      parent: parent[0] ? { slug: parent[0].slug, title: pick(parent[0].title, l) } : null,
+      children: children.map(name), siblings: siblings.map(name), trail: trail.map(({ slug, title }) => name({ slug, title })),
     };
   }
 
-  private card(p: Pick<typeof posts.$inferSelect, 'slug' | 'kind' | 'title' | 'body' | 'cover' | 'publishedAt'>, l: Locale) {
-    return { slug: p.slug, kind: p.kind, title: pick(p.title, l), excerpt: stripHtml(pick(p.body, l)).slice(0, 180), cover: p.cover, publishedAt: p.publishedAt };
+  /** Yuqoridagi sahifalar, eng tepadagisidan boshlab. Qoralamadagisi manzilda ko'rinmaydi. */
+  private async trail(id: number | null) {
+    const up: { slug: string; title: I18n; sectionKey: string | null }[] = [];
+    for (let i = 0; id && i < 6; i++) {
+      const [p] = await this.db.select({ slug: pages.slug, title: pages.title, sectionKey: pages.sectionKey, parentId: pages.parentId, status: pages.status }).from(pages).where(eq(pages.id, id));
+      if (!p) break;
+      if (p.status === 'published') up.unshift(p);
+      id = p.parentId;
+    }
+    return up;
+  }
+
+  private card(p: Pick<typeof posts.$inferSelect, 'slug' | 'kind' | 'title' | 'body' | 'cover' | 'publishedAt' | 'eventAt'>, l: Locale) {
+    return { slug: p.slug, kind: p.kind, title: pick(p.title, l), excerpt: stripHtml(pick(p.body, l)).slice(0, 180), cover: p.cover, publishedAt: p.publishedAt, eventAt: p.eventAt };
+  }
+
+  /** Bosh sahifa: eng yangi uchta xabar, keyin tanlangan suratli xabarlar. Tanlanganlari 3 oydan keyin o'zi tushib qoladi, yetmasa yangilari to'ldiradi. */
+  @Get('posts/life')
+  async life(@Lang() l: Locale) {
+    const news = and(published, eq(posts.kind, 'news')), order = [desc(posts.publishedAt), desc(posts.id)];
+    const [latest, picked] = await Promise.all([
+      this.db.select().from(posts).where(news).orderBy(...order).limit(6),
+      this.db.select().from(posts).where(and(news, posts.featured, isNotNull(posts.cover), gt(posts.publishedAt, sql`now() - interval '3 months'`))).orderBy(...order).limit(6),
+    ]);
+    const top = latest.slice(0, 3), rest = [...picked, ...latest.slice(3)].filter((p, i, a) => !top.some((t) => t.id === p.id) && a.findIndex((x) => x.id === p.id) === i);
+    return [...top, ...rest.slice(0, 3)].map((p) => this.card(p, l));
+  }
+
+  /** Taqvim: vaqti hali o'tmagan himoya va tadbirlar, yaqini birinchi */
+  @Get('posts/calendar')
+  async calendar(@Query(new Zod(calendarSchema)) f: z.output<typeof calendarSchema>, @Lang() l: Locale) {
+    const items = await this.db.select().from(posts).where(and(published, gt(posts.eventAt, sql`now() - interval '1 hour'`))).orderBy(asc(posts.eventAt), asc(posts.id)).limit(f.size);
+    return items.map((p) => this.card(p, l));
   }
 
   @Get('posts')

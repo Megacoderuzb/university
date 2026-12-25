@@ -34,7 +34,8 @@ const programSchema = z.object({
   code: text(30).min(1, 'Dastur kodini yozing'), level: z.enum(['bachelor', 'master']), form: z.enum(['day', 'evening', 'external']), name: title,
   language: z.string().regex(/^[a-z]{2}$/).nullable(), order,
 });
-const sectionSchema = z.object({ key: z.string().regex(/^[a-z][a-z0-9-]{1,39}$/, 'Faqat kiçik lotin harflari, raqam va çiziqça'), title, order });
+const sectionKey = z.string().regex(/^[a-z][a-z0-9-]{1,39}$/, 'Faqat kiçik lotin harflari, raqam va çiziqça');
+const sectionSchema = z.object({ key: sectionKey, title, order, parentKey: sectionKey.nullable().default(null), hidden: z.boolean().default(false) });
 const mediaList = listSchema.extend({ type: z.enum(['all', 'image', 'doc']).default('all') });
 
 /** Sayt bu qiymatlarga tayanadi (masalan, birinchi bino pastki qismda chiqadi): shakli buzilsa, sahifa ochilmay qoladi */
@@ -310,15 +311,26 @@ export class SiteController {
     return ss.map((s) => ({ ...s, pages: ns.find((x) => x.key === s.key)?.n ?? 0 }));
   }
 
+  /** Menyu ikki qavatli: bo'lim va uning ichidagi guruh */
+  private async checkSection(key: string, parentKey: string | null) {
+    if (!parentKey) return;
+    const all = await this.db.select({ key: sections.key, parentKey: sections.parentKey }).from(sections), parent = all.find((s) => s.key === parentKey);
+    if (!parent || parentKey === key) throw new BadRequestException('Tanlangan yuqori bölim topilmadi');
+    if (parent.parentKey) throw new BadRequestException('Guruh içida yana guruh böla olmaydi');
+    if (all.some((s) => s.parentKey === key)) throw new BadRequestException('Bu bölimning öz guruhlari bor, uni boşqa bölimga kiritib bölmaydi');
+  }
+
   @Post('sections')
   async createSection(@Body(new Zod(sectionSchema)) b: z.output<typeof sectionSchema>, @User() u: SessionUser, @Ip() ip: string) {
+    await this.checkSection(b.key, b.parentKey);
     await this.db.insert(sections).values(b).catch(conflict);
     await this.svc.log(u, ip, 'section_created', 'section', b.key);
     return { key: b.key };
   }
 
   @Patch('sections/:key') @HttpCode(204)
-  async updateSection(@Param('key') key: string, @Body(new Zod(sectionSchema.omit({ key: true }))) b: { title: z.output<typeof title>; order: number }, @User() u: SessionUser, @Ip() ip: string) {
+  async updateSection(@Param('key') key: string, @Body(new Zod(sectionSchema.omit({ key: true }))) b: Omit<z.output<typeof sectionSchema>, 'key'>, @User() u: SessionUser, @Ip() ip: string) {
+    await this.checkSection(key, b.parentKey);
     const r = await this.db.update(sections).set(b).where(eq(sections.key, key)).returning({ key: sections.key });
     if (!r.length) throw new NotFoundException('Bölim topilmadi');
     await this.svc.log(u, ip, 'section_updated', 'section', key);
@@ -328,6 +340,8 @@ export class SiteController {
   async deleteSection(@Param('key') key: string, @User() u: SessionUser, @Ip() ip: string) {
     const [p] = await this.db.select({ n: count() }).from(pages).where(eq(pages.sectionKey, key));
     if (p!.n) throw new ConflictException(`Bölimda ${p!.n} ta sahifa bor. Avval ularni boşqa bölimga ötkazing`);
+    const [g] = await this.db.select({ n: count() }).from(sections).where(eq(sections.parentKey, key));
+    if (g!.n) throw new ConflictException(`Bölimda ${g!.n} ta guruh bor. Avval ularni boşqa bölimga ötkazing`);
     const r = await this.db.delete(sections).where(eq(sections.key, key)).returning({ key: sections.key });
     if (!r.length) throw new NotFoundException('Bölim topilmadi');
     await this.svc.log(u, ip, 'section_deleted', 'section', key);

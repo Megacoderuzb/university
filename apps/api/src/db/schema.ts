@@ -1,6 +1,6 @@
 import { sql } from 'drizzle-orm';
 import {
-  boolean, index, integer, jsonb, pgEnum, pgTable, primaryKey, serial, text, timestamp, uniqueIndex, uuid,
+  boolean, index, integer, jsonb, pgEnum, pgTable, primaryKey, serial, text, timestamp, uniqueIndex, uuid, type AnyPgColumn,
 } from 'drizzle-orm/pg-core';
 
 export const LOCALES = ['uz', 'ru', 'en', 'cn'] as const;
@@ -68,10 +68,14 @@ export const media = pgTable('media', {
   createdAt,
 });
 
-/** Bosh menyu bo'limlari (Universitet, Abituriyentlar, …) */
+/** Bosh menyu bo'limlari (Universitet, Qabul, …) va ularning ichidagi guruhlar */
 export const sections = pgTable('sections', {
   key: text('key').primaryKey(),
   title: jsonb('title').$type<I18n>().notNull(),
+  /** Berilsa, bu yozuv shu bo'lim ichidagi guruh */
+  parentKey: text('parent_key').references((): AnyPgColumn => sections.key, { onDelete: 'set null' }),
+  /** Menyuda chiqmaydi, lekin sahifalari o'z joyida ishlayveradi (BRM: /brm) */
+  hidden: boolean('hidden').notNull().default(false),
   order: integer('order').notNull().default(0),
 });
 
@@ -81,6 +85,7 @@ export type PersonCard = { name: I18n; role: I18n; note: I18n; photo: string | n
 export const pages = pgTable('pages', {
   id: serial('id').primaryKey(),
   slug: text('slug').notNull().unique(),
+  /** Berilsa, sahifa menyuda ham chiqadi (ichki sahifa bo'lsa ham) */
   sectionKey: text('section_key').references(() => sections.key, { onDelete: 'set null' }),
   parentId: integer('parent_id'),
   /** Menyuda sahifa o'rniga ochiladigan manzil (PDF yoki tashqi sayt) */
@@ -115,6 +120,10 @@ export const posts = pgTable('posts', {
   author: text('author'),
   status: statusEnum('status').notNull().default('draft'),
   publishedAt: ts('published_at').notNull().defaultNow(),
+  /** Himoya yoki tadbir qachon bo'ladi. Berilsa, bosh sahifadagi taqvimda chiqadi */
+  eventAt: ts('event_at'),
+  /** Bosh sahifadagi suratli qatorda ko'rsatish */
+  featured: boolean('featured').notNull().default(false),
   search: text('search').notNull().default(''),
   updatedAt,
 }, (t) => [

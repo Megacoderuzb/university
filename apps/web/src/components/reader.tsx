@@ -5,7 +5,7 @@ import { useEffect, useSyncExternalStore } from 'react';
 import type { Dict } from '@/lib/i18n';
 import { chunks, pickVoice, speakable } from '@/lib/speech';
 
-type Text = Pick<Dict, 'readAloud' | 'pause' | 'resume' | 'stop' | 'speed' | 'slow' | 'normal' | 'fast' | 'reading' | 'paused' | 'stopped' | 'finished' | 'noVoice' | 'voiceError'>;
+type Text = Pick<Dict, 'readAloud' | 'start' | 'pause' | 'resume' | 'stop' | 'speed' | 'slow' | 'normal' | 'fast' | 'reading' | 'paused' | 'stopped' | 'finished' | 'noVoice' | 'voiceError'>;
 type Note = 'reading' | 'paused' | 'stopped' | 'finished' | 'noVoice' | 'voiceError';
 type State = { status: 'idle' | 'playing' | 'paused'; rate: number; note: Note | null };
 type Part = { el: Element; text: string; lang: string };
@@ -90,21 +90,22 @@ const setRate = (rate: number) => { set({ rate }); if (state.status === 'playing
 export const keepSelection = (e: { preventDefault(): void }) => e.preventDefault();
 const toggle = () => (state.status === 'playing' ? pause() : void play());
 
-export function ReadControls({ d, b, on, off }: { d: Text; b: string; on: string; off: string }) {
+export function ReadControls({ d }: { d: Text }) {
   const s = useReader(), busy = s.status !== 'idle', Icon = s.status === 'playing' ? Pause : Play;
   const bad = s.note === 'noVoice' || s.note === 'voiceError' ? s.note : null;
   return (
     <>
-      <button type="button" onMouseDown={keepSelection} onClick={toggle} className={`${b} inline-flex items-center gap-2 ${busy ? on : off}`}>
-        <Icon size={17} aria-hidden />{s.status === 'playing' ? d.pause : s.status === 'paused' ? d.resume : d.readAloud}
-      </button>
-      {busy && <button type="button" onClick={stop} className={`${b} inline-flex items-center gap-2 ${off}`}><Square size={15} aria-hidden />{d.stop}</button>}
-      <label className="flex items-center gap-2">{d.speed}
-        <select value={s.rate} onChange={(e) => setRate(Number(e.target.value))} className={`${b} ${off} px-3`}>
-          <option value={0.75}>{d.slow}</option><option value={1}>{d.normal}</option><option value={1.35}>{d.fast}</option>
-        </select>
-      </label>
-      {bad && <p className="basis-full text-sm font-medium">{d[bad]}</p>}
+      <p id="access-read" className="mt-5 mb-2 font-semibold">{d.readAloud}</p>
+      <div role="group" aria-labelledby="access-read" className="space-y-2">
+        <div className="flex gap-2">
+          <button type="button" onMouseDown={keepSelection} onClick={toggle} className="btn-main flex-1 px-4"><Icon size={17} aria-hidden />{s.status === 'playing' ? d.pause : s.status === 'paused' ? d.resume : d.start}</button>
+          {busy && <button type="button" onClick={stop} className="btn-line px-4"><Square size={15} aria-hidden />{d.stop}</button>}
+        </div>
+        <div role="group" aria-label={d.speed} className="grid grid-cols-3 gap-2">
+          {([[0.75, d.slow], [1, d.normal], [1.35, d.fast]] as const).map(([rate, name]) => <button key={rate} type="button" aria-pressed={s.rate === rate} onMouseDown={keepSelection} onClick={() => setRate(rate)} className="pick">{name}</button>)}
+        </div>
+        {bad && <p className="text-sm font-medium">{d[bad]}</p>}
+      </div>
     </>
   );
 }

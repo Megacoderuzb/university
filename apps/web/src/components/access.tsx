@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState, type ComponentProps } from 'react';
 import type { Dict } from '@/lib/i18n';
-import { ReadControls } from './reader';
+import { keepSelection, ReadControls, stop } from './reader';
 
 type Prefs = { scale: number; contrast: boolean; noimg: boolean };
 const DEFAULTS: Prefs = { scale: 1, contrast: false, noimg: false };
@@ -19,22 +19,27 @@ export function applyPrefs(p: Prefs) {
 /** Saqlangan sozlamani har sahifada tiklaydi */
 export function AccessRestore() { useEffect(() => applyPrefs(readPrefs()), []); return null; }
 
-export function AccessPanel({ d }: { d: Pick<Dict, 'textSize' | 'contrast' | 'noImages' | 'reset'> & ComponentProps<typeof ReadControls>['d'] }) {
+/** Yuqori qator ostida ochiladi: sahifa surilmaydi, matndagi belgilash yo'qolmaydi */
+export function AccessPanel({ d }: { d: Pick<Dict, 'a11y' | 'textSize' | 'look' | 'contrast' | 'noImages' | 'reset'> & ComponentProps<typeof ReadControls>['d'] }) {
   const [p, setP] = useState(DEFAULTS);
   useEffect(() => setP(readPrefs()), []);
   const save = (n: Prefs) => { setP(n); applyPrefs(n); try { localStorage.setItem(KEY, JSON.stringify(n)); } catch { /* maxfiy rejim */ } };
-  const b = 'min-h-11 rounded-md border px-4 transition-colors duration-150';
-  const on = 'border-pine bg-pine text-white', off = 'border-line bg-paper hover:border-link hover:text-link active:bg-press';
+  const flip = (key: 'contrast' | 'noimg', name: string) => (
+    <button type="button" role="switch" aria-checked={p[key]} onMouseDown={keepSelection} onClick={() => save({ ...p, [key]: !p[key] })} className="row-link -mx-3 min-h-11 w-[calc(100%+1.5rem)] text-left">
+      {name}
+      <span aria-hidden className={`h-6 w-11 shrink-0 rounded-full border-2 p-0.5 transition-colors ${p[key] ? 'border-link bg-link' : 'border-[#6b7f78]'}`}><span className={`block size-4 rounded-full transition-transform ${p[key] ? 'translate-x-5 bg-paper' : 'bg-[#6b7f78]'}`} /></span>
+    </button>
+  );
   return (
-    <div className="border-b border-line bg-mist">
-      <div className="wrap flex flex-wrap items-center gap-2 py-3">
-        <span className="mr-1">{d.textSize}</span>
-        {[1, 1.15, 1.3, 1.5].map((s, i) => <button key={s} type="button" aria-pressed={p.scale === s} aria-label={`${d.textSize} ${Math.round(s * 100)}%`} onClick={() => save({ ...p, scale: s })} className={`${b} ${p.scale === s ? on : off}`} style={{ fontSize: 14 + i * 3 }}>A</button>)}
-        <button type="button" aria-pressed={p.contrast} onClick={() => save({ ...p, contrast: !p.contrast })} className={`${b} ${p.contrast ? on : off}`}>{d.contrast}</button>
-        <button type="button" aria-pressed={p.noimg} onClick={() => save({ ...p, noimg: !p.noimg })} className={`${b} ${p.noimg ? on : off}`}>{d.noImages}</button>
-        <ReadControls d={d} b={b} on={on} off={off} />
-        <button type="button" onClick={() => save(DEFAULTS)} className="tlink min-h-11 px-3">{d.reset}</button>
+    <div id="access" role="group" aria-label={d.a11y} className="off-dark absolute top-full right-4 left-4 z-10 mt-2 max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain rounded-xl border border-line bg-paper p-5 text-ink shadow-[0_24px_48px_-16px_rgb(7_43_38/0.5)] sm:left-auto sm:w-[23rem] sm:right-8">
+      <p id="access-size" className="mb-2 font-semibold">{d.textSize}</p>
+      <div role="group" aria-labelledby="access-size" className="grid grid-cols-4 gap-2">
+        {[1, 1.15, 1.3, 1.5].map((s, i) => <button key={s} type="button" aria-pressed={p.scale === s} aria-label={`${Math.round(s * 100)}%`} onMouseDown={keepSelection} onClick={() => save({ ...p, scale: s })} className="pick" style={{ fontSize: 15 + i * 3 }}>A</button>)}
       </div>
+      <p id="access-look" className="mt-5 mb-1 font-semibold">{d.look}</p>
+      <div role="group" aria-labelledby="access-look">{flip('contrast', d.contrast)}{flip('noimg', d.noImages)}</div>
+      <ReadControls d={d} />
+      <button type="button" onClick={() => { save(DEFAULTS); stop(); }} className="tlink mt-4 min-h-11">{d.reset}</button>
     </div>
   );
 }

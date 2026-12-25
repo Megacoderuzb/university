@@ -26,7 +26,7 @@ if (!seeded) {
   await db.insert(settings).values({ key: '_seeded', value: new Date().toISOString() }).onConflictDoNothing();
 }
 
-if (await applyFixes(db)) console.log('Kontent tuzatildi: bo‘sh sahifalar yashirildi, xitoycha nomlar yozildi');
+for (const note of await applyFixes(db)) console.log(`Kontent tuzatildi: ${note}`);
 
 const { ADMIN_EMAIL, ADMIN_PASSWORD } = process.env;
 if (ADMIN_EMAIL && ADMIN_PASSWORD) {

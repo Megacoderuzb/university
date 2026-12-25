@@ -205,6 +205,13 @@ test('dastur, menyu bo‘limi va sahifa: yaratish, bog‘liqlik, o‘chirish', a
   assert.equal((await a('DELETE', `/admin/pages/${x.body.id}`)).status, 409);
   assert.equal((await a('DELETE', '/admin/sections/sinov')).status, 409);
   for (const id of [y.body.id, x.body.id]) assert.equal((await a('DELETE', `/admin/pages/${id}`)).status, 204);
+  // Menyu ikki qavatdan oshmaydi, ichida guruhi bor bo'lim o'chmaydi
+  const g1 = { key: 'guruh', title: { uz: 'Guruh' }, order: 1, parentKey: 'sinov' };
+  assert.equal((await a('POST', '/admin/sections', g1)).status, 201);
+  assert.equal((await a('POST', '/admin/sections', { ...g1, key: 'guruh2', parentKey: 'guruh' })).status, 400);
+  assert.equal((await a('PATCH', '/admin/sections/sinov', { title: { uz: 'Sinov' }, order: 9, parentKey: 'sinov' })).status, 400);
+  assert.equal((await a('DELETE', '/admin/sections/sinov')).status, 409);
+  assert.equal((await a('DELETE', '/admin/sections/guruh')).status, 204);
   assert.equal((await a('DELETE', '/admin/sections/sinov')).status, 204);
 });
 
@@ -251,8 +258,19 @@ test('bir martalik tuzatish: bo‘sh sahifa yashiriladi, soxta xitoycha nom alma
     { slug: 'universitet-nizomi', title: t('Universitet nizomi', fake) }, { slug: 'wur', title: t('WUR', fake) }, { slug: 'devonxona', title: t('Devonxona', '秘书处'), body: { uz: '<p>Ma`lumot, qö`şma <a href="/a`b">`kod`</a></p>' } },
   ]).onConflictDoNothing();
   await db.insert(s.faculties).values({ slug: 'tarjimonlik-fakulteti', name: t('Tarjimonlik fakulteti') });
+  await db.insert(s.sections).values([{ key: 'applicants', title: t('Abituriyentlar') }, { key: 'sdg', title: t('BRM') }]).onConflictDoNothing();
+  const [box] = await db.insert(s.pages).values({ slug: 'ilmiy-faoliyat', title: t('Ilmiy faoliyat') }).returning();
+  await db.insert(s.pages).values([
+    { slug: 'ilmiy-kengash', title: t('Ilmiy kengaş'), parentId: box!.id }, { slug: 'dasturlar', title: t('Dasturlar') },
+    { slug: 'universitet-haqida', title: { uz: 'Universitet haqida', cn: '联系我们' } }, { slug: 'vakansiya', title: { uz: 'Boş iş örinlari', en: 'Vacancy' } }, { slug: 'talim-grantlar-soni', title: t("Ta'lim grantlar soni") },
+  ]);
+  await db.insert(s.posts).values([
+    { slug: 'talaba-1797923929', title: { uz: 'MAKTABLAR BILAN HAMKORLIK', ru: 'Своё название', cn: '合作' }, status: 'published' },
+    { slug: 'dissertatsiya-1797682121', kind: 'announcement', title: t('Dissertatsiya işining Kengaytirilgan kafedra ilmiy muhokamasi'), status: 'published' },
+    { slug: 'rasmiy-1', kind: 'event', title: t('RASMIY MUNOSABAT'), status: 'published' },
+  ]);
   await db.execute(sql`update pages set updated_at = '2026-01-05' where slug = 'universitet-nizomi'`);
-  assert.equal(await applyFixes(db), true);
+  assert.equal((await applyFixes(db)).length, 2);
   const got = Object.fromEntries((await db.select().from(s.pages)).map((p) => [p.slug, p]));
   assert.equal(got['kontingent']!.status, 'draft');
   assert.equal(got['rektor-tabrigi']!.status, 'published');
@@ -265,7 +283,61 @@ test('bir martalik tuzatish: bo‘sh sahifa yashiriladi, soxta xitoycha nom alma
   const [f] = (await db.select().from(s.faculties)).filter((x) => x.slug === 'tarjimonlik-fakulteti');
   assert.deepEqual(f!.name, { uz: 'Tarjimonlik fakulteti', cn: '翻译学院' });
   assert.equal((await call('GET', '/pages/kontingent')).status, 404);
+  // Xato nomlar almashadi, admin panelda o'zgartirilgani qoladi
+  assert.deepEqual(got['universitet-haqida']!.title, { uz: 'Universitet haqida', cn: '关于大学' });
+  assert.deepEqual(got['vakansiya']!.title, { uz: 'Boş iş örinlari', en: 'Vacancies' });
+  assert.equal(got['talim-grantlar-soni']!.title.uz, 'Ta’lim grantlari soni');
+  // /dasturlar ta'lim dasturlariniki, shu manzildagi eski hujjatlar sahifasi o'ziga alohida manzil oldi
+  assert.equal(got['dasturlar']!.externalUrl, '/dasturlar');
+  assert.equal(got['magistratura-oquv-dasturlari']!.title.uz, 'Dasturlar');
+
+  // Menyu: besh bo'lim va guruhlari, BRM yashirin, o'z matni yo'q sahifa manziliga olib boradi
+  const { menu } = (await call('GET', '/site')).body as { menu: { key: string; title: string; hidden: boolean; groups: { key: string; items: { slug: string }[] }[] }[] };
+  assert.deepEqual(menu.filter((m) => !m.hidden).map((m) => m.title), ['Universitet', 'Qabul', 'Ta’lim', 'Ilm-fan', 'Talabalarga']);
+  assert.ok(menu.find((m) => m.key === 'sdg')!.hidden);
+  assert.deepEqual(menu[0]!.groups.map((g) => g.items.map((i) => i.slug)), [['universitet-haqida', 'vakansiya', 'aloqa'], ['universitet-nizomi', 'ochiq-malumotlar'], ['brm']]);
+  assert.deepEqual(menu[3]!.groups[1]!.items.map((i) => i.slug), ['ilmiy-kengash']);
+  assert.deepEqual((await call('GET', '/pages/ilmiy-faoliyat')).body, { redirect: '/ilmiy-tadqiqot-faoliyati', permanent: true });
+  assert.deepEqual((await call('GET', '/pages/talaba-kabineti')).body, { redirect: 'https://student.uzswlu.uz/dashboard/login', permanent: false });
+
+  // Sarlavhalar: faqat bosh harfda yozilgani va bir xil nomlilari almashadi
+  const post = Object.fromEntries((await db.select().from(s.posts)).map((p) => [p.slug, p]));
+  assert.deepEqual(post['talaba-1797923929']!.title, { uz: 'Maktablar bilan hamkorlik doirasida trening va mahorat darslari', ru: 'Своё название', cn: '合作' });
+  assert.equal(post['dissertatsiya-1797682121']!.title.uz, 'Rustamov Feruz Ravşan öğli: dissertatsiya işining kafedra muhokamasi');
+  assert.equal(post['dissertatsiya-1797682121']!.eventAt!.toISOString(), '2026-12-29T07:00:00.000Z');
+  assert.equal(post['rasmiy-1']!.title.uz, 'Rasmiy munosabat');
+  // Tadbir suratlari o'rnatildi
+  const cover = Object.values(post).find((p) => p.featured)!.cover!;
+  for (const url of [cover, cover.replace('.webp', '-640.webp')]) assert.equal((await app.inject({ url })).statusCode, 200);
+
   await db.execute(sql`update pages set status = 'published' where slug = 'kontingent'`);
-  assert.equal(await applyFixes(db), false);
+  assert.deepEqual(await applyFixes(db), []);
   assert.equal((await call('GET', '/pages/kontingent')).status, 200);
+});
+
+test('eski saytdan ko‘chgan uzun va “--” li manzilli xabar ham saqlanadi, manzili o‘zgarmaydi', async () => {
+  const slug = `eski--xabar-${'x'.repeat(170)}`, [p] = await db.insert(s.posts).values({ slug, title: { uz: 'Eski' }, status: 'published' }).returning();
+  const e = await login('editor@x.test');
+  const body = { slug: 'boshqa', kind: 'event', title: { uz: 'Yangi nom' }, body: {}, cover: null, status: 'published', publishedAt: '2026-02-01', eventAt: '2027-01-06T09:00:00Z', featured: true };
+  assert.equal((await call('PATCH', `/admin/posts/${p!.id}`, { cookie: e.cookie, csrf: e.csrf, body })).status, 204);
+  const got = (await call('GET', `/posts/${slug}`)).body;
+  assert.deepEqual([got.title, got.eventAt], ['Yangi nom', '2027-01-06T09:00:00.000Z']);
+});
+
+test('bosh sahifa: eng yangi uchta xabar, keyin tanlanganlari; taqvimda faqat kelgusi tadbirlar', async () => {
+  await db.execute(sql`delete from posts`);
+  const day = 86_400_000, at = (n: number) => new Date(Date.now() + n * day);
+  await db.insert(s.posts).values([
+    ...[1, 2, 3, 4, 5].map((n) => ({ slug: `yangi-${n}`, title: { uz: `Yangi ${n}` }, status: 'published' as const, publishedAt: at(-n) })),
+    { slug: 'tanlangan', title: { uz: 'Tanlangan' }, status: 'published', publishedAt: at(-40), featured: true, cover: '/uploads/a.webp' },
+    { slug: 'eskirgan', title: { uz: 'Eskirgan' }, status: 'published', publishedAt: at(-200), featured: true, cover: '/uploads/b.webp' },
+    { slug: 'erta', kind: 'announcement', title: { uz: 'Erta' }, status: 'published', publishedAt: at(-1), eventAt: at(1) },
+    { slug: 'indin', kind: 'event', title: { uz: 'Indin' }, status: 'published', publishedAt: at(-1), eventAt: at(2) },
+    { slug: 'otgan', kind: 'event', title: { uz: 'Ötgan' }, status: 'published', publishedAt: at(-9), eventAt: at(-1) },
+    { slug: 'qoralama', kind: 'event', title: { uz: 'Qoralama' }, eventAt: at(1) },
+  ]);
+  const slugs = async (url: string) => (await call('GET', url)).body.map((p: { slug: string }) => p.slug);
+  assert.deepEqual(await slugs('/posts/life'), ['yangi-1', 'yangi-2', 'yangi-3', 'tanlangan', 'yangi-4', 'yangi-5']);
+  assert.deepEqual(await slugs('/posts/calendar'), ['erta', 'indin']);
+  assert.deepEqual(await slugs('/posts/calendar?size=1'), ['erta']);
 });

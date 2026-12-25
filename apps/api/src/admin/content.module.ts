@@ -112,7 +112,7 @@ export class ContentController {
       (await this.db.select({ n: count() }).from(t).where(where))[0]!.n;
     const [postsN, drafts, pagesN, peopleN, facultiesN, chairsN, programsN, mediaN, latest] = await Promise.all([
       n(posts), n(posts, eq(posts.status, 'draft')), n(pages), n(people), n(faculties), n(chairs), n(programs), n(media),
-      this.db.select({ id: posts.id, title: posts.title, status: posts.status, publishedAt: posts.publishedAt }).from(posts).orderBy(desc(posts.updatedAt)).limit(6),
+      this.db.select({ id: posts.id, title: posts.title, status: posts.status, publishedAt: posts.publishedAt, cover: posts.cover }).from(posts).orderBy(desc(posts.updatedAt)).limit(6),
     ]);
     return { posts: postsN, drafts, pages: pagesN, people: peopleN, faculties: facultiesN, chairs: chairsN, programs: programsN, media: mediaN, latest };
   }

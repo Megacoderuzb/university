@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { sure } from '@/components/admin/dialog';
 import { Check, errorText, Head, Num, Select, slugify, Text4 } from '@/components/admin/form';
 import { Notice } from '@/components/admin/shell';
 import { call, useData, type Section } from '@/lib/admin';
@@ -42,7 +43,7 @@ export default function MenuPage() {
         <div className="flex flex-wrap gap-2">
           {!s.parentKey && <button type="button" className="btn-line" onClick={() => add(s.key)}>Guruh qöşiş</button>}
           <button type="button" className="btn-line" aria-label={`Tahrirlaş: ${s.title.uz}`} onClick={() => open(s)}>Tahrirlaş</button>
-          {s.pages === 0 && groups === 0 && <button type="button" className="btn-line text-[#a3231f]" aria-label={`Öçiriş: ${s.title.uz}`} onClick={() => confirm(`“${s.title.uz}” öçirilsinmi?`) && run(() => call('DELETE', `/admin/sections/${s.key}`))}>Öçiriş</button>}
+          {s.pages === 0 && groups === 0 && <button type="button" className="btn-line text-[#a3231f]" aria-label={`Öçiriş: ${s.title.uz}`} onClick={async () => { if (await sure(`“${s.title.uz}” öçirilsinmi?`, 'Öçiriş')) await run(() => call('DELETE', `/admin/sections/${s.key}`)); }}>Öçiriş</button>}
         </div>
       </div>
     );

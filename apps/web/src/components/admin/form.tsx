@@ -1,10 +1,11 @@
 'use client';
-import { ArrowDown, ArrowUp, ExternalLink, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, ExternalLink, GripVertical, Trash2, Upload } from 'lucide-react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { ApiError, call, useData, type T4 } from '@/lib/admin';
 import { LOCALE_NAME, LOCALES, type Locale } from '@/lib/i18n';
+import { sure } from './dialog';
 import { upload } from './editor';
 import { Notice, useMe } from './shell';
 
@@ -28,17 +29,18 @@ export function useRecord<T extends object>(apiPath: string, listPath: string, b
   return {
     id, isNew, p, msg, busy, fail, loadError: error,
     set: (x: Partial<T>) => { dirty.current = true; setP((o) => ({ ...o!, ...x })); },
-    save: async (body: unknown) => {
+    /** `then`: saqlangach yozuvda o'zgaradigan maydonlar, `ok`: xabar matni */
+    save: async (body: unknown, then: Partial<T> = {}, ok = 'Saqlandi. Saytda bir daqiqa içida körinadi.') => {
       setBusy(true); fail('');
       try {
         if (isNew) { const r = await call<{ id: number }>('POST', apiPath, body); dirty.current = false; router.replace(`${listPath}/${r.id}`); }
-        else { await call('PATCH', `${apiPath}/${id}`, body); dirty.current = false; }
-        setMsg({ ok: true, text: 'Saqlandi. Saytda bir daqiqa içida körinadi.' });
+        else { await call('PATCH', `${apiPath}/${id}`, body); dirty.current = false; setP((o) => ({ ...o!, ...then })); }
+        setMsg({ ok: true, text: ok });
       } catch (e) { fail(errorText(e)); }
       setBusy(false);
     },
     remove: async (question: string) => {
-      if (!confirm(`${question} Uni qaytarib bölmaydi.`)) return;
+      if (!(await sure(question, 'Öçiriş', 'Uni qaytarib bölmaydi.'))) return;
       try { await call('DELETE', `${apiPath}/${id}`); dirty.current = false; router.replace(listPath); } catch (e) { fail(errorText(e)); }
     },
   };
@@ -53,15 +55,19 @@ export function Head({ title, add, view }: { title: string; add?: { to: string; 
   );
 }
 
-/** Chapda mazmun, o'ngda sozlamalar va saqlash tugmasi */
-export function EditLayout({ children, side, msg, busy, onSave, onDelete }: { children: ReactNode; side: ReactNode; msg: { ok: boolean; text: string }; busy: boolean; onSave: () => void; onDelete?: (() => void) | false }) {
+/** Chapda mazmun, o'ngda sozlamalar. Saqlash tugmasi har doim ekran pastida ko'rinib turadi. `actions`: "Saqlaş" o'rniga boshqa tugmalar */
+export function EditLayout({ children, side, msg, busy, onSave, onDelete, actions }: { children: ReactNode; side: ReactNode; msg: { ok: boolean; text: string }; busy: boolean; onSave?: () => void; onDelete?: (() => void) | false; actions?: ReactNode }) {
   const { me } = useMe();
   return (
-    <div className="grid items-start gap-6 xl:grid-cols-[1fr_20rem]">
-      <div className="min-w-0 space-y-8 rounded-lg bg-paper p-5 sm:p-6">{children}</div>
-      <div className="space-y-5 rounded-lg bg-paper p-5 xl:sticky xl:top-8">{side}<Notice ok={msg.ok} text={msg.text} />
-        <button type="button" className="btn-main w-full" disabled={busy} onClick={onSave}>Saqlaş</button>
-        {onDelete && me.role === 'admin' && <button type="button" className="min-h-11 w-full font-medium text-[#a3231f] hover:underline" onClick={onDelete}>Öçiriş</button>}
+    <div>
+      <div className="grid items-start gap-6 xl:grid-cols-[1fr_20rem]">
+        <div className="min-w-0 space-y-8 rounded-lg bg-paper p-5 sm:p-6">{children}</div>
+        <div className="space-y-5 rounded-lg bg-paper p-5">{side}</div>
+      </div>
+      <div className="sticky bottom-0 z-10 -mx-5 mt-6 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-line bg-paper px-5 py-3 sm:-mx-8 sm:px-8">
+        {actions ?? <button type="button" className="btn-main" disabled={busy} onClick={onSave}>Saqlaş</button>}
+        <div className="order-first w-full empty:hidden sm:order-none sm:w-auto sm:min-w-0 sm:flex-1"><Notice ok={msg.ok} text={msg.text} /></div>
+        {onDelete && me.role === 'admin' && <button type="button" className="ml-auto min-h-11 px-2 font-medium text-[#a3231f] hover:underline" onClick={onDelete}>Öçiriş</button>}
       </div>
     </div>
   );
@@ -87,23 +93,63 @@ export function LangTabs({ l, set, filled }: { l: Locale; set: (l: Locale) => vo
 /** Qisqa matn to'rt tilda yonma-yon */
 export const Text4 = ({ label, value, onChange }: { label: string; value: T4; onChange: (v: T4) => void }) => <fieldset><legend className="label">{label}</legend><div className="grid gap-3 sm:grid-cols-2">{LOCALES.map((x) => <Text key={x} label={LOCALE_NAME[x] + (x === 'uz' ? ' (majburiy)' : '')} value={value[x] ?? ''} maxLength={400} onChange={(v) => onChange({ ...value, [x]: v })} />)}</div></fieldset>;
 
-export function ImageField({ label, value, onChange, onError }: { label: string; value: string | null; onChange: (u: string | null) => void; onError: (m: string) => void }) {
-  const id = useId(), [busy, setBusy] = useState(false);
+/** Fayl tanlash yoki sudrab tashlash joyi */
+export function Drop({ label, hint, accept, multiple, busy, onFiles }: { label: string; hint?: string; accept: string; multiple?: boolean; busy?: boolean; onFiles: (f: File[]) => void }) {
+  const [over, setOver] = useState(false), take = (list: FileList | null) => { const f = [...(list ?? [])]; if (f.length && !busy) onFiles(multiple ? f : f.slice(0, 1)); };
   return (
-    <div><label className="label" htmlFor={id}>{label}</label>
-      {value && <img src={value} alt="" className="mb-2 max-h-64 w-full rounded-md bg-mist object-contain" />}
-      <input id={id} type="file" accept="image/*" disabled={busy} className="w-full text-sm" onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ''; if (!f) return; setBusy(true); try { const m = await upload(f); if (m.mime.startsWith('image/')) onChange(m.url); else onError('Rasm tanlang'); } catch (x) { onError(errorText(x)); } setBusy(false); }} />
-      {busy && <p className="mt-1 text-sm text-muted">Yuklanmoqda…</p>}
-      {value && <button type="button" className="tlink mt-2 text-sm" onClick={() => onChange(null)}>Rasmni olib taşlaş</button>}
-    </div>
+    <label onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={(e) => { e.preventDefault(); setOver(false); take(e.dataTransfer.files); }}
+      className={`flex min-h-20 cursor-pointer items-center gap-3 rounded-md border border-dashed px-4 py-3 transition-colors duration-150 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-link ${over ? 'border-link bg-tint' : 'border-[#8fa39c] hover:border-link hover:bg-tint'} ${busy ? 'opacity-60' : ''}`}>
+      <Upload size={20} aria-hidden className="shrink-0 text-link" />
+      <span className="min-w-0"><span className="block leading-snug font-medium">{busy ? 'Yuklanmoqda…' : label}</span>{hint && <span className="mt-0.5 block text-sm text-muted">{hint}</span>}</span>
+      <input type="file" className="sr-only" accept={accept} multiple={multiple} disabled={busy} onChange={(e) => { take(e.target.files); e.target.value = ''; }} />
+    </label>
   );
 }
 
-/** Ro'yxatdagi qatorni surish va olib tashlash tugmalari */
-export function RowTools<T>({ list, i, set, name }: { list: T[]; i: number; set: (l: T[]) => void; name: string }) {
-  const move = (d: number) => { const n = [...list]; [n[i], n[i + d]] = [n[i + d]!, n[i]!]; set(n); };
-  return <span className="flex shrink-0"><button type="button" className="icon-btn disabled:opacity-30" aria-label={`${name}: yuqoriga`} disabled={i === 0} onClick={() => move(-1)}><ArrowUp size={18} /></button><button type="button" className="icon-btn disabled:opacity-30" aria-label={`${name}: pastga`} disabled={i === list.length - 1} onClick={() => move(1)}><ArrowDown size={18} /></button><button type="button" className="icon-btn text-[#a3231f]" aria-label={`${name}: olib taşlaş`} onClick={() => set(list.filter((_, j) => j !== i))}><Trash2 size={18} /></button></span>;
+export function ImageField({ label, value, onChange, onError }: { label: string; value: string | null; onChange: (u: string | null) => void; onError: (m: string) => void }) {
+  const [busy, setBusy] = useState(false);
+  const add = async ([f]: File[]) => { setBusy(true); try { const m = await upload(f!); if (m.mime.startsWith('image/')) onChange(m.url); else onError('Rasm tanlang'); } catch (x) { onError(errorText(x)); } setBusy(false); };
+  return (
+    <fieldset><legend className="label">{label}</legend>
+      {value && <img src={value} alt="" className="mb-2 max-h-64 w-full rounded-md bg-mist object-contain" />}
+      <Drop label={value ? 'Boşqa rasm tanlaş' : 'Rasm tanlaş'} hint="yoki şu yerga taşlang" accept="image/*" busy={busy} onFiles={add} />
+      {value && <button type="button" className="tlink mt-2 min-h-11 text-sm" onClick={() => onChange(null)}>Rasmni olib taşlaş</button>}
+    </fieldset>
+  );
 }
+
+/** Ro'yxatdagi qatorni surish va olib tashlash. Qatorning o'zida `data-row` turadi: tutqichdan sudrab joyi almashtiriladi, klaviaturada o'qlar ishlaydi */
+export function RowTools<T>({ list, i, set, name }: { list: T[]; i: number; set: (l: T[]) => void; name: string }) {
+  const now = useRef({ list, set });
+  now.current = { list, set };
+  const put = (from: number, to: number) => { const n = [...now.current.list]; n.splice(to, 0, ...n.splice(from, 1)); now.current.set(n); };
+  const grab = (e: React.PointerEvent) => {
+    const row = e.currentTarget.closest('[data-row]'), box = row?.parentElement;
+    if (!box || e.button) return;
+    e.preventDefault();
+    const rows = () => [...box.children].filter((x) => x.matches('[data-row]')), mark = (at: number) => rows().forEach((x, j) => x.toggleAttribute('data-drag', j === at));
+    let at = i;
+    mark(at);
+    const move = (m: PointerEvent) => {
+      const to = rows().findIndex((x) => { const r = x.getBoundingClientRect(); return m.clientY >= r.top && m.clientY <= r.bottom && m.clientX >= r.left && m.clientX <= r.right; });
+      if (to < 0 || to === at) return;
+      put(at, to); at = to; requestAnimationFrame(() => mark(at));
+    };
+    const stop = () => { mark(-1); removeEventListener('pointermove', move); removeEventListener('pointerup', stop); removeEventListener('pointercancel', stop); };
+    addEventListener('pointermove', move); addEventListener('pointerup', stop); addEventListener('pointercancel', stop);
+  };
+  return (
+    <span className="flex shrink-0">
+      {list.length > 1 && <span aria-hidden title="Sudrab joyini almaştiring" onPointerDown={grab} className="icon-btn cursor-grab touch-none text-muted active:cursor-grabbing"><GripVertical size={18} /></span>}
+      <button type="button" className="icon-btn disabled:opacity-30" aria-label={`${name}: yuqoriga`} disabled={i === 0} onClick={() => put(i, i - 1)}><ArrowUp size={18} /></button><button type="button" className="icon-btn disabled:opacity-30" aria-label={`${name}: pastga`} disabled={i === list.length - 1} onClick={() => put(i, i + 1)}><ArrowDown size={18} /></button>
+      <button type="button" className="icon-btn text-[#a3231f]" aria-label={`${name}: olib taşlaş`} onClick={() => set(list.filter((_, j) => j !== i))}><Trash2 size={18} /></button>
+    </span>
+  );
+}
+
+/** Ro'yxatdagi kichik surat, bo'lmasa bo'sh joy */
+export const Thumb = ({ src }: { src: string | null }) => (src ? <img src={src.replace(/^(\/uploads\/.+)\.webp$/, '$1-640.webp')} alt="" loading="lazy" className="h-12 w-18 shrink-0 rounded bg-mist object-cover" /> : <span aria-hidden className="h-12 w-18 shrink-0 rounded bg-mist" />);
+export const Draft = () => <span className="rounded bg-[#fff1cc] px-2 py-0.5 text-sm font-normal text-[#5c4300]">qoralama</span>;
 
 export const Rows = ({ items, none }: { items: { key: string | number; to: string; main: ReactNode; cells?: ReactNode[] }[]; none: string }) => items.length
   ? <ul className="divide-y divide-line overflow-hidden rounded-lg bg-paper">{items.map((x) => <li key={x.key}><Link href={x.to} className="flex flex-wrap items-center gap-x-6 gap-y-1 px-5 py-3.5 transition-colors duration-150 hover:bg-tint hover:text-link active:bg-press"><span className="flex min-w-0 flex-[1_1_16rem] items-center gap-3 font-medium">{x.main}</span>{x.cells?.map((c, i) => <span key={i} className="min-w-0 text-muted sm:w-44">{c}</span>)}</Link></li>)}</ul>

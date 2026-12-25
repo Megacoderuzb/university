@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { upload } from '@/components/admin/editor';
-import { EditLayout, errorText, Head, ImageField, LangTabs, Num, RowTools, Select, slugify, Text, useRecord } from '@/components/admin/form';
+import { Drop, EditLayout, errorText, Head, ImageField, LangTabs, Num, RowTools, Select, slugify, Text, useRecord } from '@/components/admin/form';
 import { LangFields } from '@/components/admin/lang-fields';
 import { Notice } from '@/components/admin/shell';
 import { sectionNames, useData, type Section, type T4 } from '@/lib/admin';
@@ -13,10 +13,17 @@ type Page = { slug: string; sectionKey: string | null; parentId: number | null; 
 export default function EditPage() {
   const r = useRecord<Page>('/admin/pages', '/admin/sahifalar', { slug: '', sectionKey: null, parentId: null, externalUrl: null, title: {}, body: {}, documents: [], staff: [], order: 100, status: 'draft' }), { p, set } = r;
   const secs = useData<{ sections: Section[] }>('/admin/pages').data?.sections ?? [], all = useData<{ id: number; title: T4 }[]>('/admin/pages/options').data ?? [];
-  const [l, setL] = useState<Locale>('uz'), [link, setLink] = useState('');
+  const [l, setL] = useState<Locale>('uz'), [link, setLink] = useState(''), [busy, setBusy] = useState(false);
   if (!p) return <Notice text={r.loadError} />;
   const doc = (i: number, x: Partial<Doc>) => set({ documents: p.documents.map((y, j) => (j === i ? { ...y, ...x } : y)) });
   const card = (i: number, x: Partial<Card>) => set({ staff: p.staff.map((y, j) => (j === i ? { ...y, ...x } : y)) });
+  const addDocs = async (files: File[]) => {
+    setBusy(true);
+    const added: Doc[] = [];
+    try { for (const f of files) added.push({ title: { uz: f.name.replace(/\.\w+$/, '') }, url: (await upload(f)).url }); } catch (x) { r.fail(errorText(x)); }
+    if (added.length) set({ documents: [...p.documents, ...added] });
+    setBusy(false);
+  };
   const save = () => {
     const { sectionKey, parentId, externalUrl, title, body, documents, staff, order, status } = p, slug = p.slug || slugify(title.uz ?? '');
     set({ slug });
@@ -36,11 +43,11 @@ export default function EditPage() {
         <LangFields title={p.title} body={p.body} onTitle={(title) => set({ title })} onBody={(body) => set({ body })} onError={r.fail} />
         <section className="space-y-4 border-t border-line pt-6"><h2 className="text-xl font-semibold">Hujjatlar va xodimlar kartalari</h2><p className="text-muted">Nomlar qaysi tilda yozilişini tanlang.</p><LangTabs l={l} set={setL} />
           <h3 className="pt-2 font-semibold">Hujjatlar</h3>
-          <ul className="space-y-2">{p.documents.map((x, i) => <li key={i} className="flex flex-wrap items-center gap-2"><input aria-label={`Hujjat ${i + 1} nomi`} placeholder={x.title.uz} className="field w-auto min-w-0 flex-[1_1_14rem]" value={x.title[l] ?? ''} onChange={(e) => doc(i, { title: { ...x.title, [l]: e.target.value } })} /><a className="tlink" href={x.url} target="_blank" rel="noopener noreferrer">Oçiş</a><RowTools list={p.documents} i={i} name="Hujjat" set={(documents) => set({ documents })} /></li>)}</ul>
-          <div><label className="label" htmlFor="doc">Fayl yuklaş (PDF, DOCX, XLSX, PPTX)</label><input id="doc" type="file" accept=".pdf,.docx,.xlsx,.pptx" onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) try { const m = await upload(f); set({ documents: [...p.documents, { title: { uz: f.name.replace(/\.\w+$/, '') }, url: m.url }] }); } catch (x) { r.fail(errorText(x)); } }} /></div>
+          <ul className="space-y-2">{p.documents.map((x, i) => <li key={i} data-row className="flex flex-wrap items-center gap-2"><input aria-label={`Hujjat ${i + 1} nomi`} placeholder={x.title.uz} className="field w-auto min-w-0 flex-[1_1_14rem]" value={x.title[l] ?? ''} onChange={(e) => doc(i, { title: { ...x.title, [l]: e.target.value } })} /><a className="tlink" href={x.url} target="_blank" rel="noopener noreferrer">Oçiş</a><RowTools list={p.documents} i={i} name="Hujjat" set={(documents) => set({ documents })} /></li>)}</ul>
+          <Drop label="Hujjat yuklaş" hint="PDF, DOCX, XLSX yoki PPTX. Bir neçtasini birdan taşlaş mumkin." accept=".pdf,.docx,.xlsx,.pptx" multiple busy={busy} onFiles={addDocs} />
           <div className="flex items-end gap-2"><div className="flex-1"><Text label="Yoki havola qöşiş" placeholder="https://…" value={link} onChange={setLink} /></div><button type="button" className="btn-line" disabled={!/^https:\/\/./.test(link)} onClick={() => { set({ documents: [...p.documents, { title: { uz: decodeURIComponent(link.split('/').pop() || 'Hujjat').replace(/\.\w+$/, '') }, url: link }] }); setLink(''); }}>Qöşiş</button></div>
           <h3 className="pt-2 font-semibold">Xodimlar kartalari</h3><p className="text-sm text-muted">Masalan, rektorat yoki bölim rahbariyati uçun.</p>
-          <ul className="space-y-4">{p.staff.map((x, i) => <li key={i} className="space-y-4 rounded-md border border-line p-4"><div className="flex items-center justify-between gap-3"><p className="font-medium">{x.name.uz || 'Yangi karta'}</p><RowTools list={p.staff} i={i} name="Karta" set={(staff) => set({ staff })} /></div>
+          <ul className="space-y-4">{p.staff.map((x, i) => <li key={i} data-row className="space-y-4 rounded-md border border-line p-4"><div className="flex items-center justify-between gap-3"><p className="font-medium">{x.name.uz || 'Yangi karta'}</p><RowTools list={p.staff} i={i} name="Karta" set={(staff) => set({ staff })} /></div>
             <div className="grid gap-4 sm:grid-cols-2"><Text label="Ism, familiya" value={x.name[l] ?? ''} onChange={(v) => card(i, { name: { ...x.name, [l]: v } })} /><Text label="Lavozimi" value={x.role[l] ?? ''} onChange={(v) => card(i, { role: { ...x.role, [l]: v } })} />
               <Text label="Izoh (telefon, qabul vaqti)" value={x.note[l] ?? ''} onChange={(v) => card(i, { note: { ...x.note, [l]: v } })} /><Text label="Havola (ixtiyoriy)" placeholder="/teacher/… yoki https://…" value={x.href ?? ''} onChange={(href) => card(i, { href })} />
               <ImageField label="Fotosurat" value={x.photo} onChange={(photo) => card(i, { photo })} onError={r.fail} /></div></li>)}</ul>

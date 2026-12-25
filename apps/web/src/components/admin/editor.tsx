@@ -5,6 +5,7 @@ import StarterKit from '@tiptap/starter-kit';
 import { Bold, Heading2, Heading3, ImageIcon, Italic, Link2, List, ListOrdered, Quote, Redo2, SquarePlay, Undo2 } from 'lucide-react';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { call } from '@/lib/admin';
+import { askText } from './dialog';
 
 const Image = Node.create({
   name: 'image', group: 'block', draggable: true,
@@ -32,9 +33,9 @@ export function RichText({ value, onChange, onError, label }: { value: string; o
   if (!ed) return <div className="min-h-72 rounded-md border border-line" />;
   const c = () => ed.chain().focus();
   const B = ({ on, name, run, children }: { on?: boolean; name: string; run: () => void; children: ReactNode }) => <button type="button" title={name} aria-label={name} aria-pressed={on} onClick={run} className={`grid size-10 place-items-center rounded ${on ? 'bg-pine text-white' : 'hover:bg-mist'}`}>{children}</button>;
-  const link = () => { const u = prompt('Havola manzili (böş qoldirsangiz havola olib taşlanadi)', ed.getAttributes('link').href ?? 'https://'); if (u === null) return; if (u && u !== 'https://') c().extendMarkRange('link').setLink({ href: u }).run(); else c().extendMarkRange('link').unsetLink().run(); };
-  const video = () => {
-    const u = prompt('YouTube havolasi', 'https://'), id = u?.match(/(?:youtu\.be\/|[?&]v=|\/(?:embed|shorts|live)\/)([\w-]{11})/)?.[1];
+  const link = async () => { const u = await askText('Havola', 'Qöyiş', 'Manzil (böş qoldirsangiz, havola olib taşlanadi)', ed.getAttributes('link').href ?? 'https://'); if (u === null) return; if (u && u !== 'https://') c().extendMarkRange('link').setLink({ href: u }).run(); else c().extendMarkRange('link').unsetLink().run(); };
+  const video = async () => {
+    const u = await askText('Video', 'Qöyiş', 'YouTube havolasi', 'https://'), id = u?.match(/(?:youtu\.be\/|[?&]v=|\/(?:embed|shorts|live)\/)([\w-]{11})/)?.[1];
     if (id) c().insertContent({ type: 'raw', attrs: { html: `<iframe src="https://www.youtube-nocookie.com/embed/${id}" title="Video" allowfullscreen></iframe>` } }).run(); else if (u && u !== 'https://') onError('YouTube havolasi notöğri');
   };
   return (

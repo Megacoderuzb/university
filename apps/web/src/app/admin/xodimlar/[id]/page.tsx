@@ -33,7 +33,7 @@ export default function EditPerson() {
       </>}>
         <Text label="Familiya, ism, şarif" value={p.name} maxLength={200} onChange={(name) => set({ name })} />
         <section><h2 className="mb-3 text-xl font-semibold">Lavozimlari</h2>
-          <ul className="space-y-4">{p.positions.map((x, i) => <li key={i} className="rounded-md border border-line p-4"><div className="grid gap-4 sm:grid-cols-2">
+          <ul className="space-y-4">{p.positions.map((x, i) => <li key={i} data-row className="rounded-md border border-line p-4"><div className="grid gap-4 sm:grid-cols-2">
             <Select label="Fakultet yoki kafedra" empty="Tanlang" value={x.unitId ? `${x.type}-${x.unitId}` : ''} options={units} onChange={(v) => { const [type, uid] = v.split('-'); setPos(i, { type: type || 'chair', unitId: Number(uid) || 0 }); }} />
             <Text label="Lavozimi" placeholder="Masalan: dotsent" value={x.position} maxLength={300} onChange={(position) => setPos(i, { position })} />
             <Text label="Röyxatdagi tartibi" type="number" min={0} value={String(x.order)} hint="Kiçik raqam yuqorida turadi." onChange={(v) => setPos(i, { order: Math.max(0, Math.trunc(Number(v)) || 0) })} />

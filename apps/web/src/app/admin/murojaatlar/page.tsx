@@ -15,7 +15,7 @@ export default function Appeals() {
   return (
     <>
       <h1 className="mb-6 text-3xl font-semibold">Murojaatlar</h1>
-      <div className="mb-5 flex flex-wrap gap-2">{(Object.keys(tabs) as (keyof typeof tabs)[]).map((k) => <button key={k} type="button" aria-pressed={status === k} className={status === k ? 'btn-main' : 'btn-line'} onClick={() => { setStatus(k); setPage(1); }}>{tabs[k]}</button>)}</div>
+      <div className="mb-5 flex flex-wrap gap-x-8 border-b border-line">{(Object.keys(tabs) as (keyof typeof tabs)[]).map((k) => <button key={k} type="button" aria-pressed={status === k} className="tab" onClick={() => { setStatus(k); setPage(1); }}>{tabs[k]}</button>)}</div>
       <Notice text={error} />
       {data && (data.items.length ? <ul className="divide-y divide-line rounded-lg bg-paper">{data.items.map((a) => {
         const days = Math.ceil((+new Date(a.dueAt) - Date.now()) / 86_400_000);

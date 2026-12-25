@@ -1,5 +1,6 @@
 'use client';
 import { useState, type FormEvent } from 'react';
+import { sure } from '@/components/admin/dialog';
 import { Notice, useMe, when } from '@/components/admin/shell';
 import { call, useData } from '@/lib/admin';
 
@@ -15,9 +16,9 @@ export default function UsersPage() {
     <div className="space-y-10">
       <h1 className="text-3xl font-semibold">Foydalanuvçilar</h1><Notice text={error} /><Notice ok={msg.ok} text={msg.text} />
       {data && <ul className="divide-y divide-line rounded-lg bg-paper">{data.map((u) => <li key={u.id} className="flex flex-wrap items-center justify-between gap-4 px-5 py-3.5"><div className={u.active ? '' : 'opacity-60'}><p className="font-medium">{u.fullName}</p><p className="text-sm text-muted">{u.email}, {ROLES[u.role]}{u.totpEnabled ? ', ikki bosqiçli kiriş yoqilgan' : ''}{u.active ? '' : ', bloklangan'}</p></div>{u.id !== me.id && <div className="flex flex-wrap items-center gap-2">
-        <select aria-label={`${u.fullName}: huquqi`} className="field w-auto" value={u.role} onChange={(e) => { if (confirm(`${u.fullName} huquqi “${ROLES[e.target.value]}” qilinsinmi? U qayta kirişi kerak böladi.`)) void run(() => call('PATCH', `/admin/users/${u.id}`, { role: e.target.value }), 'Huquqi özgartirildi.'); }}>{Object.entries(ROLES).map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select>
+        <select aria-label={`${u.fullName}: huquqi`} className="field w-auto" value={u.role} onChange={async (e) => { const role = e.target.value; if (await sure(`${u.fullName} huquqi “${ROLES[role]}” qilinsinmi?`, 'Özgartiriş', 'U tizimga qayta kirişi kerak böladi.', false)) await run(() => call('PATCH', `/admin/users/${u.id}`, { role }), 'Huquqi özgartirildi.'); }}>{Object.entries(ROLES).map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select>
         <button type="button" className="btn-line" onClick={() => setReset(reset === u.id ? '' : u.id)}>Parolni tiklaş</button>
-        {u.totpEnabled && <button type="button" className="btn-line" onClick={() => confirm(`${u.fullName} uçun ikki bosqiçli kiriş öçirilsinmi? Buni faqat telefoni yöqolgan bölsa qiling.`) && run(() => call('PATCH', `/admin/users/${u.id}`, { resetTotp: true }), 'Ikki bosqiçli kiriş öçirildi.')}>Kodni öçiriş</button>}
+        {u.totpEnabled && <button type="button" className="btn-line" onClick={async () => { if (await sure(`${u.fullName} uçun ikki bosqiçli kiriş öçirilsinmi?`, 'Öçiriş', 'Buni faqat telefoni yöqolgan bölsa qiling.')) await run(() => call('PATCH', `/admin/users/${u.id}`, { resetTotp: true }), 'Ikki bosqiçli kiriş öçirildi.'); }}>Kodni öçiriş</button>}
         <button type="button" className="btn-line" onClick={() => run(() => call('PATCH', `/admin/users/${u.id}`, { active: !u.active }), 'Saqlandi.')}>{u.active ? 'Bloklaş' : 'Blokdan çiqariş'}</button></div>}
         {reset === u.id && <form className="flex w-full flex-wrap items-end gap-3" onSubmit={async (e) => { e.preventDefault(); const password = String(new FormData(e.currentTarget).get('password')); if (await run(() => call('PATCH', `/admin/users/${u.id}`, { password }), 'Yangi parol qöyildi. Uni foydalanuvçiga yetkazing.')) setReset(''); }}><div><label className="label" htmlFor="np">Yangi parol (kamida 12 belgi)</label><input id="np" name="password" type="password" autoComplete="new-password" required minLength={12} className="field" /></div><button className="btn-main">Saqlaş</button></form>}</li>)}</ul>}
       <form onSubmit={add} className="grid max-w-3xl gap-4 rounded-lg bg-paper p-5 sm:grid-cols-2"><h2 className="text-xl font-semibold sm:col-span-2">Yangi foydalanuvçi</h2>

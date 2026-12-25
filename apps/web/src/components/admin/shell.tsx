@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { call, setCsrf, type Me } from '@/lib/admin';
+import { DialogHost } from './dialog';
 
 const Ctx = createContext<{ me: Me; refresh: () => Promise<void> } | null>(null);
 export const useMe = () => useContext(Ctx)!;
@@ -49,10 +50,11 @@ export function AdminShell({ children }: { children: ReactNode }) {
             <div className="border-t border-white/15 px-6 py-4 text-sm"><p>{me.fullName}</p><button type="button" className="mt-1 flex min-h-11 items-center gap-2 hover:text-mint" onClick={() => call('POST', '/auth/logout').finally(() => { location.href = '/admin/kirish'; })}><LogOut size={16} aria-hidden />Çiqiş</button></div>
           </div>
         </aside>
-        <main className="min-w-0 p-5 sm:p-8">
+        <main className="min-w-0 px-5 pt-5 sm:px-8 sm:pt-8 [&:not(:has(.sticky.bottom-0))]:pb-8">
           {!me.totpEnabled && me.role !== 'editor' && here?.to !== '/admin/hisob' && <p className="mb-6 rounded-md bg-paper px-4 py-3">Hisobingizda ikki bosqiçli kiriş yoqilmagan. <Link className="tlink" href="/admin/hisob">Yoqiş</Link></p>}
           {!here || here.roles.includes(me.role) ? children : <p>Bu bölim uçun ruxsatingiz yöq.</p>}
         </main>
+        <DialogHost />
       </div>
     </Ctx>
   );

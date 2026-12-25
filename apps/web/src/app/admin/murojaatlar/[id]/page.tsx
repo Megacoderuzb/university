@@ -1,6 +1,7 @@
 'use client';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
+import { sure } from '@/components/admin/dialog';
 import { Notice, when } from '@/components/admin/shell';
 import { call, useData } from '@/lib/admin';
 import { appealText, type AppealText } from '@/lib/appeal-text';
@@ -24,10 +25,10 @@ export default function Appeal() {
         {open && <section className="space-y-4 border-t border-line pt-6">
           <div><label htmlFor="ans" className="label">Javob yoki körmasdan qoldiriş sababi</label><textarea id="ans" rows={7} className="field" value={answer} onChange={(e) => setAnswer(e.target.value)} /></div>
           <Notice text={msg} />
-          <div className="flex flex-wrap gap-2"><button type="button" disabled={busy} className="btn-main" onClick={() => confirm('Javob yuborilgandan keyin özgartirib bölmaydi. Yuborilsinmi?') && act('answered')}>Javob beriş</button>
+          <div className="flex flex-wrap gap-2"><button type="button" disabled={busy} className="btn-main" onClick={async () => { if (await sure('Javob yuborilsinmi?', 'Yuboriş', 'Yuborilgandan keyin özgartirib bölmaydi.', false)) await act('answered'); }}>Javob beriş</button>
             {a.status === 'new' && <button type="button" disabled={busy} className="btn-line" onClick={() => act('in_review')}>Körib çiqişga oliş</button>}
             {a.type !== 'taklif' && a.status !== 'extended' && <button type="button" disabled={busy} className="btn-line" onClick={() => act('extended')}>Muddatni 30 kungaça uzaytiriş</button>}
-            <button type="button" disabled={busy} className="btn-line" onClick={() => confirm('Murojaat körmasdan qoldirilsinmi? Sababini ariza egasi köradi.') && act('rejected')}>Körmasdan qoldiriş</button></div>
+            <button type="button" disabled={busy} className="btn-line" onClick={async () => { if (await sure('Murojaat körmasdan qoldirilsinmi?', 'Körmasdan qoldiriş', 'Yozgan sababingizni ariza egasi köradi.')) await act('rejected'); }}>Körmasdan qoldiriş</button></div>
         </section>}
       </div>
     </div>

@@ -4,6 +4,7 @@ import { CN_CHAIRS, CN_FACULTIES, CN_PAGES } from './cn-names.js';
 import type { connect } from './connect.js';
 import { redesign } from './redesign.js';
 import { chairs, faculties, pages, settings, type I18n } from './schema.js';
+import { tidy } from './tidy.js';
 
 /** Eski saytda ham matni bo'lmagan menyu sahifalari. O'chirilmaydi, qoralamaga olinadi: matn kelsa, admin panelda qayta yoqiladi. */
 export const EMPTY_PAGES = ['toelov-kontrakt-sartnomalari', 'kontingent', 'talabalarga-eslatma', 'rektor-tabrigi', 'online-translatsiya'];
@@ -49,6 +50,7 @@ async function names(tx: Tx) {
 const STEPS: [key: string, note: string, run: (tx: Tx) => Promise<void>][] = [
   ['_fix_1', 'bo‘sh sahifalar yashirildi, xitoycha nomlar yozildi', names],
   ['_fix_2', 'menyu guruhlandi, sarlavhalar tuzatildi, tadbir suratlari qo‘shildi', redesign],
+  ['_fix_3', 'ism va sarlavhalar oddiy yozuvga o‘tdi, bo‘sh sahifalar yashirildi', tidy],
 ];
 
 /** Bir martalik tuzatishlar. Bazada belgisi qoladi: qayta ishga tushganda admin paneldagi keyingi o'zgarishlarga tegmaydi. Bajarilganlari qaytadi. */

@@ -1,8 +1,8 @@
 import Link from 'next/link';
-import { ChevronLeft, ChevronRight, Download, ExternalLink, User } from 'lucide-react';
+import { ChevronLeft, ChevronRight, User } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { Member, Post } from '@/lib/api';
-import { date, dict, href, type Dict, type Locale } from '@/lib/i18n';
+import { date, dict, href, position, type Dict, type Locale } from '@/lib/i18n';
 import { Logo } from './logo';
 
 export function Img({ src, alt, className, sizes = '100vw', eager }: { src: string; alt: string; className?: string; sizes?: string; eager?: boolean }) {
@@ -42,17 +42,6 @@ export function PageHead({ l, d, crumbs = [], title, children }: { l: Locale; d:
   );
 }
 
-/** Matn ichidagi tilsiz ichki havola ("/rektorat") o'quvchini joriy tilda qoldirsin */
-const localize = (html: string, l: Locale) => (l === 'uz' ? html : html.replace(/(<a\b[^>]*?\shref=")(\/(?!\/|uploads\/|(?:uz|ru|en|cn)(?:[/"?#]))[^"]*)/g, (_, a: string, to: string) => a + href(l, to)));
-
-export const Body = ({ html, l, d, untranslated }: { html: string; l: Locale; d: Dict; untranslated?: boolean }) => (
-  <>
-    {untranslated && html && <p className="mb-6 max-w-[70ch] rounded-md bg-mist px-4 py-3 text-sm">{d.untranslated}</p>}
-    {/* HTML API tomonida oq ro'yxat bo'yicha tozalangan (common/text.ts → cleanHtml) */}
-    <div className="prose" lang={untranslated ? 'uz' : undefined} dangerouslySetInnerHTML={{ __html: localize(html, l) }} />
-  </>
-);
-
 /** `plain`: kulrang fon ustidagi oq karta */
 export function PostCard({ p, l, plain }: { p: Post; l: Locale; plain?: boolean }) {
   const d = dict(l), kind = { news: d.news, event: d.events, announcement: d.announcements }[p.kind];
@@ -80,7 +69,7 @@ export function PersonRow({ m, l }: { m: Member & { unit?: string }; l: Locale }
       <Photo src={m.photo} />
       <div className="min-w-0">
         <Link href={href(l, `/teacher/${m.id}`)} className="font-medium transition-colors after:rounded-md hover:text-link after:absolute after:inset-0">{m.name}</Link>
-        {(m.position || m.unit) && <p className="text-sm text-muted">{[m.position, m.unit].filter(Boolean).join(', ')}</p>}
+        {(m.position || m.unit) && <p className="text-sm text-muted">{[position(dict(l), m.position), m.unit].filter(Boolean).join(', ')}</p>}
       </div>
     </li>
   );
@@ -90,28 +79,6 @@ export function Photo({ src, big }: { src: string | null; big?: boolean }) {
   const size = big ? 'size-36' : 'size-16';
   return src ? <Img src={src} alt="" sizes={big ? '144px' : '64px'} className={`${size} shrink-0 rounded-lg bg-mist object-cover object-top`} />
     : <span className={`${size} grid shrink-0 place-items-center rounded-lg bg-mist text-muted`} aria-hidden><User size={big ? 48 : 24} /></span>;
-}
-
-export function DocList({ docs, d }: { docs: { title: string; url: string }[]; d: Dict }) {
-  if (!docs.length) return null;
-  return (
-    <section className="mt-12">
-      <h2 className="h-sec mb-4">{d.documents}</h2>
-      <ul className="max-w-[70ch] divide-y divide-line border-y border-line">
-        {docs.map((x, i) => {
-          const local = x.url.startsWith('/uploads/');
-          return (
-            <li key={i}>
-              <a href={x.url} target="_blank" rel="noopener noreferrer" className="row-link -mx-3 min-h-13 py-3">
-                <span className="min-w-0">{x.title}</span>
-                <span className="flex shrink-0 items-center gap-2 text-sm text-link">{local ? <><Download size={16} aria-hidden /> {d.download}</> : <><ExternalLink size={16} aria-hidden /> {d.open}</>}</span>
-              </a>
-            </li>
-          );
-        })}
-      </ul>
-    </section>
-  );
 }
 
 export function Pager({ page, total, size, d, make }: { page: number; total: number; size: number; d: Dict; make: (p: number) => string }) {

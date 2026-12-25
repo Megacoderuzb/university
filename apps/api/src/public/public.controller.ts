@@ -15,11 +15,13 @@ const listSchema = z.object({
   kind: z.enum(['news', 'event', 'announcement']).default('news'), page, q, size: z.coerce.number().int().min(1).max(24).default(12),
 }).loose();
 const calendarSchema = z.object({ size: z.coerce.number().int().min(1).max(24).default(4) }).loose();
-const staffSchema = z.object({ page, q }).loose();
+const staffSchema = z.object({ page, q, faculty: z.string().trim().max(120).default('') }).loose();
 const searchSchema = z.object({ q: z.string().trim().min(2).max(100) }).loose();
 
 const like = (s: string) => `%${normalize(s).replace(/[\\%_]/g, '\\$&')}%`;
 const published = and(eq(posts.status, 'published'), lte(posts.publishedAt, sql`now()`));
+const HEAD = 'Kafedra mudiri';
+const PERSON = { id: people.id, name: people.name, photo: people.photo, email: people.email };
 /** Tarjima yo'qligini sahifada aytish uchun */
 const untranslated = (v: I18n, l: Locale) => l !== 'uz' && !v[l] && !!v.uz;
 
@@ -56,15 +58,25 @@ export class PublicController {
       throw new NotFoundException('Sahifa topilmadi');
     }
     if (p.externalUrl && p.externalUrl !== `/${p.slug}`) return { redirect: p.externalUrl, permanent: false };
-    const under = (id: number) => this.db.select({ slug: pages.slug, title: pages.title, url: pages.externalUrl }).from(pages)
+    const row = { slug: pages.slug, title: pages.title, url: pages.externalUrl };
+    // Ro'yxatda sahifa ichida nima borligi aytiladi: "7 ta hujjat"
+    const inside = {
+      docs: sql<number>`jsonb_array_length(documents)`, people: sql<number>`jsonb_array_length(staff)`,
+      pages: sql<number>`(select count(*)::int from pages c where c.parent_id = pages.id and c.status = 'published')`,
+    };
+    const under = <T extends object>(id: number, more: T) => this.db.select({ ...row, ...more }).from(pages)
       .where(and(eq(pages.parentId, id), eq(pages.status, 'published'))).orderBy(asc(pages.order), asc(pages.id));
-    const [children, siblings, trail] = await Promise.all([under(p.id), p.parentId ? under(p.parentId) : [], this.trail(p.parentId)]);
+    const links = p.staff.flatMap((s) => /^\/([\w-]+)$/.exec(s.href ?? '')?.[1] ?? []);
+    const [children, siblings, trail, units] = await Promise.all([
+      under(p.id, inside), p.parentId ? under(p.parentId, {}) : [], this.trail(p.parentId),
+      links.length ? this.db.select({ slug: pages.slug, title: pages.title }).from(pages).where(and(inArray(pages.slug, links), eq(pages.status, 'published'))) : [],
+    ]);
     const name = <T extends { title: I18n }>(x: T) => ({ ...x, title: pick(x.title, l) });
     return {
       slug: p.slug, title: pick(p.title, l), body: pick(p.body, l), untranslated: untranslated(p.body, l),
       sectionKey: p.sectionKey ?? trail[0]?.sectionKey ?? null, updatedAt: p.updatedAt,
       documents: p.documents.map((d) => ({ title: pick(d.title, l), url: d.url })),
-      staff: p.staff.map((s) => ({ name: pick(s.name, l), role: pick(s.role, l), note: pick(s.note, l), photo: s.photo, href: s.href })),
+      staff: p.staff.map((s) => ({ name: pick(s.name, l), role: pick(s.role, l), note: pick(s.note, l), photo: s.photo, href: s.href, unit: pick(units.find((u) => `/${u.slug}` === s.href)?.title, l) })),
       children: children.map(name), siblings: siblings.map(name), trail: trail.map(({ slug, title }) => name({ slug, title })),
     };
   }
@@ -139,14 +151,21 @@ export class PublicController {
   async faculty(@Param('slug') slug: string, @Lang() l: Locale) {
     const [f] = await this.db.select().from(faculties).where(eq(faculties.slug, slug));
     if (!f) throw new NotFoundException('Fakultet topilmadi');
-    const [cs, staff] = await Promise.all([
-      this.db.select().from(chairs).where(eq(chairs.facultyId, f.id)).orderBy(asc(chairs.order)),
-      this.db.select({ id: people.id, name: people.name, photo: people.photo, position: facultyStaff.position }).from(facultyStaff)
+    const mine = eq(chairs.facultyId, f.id);
+    const [cs, staff, heads, counts] = await Promise.all([
+      this.db.select().from(chairs).where(mine).orderBy(asc(chairs.order)),
+      this.db.select({ ...PERSON, position: facultyStaff.position }).from(facultyStaff)
         .innerJoin(people, eq(people.id, facultyStaff.personId)).where(eq(facultyStaff.facultyId, f.id)).orderBy(asc(facultyStaff.order)),
+      this.db.select({ chair: chairStaff.chairId, ...PERSON }).from(chairStaff).innerJoin(chairs, eq(chairs.id, chairStaff.chairId))
+        .innerJoin(people, eq(people.id, chairStaff.personId)).where(and(mine, eq(chairStaff.position, HEAD))).orderBy(asc(chairStaff.order)),
+      this.db.select({ chair: chairStaff.chairId, n: count() }).from(chairStaff).innerJoin(chairs, eq(chairs.id, chairStaff.chairId)).where(mine).groupBy(chairStaff.chairId),
     ]);
     return {
       slug, name: pick(f.name, l), body: pick(f.body, l), untranslated: untranslated(f.body, l), image: f.image, staff,
-      chairs: cs.map((c) => ({ slug: c.slug, name: pick(c.name, l) })),
+      chairs: cs.map((c) => {
+        const head = heads.find((h) => h.chair === c.id);
+        return { slug: c.slug, name: pick(c.name, l), people: counts.find((x) => x.chair === c.id)?.n ?? 0, head: head ? { id: head.id, name: head.name, photo: head.photo } : null };
+      }),
     };
   }
 
@@ -154,21 +173,27 @@ export class PublicController {
   async chair(@Param('slug') slug: string, @Lang() l: Locale) {
     const [c] = await this.db.select().from(chairs).where(eq(chairs.slug, slug));
     if (!c) throw new NotFoundException('Kafedra topilmadi');
-    const [staff, fac] = await Promise.all([
-      this.db.select({ id: people.id, name: people.name, photo: people.photo, position: chairStaff.position }).from(chairStaff)
+    const [staff, fac, near] = await Promise.all([
+      this.db.select({ ...PERSON, position: chairStaff.position }).from(chairStaff)
         .innerJoin(people, eq(people.id, chairStaff.personId)).where(eq(chairStaff.chairId, c.id)).orderBy(asc(chairStaff.order)),
       c.facultyId ? this.db.select({ slug: faculties.slug, name: faculties.name }).from(faculties).where(eq(faculties.id, c.facultyId)) : [],
+      c.facultyId ? this.db.select({ slug: chairs.slug, name: chairs.name }).from(chairs).where(and(eq(chairs.facultyId, c.facultyId), ne(chairs.id, c.id))).orderBy(asc(chairs.order)) : [],
     ]);
+    const name = (x: { slug: string; name: I18n }) => ({ slug: x.slug, name: pick(x.name, l) });
     return {
       slug, name: pick(c.name, l), body: pick(c.body, l), untranslated: untranslated(c.body, l), staff,
-      faculty: fac[0] ? { slug: fac[0].slug, name: pick(fac[0].name, l) } : null,
+      faculty: fac[0] ? name(fac[0]) : null, near: near.map(name),
     };
   }
 
   @Get('staff')
   async staff(@Query(new Zod(staffSchema)) f: z.output<typeof staffSchema>, @Lang() l: Locale) {
     const size = 24;
-    const where = f.q ? ilike(people.search, like(f.q)) : undefined;
+    // Fakultetniki: rahbariyati va kafedralarining xodimlari
+    const unit = f.faculty ? sql`${people.id} in (
+      select s.person_id from faculty_staff s join faculties f on f.id = s.faculty_id where f.slug = ${f.faculty}
+      union select s.person_id from chair_staff s join chairs c on c.id = s.chair_id join faculties f on f.id = c.faculty_id where f.slug = ${f.faculty})` : undefined;
+    const where = and(f.q ? ilike(people.search, like(f.q)) : undefined, unit);
     const [items, total] = await Promise.all([
       this.db.select().from(people).where(where).orderBy(asc(people.name)).limit(size).offset((f.page - 1) * size),
       this.db.select({ n: count() }).from(people).where(where),

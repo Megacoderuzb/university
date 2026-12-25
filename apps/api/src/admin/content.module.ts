@@ -9,6 +9,7 @@ import { z } from 'zod';
 import { AuthGuard, Roles, User } from '../auth/auth.guard.js';
 import type { SessionUser } from '../auth/auth.service.js';
 import { AuditService } from '../common/audit.service.js';
+import { personName } from '../common/calm.js';
 import { i18nSchema, Zod } from '../common/http.js';
 import { normalize } from '../common/text.js';
 import { DB, type Db } from '../db/db.module.js';
@@ -60,7 +61,7 @@ export class ContentService {
   log(u: SessionUser, ip: string, action: string, entity: string, entityId: string | number) { return this.audit.log({ userId: u.id, action, entity, entityId, ip }); }
 
   async savePerson(personId: number | null, { positions, ...b }: z.output<typeof personSchema>) {
-    const set = { ...b, bio: cleanBody(b.bio), search: normalize(b.name) };
+    const name = personName(b.name), set = { ...b, name, bio: cleanBody(b.bio), search: normalize(name) };
     return this.db.transaction(async (tx) => {
       if (personId === null) {
         await tx.execute(sql`select pg_advisory_xact_lock(727001)`);

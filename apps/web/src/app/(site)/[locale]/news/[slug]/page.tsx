@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Share } from '@/components/share';
-import { Body, Crumbs, Img, PostCard } from '@/components/ui';
+import { Body } from '@/components/text';
+import { Crumbs, Img, PostCard } from '@/components/ui';
 import { api, loc, type LP, type PostFull } from '@/lib/api';
 import { date, dict, href } from '@/lib/i18n';
 

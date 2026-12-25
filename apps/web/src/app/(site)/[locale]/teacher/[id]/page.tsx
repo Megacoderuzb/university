@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { Body, PageHead, Photo } from '@/components/ui';
+import { Body } from '@/components/text';
+import { PageHead, Photo } from '@/components/ui';
 import { api, loc, type LP } from '@/lib/api';
 import { dict, href } from '@/lib/i18n';
 

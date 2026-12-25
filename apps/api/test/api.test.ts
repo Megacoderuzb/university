@@ -3,7 +3,7 @@ import 'reflect-metadata';
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
-import { sql } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import sharp from 'sharp';
 import { fileURLToPath } from 'node:url';
@@ -271,14 +271,20 @@ test('bir martalik tuzatish: bo‘sh sahifa yashiriladi, soxta xitoycha nom alma
     { slug: 'rasmiy-1', kind: 'event', title: t('RASMIY MUNOSABAT'), status: 'published' },
   ]);
   await db.execute(sql`update pages set updated_at = '2026-01-05' where slug = 'universitet-nizomi'`);
-  assert.equal((await applyFixes(db)).length, 2);
+  const [loudOne] = await db.insert(s.people).values({ id: 990001, name: 'QODIROVA NODIRA ALIŞER QIZI', email: 'nodira@defaultuzswlu.uz' }).returning();
+  await db.insert(s.pages).values([
+    { slug: 'yerostisuvlari', title: t('Yer osti suvlari') },
+    { slug: 'ishonch', title: { uz: 'Admin yozgan nom' }, body: { uz: '<h2>ÖQUV JARAYONI</h2><p>Dars boşlandi.Ular keldi, <strong>О‘z</strong><strong>bеkistоn</strong> PhD</p>', cn: '<p>Here is the translation of the provided text into Chinese:</p><p>學習</p>' } },
+  ]);
+  assert.equal((await applyFixes(db)).length, 3);
   const got = Object.fromEntries((await db.select().from(s.pages)).map((p) => [p.slug, p]));
   assert.equal(got['kontingent']!.status, 'draft');
   assert.equal(got['rektor-tabrigi']!.status, 'published');
   assert.equal(got['universitet-nizomi']!.title.cn, '大学章程');
   assert.ok(got['universitet-nizomi']!.search.includes('大学章程') && got['universitet-nizomi']!.search.includes('universitet nizomi'));
   assert.ok(got['universitet-nizomi']!.updatedAt < new Date('2026-02-01'));
-  assert.equal(got['wur']!.title.cn, undefined);
+  // Soxta nom olib tashlandi, o'rniga haqiqiy tarjimalari yozildi
+  assert.deepEqual(got['wur']!.title, { uz: 'Jahon universitetlari reytingi (WUR)', ru: 'Мировой рейтинг университетов (WUR)', en: 'World University Rankings (WUR)', cn: '世界大学排名（WUR）' });
   assert.equal(got['devonxona']!.title.cn, '秘书处');
   assert.equal(got['devonxona']!.body.uz, '<p>Ma’lumot, qö’şma <a href="/a`b">`kod`</a></p>');
   const [f] = (await db.select().from(s.faculties)).filter((x) => x.slug === 'tarjimonlik-fakulteti');
@@ -291,6 +297,12 @@ test('bir martalik tuzatish: bo‘sh sahifa yashiriladi, soxta xitoycha nom alma
   // /dasturlar ta'lim dasturlariniki, shu manzildagi eski hujjatlar sahifasi o'ziga alohida manzil oldi
   assert.equal(got['dasturlar']!.externalUrl, '/dasturlar');
   assert.equal(got['magistratura-oquv-dasturlari']!.title.uz, 'Dasturlar');
+  // Yozuvlar: bosh harflar, yopishgan gap, lotin ichidagi kirill harflar, tarjimondan qolgan gap; admin yozgan nomga tegilmaydi
+  const [person] = await db.select().from(s.people).where(eq(s.people.id, loudOne!.id));
+  assert.deepEqual([person!.name, person!.email, person!.search], ['Qodirova Nodira Alişer qizi', null, 'qodirova nodira alisher qizi']);
+  assert.equal(got['yerostisuvlari']!.status, 'draft');
+  assert.equal(got['ishonch']!.title.uz, 'Admin yozgan nom');
+  assert.deepEqual(got['ishonch']!.body, { uz: '<h2>Öquv jarayoni</h2><p>Dars boşlandi. Ular keldi, <strong>Özbekiston</strong> PhD</p>', cn: '<p>学习</p>' });
 
   // Menyu: besh bo'lim va guruhlari, BRM yashirin, o'z matni yo'q sahifa manziliga olib boradi
   const { menu } = (await call('GET', '/site')).body as { menu: { key: string; title: string; hidden: boolean; groups: { key: string; items: { slug: string }[] }[] }[] };

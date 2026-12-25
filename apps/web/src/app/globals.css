@@ -67,6 +67,8 @@
   @media (hover: hover) { &:hover::after { @apply scale-x-100; } }
 }
 @utility pick { @apply min-h-11 rounded-md border border-line bg-paper px-3 transition-colors duration-150 hover:border-link hover:text-link active:bg-press aria-pressed:border-pine aria-pressed:bg-pine aria-pressed:text-white; }
+/* Yondagi ro'yxat: joriy sahifa yoki bo'lim chap chizig'i bilan belgilanadi */
+@utility side-link { @apply -ml-px block rounded-r-md border-l-2 border-transparent py-2 pr-2 pl-4 leading-snug transition-colors duration-150 hover:border-link/40 hover:bg-tint hover:text-link active:bg-press aria-[current]:border-link aria-[current]:font-semibold aria-[current]:text-link; }
 @utility icon-btn { @apply grid size-11 place-items-center rounded-md transition-colors duration-150 hover:bg-tint hover:text-link active:bg-press; }
 
 @utility btn { @apply inline-flex min-h-11 items-center justify-center gap-2 px-5 py-2.5 font-medium transition-[color,background-color,border-color,scale] duration-150 active:scale-[0.98] disabled:opacity-60; border-radius: var(--btn-radius, 999px); }
@@ -104,9 +106,11 @@
   & li::marker { color: var(--color-link); }
   & img { @apply h-auto max-w-full rounded-lg; }
   & iframe { @apply aspect-video h-auto w-full rounded-lg; }
-  & table { @apply block max-w-full overflow-x-auto text-base; border-collapse: collapse; }
-  & td, & th { @apply border border-line px-3 py-2 text-left align-top; }
-  & th { @apply bg-mist; }
+  & .table { @apply max-w-full overflow-x-auto rounded-lg border border-line text-[0.9375rem] leading-snug; }
+  & table { @apply w-full; border-collapse: collapse; }
+  & td, & th { @apply border-line px-3.5 py-2.5 text-left align-top not-last:border-r; }
+  & tr:not(:last-child) > *, & thead > tr > * { @apply border-b; }
+  & th { @apply bg-mist font-semibold; }
   & blockquote { @apply border-l-2 border-link pl-5 text-muted; }
 }
 
@@ -149,6 +153,10 @@ html:has(dialog[open]) { overflow: hidden; }
 .unfold { interpolate-size: allow-keywords; }
 .unfold::details-content { block-size: 0; overflow: clip; transition: block-size 0.24s ease, content-visibility 0.24s allow-discrete; }
 .unfold[open]::details-content { block-size: auto; }
+/* Davomi tugmaning tepasida ochiladi: o'qish uzilmaydi */
+.unfold.tail { display: flex; flex-direction: column; }
+.unfold.tail > summary { order: 1; }
+summary::-webkit-details-marker { display: none; }
 @media print { .unfold::details-content { block-size: auto; content-visibility: visible; } }
 
 @media (prefers-reduced-motion: reduce) {

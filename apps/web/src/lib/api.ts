@@ -23,16 +23,18 @@ export type Site = {
 };
 export type Page = {
   slug: string; title: string; body: string; untranslated: boolean; sectionKey: string | null; updatedAt: string;
-  documents: { title: string; url: string }[]; staff: { name: string; role: string; note: string; photo: string | null; href: string | null }[];
-  children: MenuItem[]; siblings: MenuItem[];
+  documents: { title: string; url: string }[];
+  /** `unit`: kartadagi havola ochadigan sahifaning nomi */
+  staff: { name: string; role: string; note: string; photo: string | null; href: string | null; unit: string }[];
+  children: (MenuItem & { docs: number; pages: number; people: number })[]; siblings: MenuItem[];
   /** Yuqoridagi sahifalar, eng tepadagisidan boshlab */
   trail: { slug: string; title: string }[];
 };
 export type Ref = { slug: string; name: string };
-export type Member = { id: number; name: string; photo: string | null; position: string };
+export type Member = { id: number; name: string; photo: string | null; position: string; email?: string | null };
 export type Faculty = Ref & { image: string | null; chairs: Ref[] };
-export type FacultyFull = Faculty & { body: string; untranslated: boolean; staff: Member[] };
-export type Chair = Ref & { body: string; untranslated: boolean; staff: Member[]; faculty: Ref | null };
+export type FacultyFull = Ref & { image: string | null; body: string; untranslated: boolean; staff: Member[]; chairs: (Ref & { people: number; head: Omit<Member, 'position'> | null })[] };
+export type Chair = Ref & { body: string; untranslated: boolean; staff: Member[]; faculty: Ref | null; near: Ref[] };
 export type Program = { code: string; level: 'bachelor' | 'master'; form: 'day' | 'evening' | 'external'; language: string | null; name: string; standard: string | null; plan: string | null };
 
 const read = keeper(async (url) => {

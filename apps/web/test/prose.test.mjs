@@ -1,0 +1,51 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { blocks, fold, linkify, plain, prose } from '../src/lib/prose.ts';
+
+test('qalin qator sarlavhaga aylanadi, mundarija yig‘iladi', () => {
+  const d = prose('<p>Kafedra 1994-yilda ochilgan.</p><p><strong>Kafedra tarixi:</strong></p><p>Matn. Yana matn.</p><p><strong>Telefon orqali murojaat qiling.</strong></p><p>Oxiri</p><p>Yana</p>');
+  assert.deepEqual(d.toc, [{ id: 'b1', text: 'Kafedra tarixi' }]);
+  assert.equal(d.blocks[1], '<h2 id="b1">Kafedra tarixi</h2>');
+  assert.equal(d.blocks[3], '<p><strong>Telefon orqali murojaat qiling.</strong></p>');
+});
+test('boshdan oyoq qalin matn sarlavhalarga bo‘linmaydi, email va jadval ichi ham', () => {
+  assert.equal(prose('<p><strong>Birinchi qator</strong></p><p><strong>Ikkinchi qator</strong></p>').toc.length, 0);
+  assert.equal(prose('<p><strong>E-mail: a@uzswlu.uz</strong></p><p>x</p><p>y</p>').toc.length, 0);
+  assert.equal(prose('<table><tbody><tr><td><p><strong>Kurslar</strong></p></td></tr></tbody></table><p>x</p>').toc.length, 0);
+});
+test('sarlavhaga yozilgan butun xatboshi oddiy matn bo‘ladi, bosqichlar tartibga keladi', () => {
+  const long = 'Universitet dunyoning 180 dan ortiq oliy ta’lim muassasasi bilan yaqindan hamkorlik qiladi va bu ro‘yxat har yili kengayib bormoqda.';
+  const d = prose(`<h2><strong>${long}</strong></h2><h3>Maqsad</h3><p>a</p><h4>Vazifa</h4><p>b</p>`);
+  assert.equal(d.blocks[0], `<p>${long}</p>`);
+  assert.deepEqual(d.blocks.slice(1), ['<h2 id="b1">Maqsad</h2>', '<p>a</p>', '<h3>Vazifa</h3>', '<p>b</p>']);
+});
+test('sahifa nomining takrori olib tashlanadi, matn yo‘qolmaydi', () => {
+  assert.deepEqual(prose('<p><strong>“Rus tili” kafedrasi</strong></p><p>Matn</p>', 'Rus tili kafedrasi').blocks, ['<p>Matn</p>']);
+  const html = 'boshida ochiq matn <strong>va qalin</strong><p>a</p><ul><li>b<ul><li>c</li></ul></li></ul><hr /><p>d</p>';
+  assert.equal(plain(blocks(html).join('')), plain(html));
+  assert.deepEqual(blocks(html).map((b) => b.slice(0, 4)), ['<p>b', '<p>a', '<ul>', '<hr ', '<p>d']);
+});
+test('nomning boshqacha yozilgani ham takror, yolg‘iz katta sarlavha qolganlari bilan tenglashadi', () => {
+  const d = prose('<h2>Ingliz tili birinçi fakulteti</h2><h3>Tarix</h3><p>a</p><h3>Rahbariyat</h3><h4>Dekan</h4><p>b</p>', 'Ingliz tili №1 fakulteti');
+  assert.deepEqual(d.blocks, ['<h2 id="b1">Tarix</h2>', '<p>a</p>', '<h2 id="b2">Rahbariyat</h2>', '<h3>Dekan</h3>', '<p>b</p>']);
+  assert.deepEqual(prose('<h2>Biz haqimizda</h2><p>a</p><h3>Imkoniyatlar</h3><p>b</p><h3>Hujjatlar</h3><p>c</p>', 'Qo‘shma dasturlar').toc.map((x) => x.text), ['Biz haqimizda', 'Imkoniyatlar', 'Hujjatlar']);
+  assert.equal(prose('<h2>Fakultet tarixi</h2><p>a</p>', 'Rus filologiyasi fakulteti').toc.length, 1);
+  assert.equal(prose('<h2>Reja-moliya bölimi boşliği vazifalari</h2><p>a</p>', 'Reja-moliya bölimi').toc.length, 1);
+});
+test('qalin boshlangan uzun xatboshi sarlavha va matnga ajraladi', () => {
+  const long = 'Kafedra 1970-yilda tashkil topgan. '.repeat(8).trim();
+  assert.deepEqual(prose(`<p><strong>Kafedra tarixi:</strong> ${long}</p><p>b</p>`).blocks, ['<h2 id="b1">Kafedra tarixi</h2>', `<p>${long}</p>`, '<p>b</p>']);
+  assert.equal(prose('<p><strong>Dekan:</strong> Azzamov Yusufjon</p><p>b</p>').toc.length, 0);
+});
+test('telefon va email bosiladigan bo‘ladi, bori takrorlanmaydi', () => {
+  assert.equal(linkify('Tel: (+998 71) 230-13-73, a@uzswlu.uz'), 'Tel: <a href="tel:+998712301373">(+998 71) 230-13-73</a>, <a href="mailto:a@uzswlu.uz">a@uzswlu.uz</a>');
+  const has = '<a href="mailto:a@uzswlu.uz">a@uzswlu.uz</a>';
+  assert.equal(linkify(has), has);
+  assert.equal(linkify('Şifr 60230100, 2026-yil'), 'Şifr 60230100, 2026-yil');
+});
+test('uzun matnning davomi ajraladi, boshi sarlavha bilan tugamaydi', () => {
+  const p = `<p>${'a'.repeat(500)}</p>`, [head, rest] = fold([p, p, '<h2 id="b1">X</h2>', p, p]);
+  assert.deepEqual([head.length, rest.length], [2, 3]);
+  assert.deepEqual(fold([p, p])[1], []);
+  assert.equal(fold([p, '<h2>X</h2>', p, p, p], 501)[0].length, 1);
+});

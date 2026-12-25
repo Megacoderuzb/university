@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Body, PageHead, PersonRow } from '@/components/ui';
+import { Body } from '@/components/text';
+import { PageHead, PersonRow } from '@/components/ui';
 import { api, loc, type FacultyFull, type LP } from '@/lib/api';
 import { dict, href } from '@/lib/i18n';
 

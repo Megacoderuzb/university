@@ -106,13 +106,15 @@
   & li + li { margin-top: 0.4em; }
   & li::marker { color: var(--color-link); }
   & img { @apply h-auto max-w-full rounded-lg; }
-  & iframe { @apply aspect-video h-auto w-full rounded-lg; }
+  & iframe { @apply aspect-video h-auto w-full rounded-lg bg-pine; }
+  & .frames { @apply grid gap-4; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
   & .table { @apply max-w-full overflow-x-auto rounded-lg border border-line text-[0.9375rem] leading-snug; }
   & table { @apply w-full; border-collapse: collapse; }
   & td, & th { @apply border-line px-3.5 py-2.5 text-left align-top not-last:border-r; }
   & tr:not(:last-child) > *, & thead > tr > * { @apply border-b; }
   & th { @apply bg-mist font-semibold; }
   & blockquote { @apply border-l-2 border-link pl-5 text-muted; }
+  & > :first-child { margin-top: 0; }
 }
 
 /* Maxsus imkoniyatlar */

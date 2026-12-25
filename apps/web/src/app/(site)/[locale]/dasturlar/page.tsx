@@ -10,7 +10,7 @@ import { courses, TONGUES } from '@/lib/tongues';
 
 export const generateMetadata = async ({ params }: LP): Promise<Metadata> => ({ title: dict(loc((await params).locale)).programs });
 
-const NEXT = ['qabul-20262027', 'qabul-kvotasi-intro', 'toelov-kontrakt-miqdori', '3-yillik-otish-ballari-statistikasi'];
+const NEXT = ['qabul-20262027', 'qabul-kvotasi-intro', 'toelov-kontrakt-miqdori', 'talim-grantlar-soni'];
 
 export default async function Programs({ params, searchParams }: LP) {
   const l = loc((await params).locale), d = dict(l), open = str((await searchParams).language);

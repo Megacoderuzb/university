@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { blocks, fold, linkify, plain, prose } from '../src/lib/prose.ts';
+import { blocks, fold, linkify, links, plain, prose } from '../src/lib/prose.ts';
 
 test('qalin qator sarlavhaga aylanadi, mundarija yig‘iladi', () => {
   const d = prose('<p>Kafedra 1994-yilda ochilgan.</p><p><strong>Kafedra tarixi:</strong></p><p>Matn. Yana matn.</p><p><strong>Telefon orqali murojaat qiling.</strong></p><p>Oxiri</p><p>Yana</p>');
@@ -11,7 +11,7 @@ test('qalin qator sarlavhaga aylanadi, mundarija yig‘iladi', () => {
 test('boshdan oyoq qalin matn sarlavhalarga bo‘linmaydi, email va jadval ichi ham', () => {
   assert.equal(prose('<p><strong>Birinchi qator</strong></p><p><strong>Ikkinchi qator</strong></p>').toc.length, 0);
   assert.equal(prose('<p><strong>E-mail: a@uzswlu.uz</strong></p><p>x</p><p>y</p>').toc.length, 0);
-  assert.equal(prose('<table><tbody><tr><td><p><strong>Kurslar</strong></p></td></tr></tbody></table><p>x</p>').toc.length, 0);
+  assert.equal(prose('<table><tbody><tr><td><p><strong>Kurslar</strong></p></td><td>1</td></tr></tbody></table><p>x</p>').toc.length, 0);
 });
 test('sarlavhaga yozilgan butun xatboshi oddiy matn bo‘ladi, bosqichlar tartibga keladi', () => {
   const long = 'Universitet dunyoning 180 dan ortiq oliy ta’lim muassasasi bilan yaqindan hamkorlik qiladi va bu ro‘yxat har yili kengayib bormoqda.';
@@ -48,4 +48,32 @@ test('uzun matnning davomi ajraladi, boshi sarlavha bilan tugamaydi', () => {
   assert.deepEqual([head.length, rest.length], [2, 3]);
   assert.deepEqual(fold([p, p])[1], []);
   assert.equal(fold([p, '<h2>X</h2>', p, p, p], 501)[0].length, 1);
+});
+test('bitta ustunli jadval matnga aylanadi, bo‘sh ustun va qator tushib qoladi, nomli qator sarlavha bo‘ladi', () => {
+  const row = (...c) => `<tr>${c.map((x) => `<td>${x}</td>`).join('')}</tr>`, t = (...r) => `<table><tbody>${r.join('')}</tbody></table>`;
+  assert.deepEqual(prose(t(row('<p><strong>Muddati:</strong></p>'), row('<p>Yiliga 4 marta</p><ul><li>a</li></ul>'))).blocks, ['<h2 id="b1">Muddati</h2>', '<p>Yiliga 4 marta</p>', '<ul><li>a</li></ul>']);
+  assert.equal(prose(t(row('', '№', 'Ism'), row('', '1', 'Aziz'), row('', '', ''), row('', '2', 'Bahor'))).blocks[0].match(/<th>/g).length, 2);
+  assert.match(prose(t(row('№', 'Ism'), row('1', 'Aziz'), row('2', 'Bahor'))).blocks[0], /<thead><tr><th>№<\/th><th>Ism<\/th><\/tr><\/thead><tbody><tr><td>1<\/td>/);
+  // O'zgartirishga hojat yo'q jadval qanday bo'lsa, shunday qoladi
+  const same = t(row('60230100', 'Filologiya'), row('60230200', 'Tarjima'));
+  assert.equal(prose(same).blocks[0], `<div class="table" tabindex="0">${same}</div>`);
+  // Jadval ichidagi jadval: tashqisi bitta katak bo'lsa, ichidagisi qoladi
+  assert.deepEqual(prose(t(row(`<p>Fanlar</p>${same}`))).blocks.map((b) => b.slice(0, 8)), ['<p>Fanla', '<div cla']);
+  assert.equal(prose('<table><tbody><tr><td> </td></tr></tbody></table>').blocks.length, 0);
+});
+test('matndagi sayt manzili bosiladigan bo‘ladi, tinish belgisi havolaga kirmaydi', () => {
+  const a = (u, t = u) => `<a href="${u}" target="_blank" rel="noopener noreferrer">${t}</a>`;
+  assert.equal(linkify('Qarang: https://t.me/uzdjtu. Keyingi'), `Qarang: ${a('https://t.me/uzdjtu')}. Keyingi`);
+  assert.equal(linkify('网址www.phd.uz）和 https://lex.uz/docs/-1?a=1，'), `网址${a('https://www.phd.uz', 'www.phd.uz')}）和 ${a('https://lex.uz/docs/-1?a=1')}，`);
+  assert.equal(linkify(a('https://x.uz')), a('https://x.uz'));
+});
+test('faqat havolalardan iborat matn ro‘yxatga aylanadi, videolar matnda qoladi', () => {
+  const list = (html) => links(prose(html)).list, frame = '<p><iframe src="https://www.youtube.com/embed/a" title="YouTube video player"></iframe></p>';
+  assert.deepEqual(list('<ul><li><a href="/ec">EC</a></li><li><a href="https://a.uz/?x=1&amp;y=2">Nizom</a>;</li></ul>'), [{ url: '/ec', title: 'EC' }, { url: 'https://a.uz/?x=1&y=2', title: 'Nizom' }]);
+  assert.deepEqual(list('<p>Batafsil: <a href="/ec">EC</a></p>'), []);
+  const mixed = links(prose(`<p><a href="/a.mp4">Video</a></p>${frame}${frame}`, 'Ispan tili'));
+  assert.equal(mixed.list.length, 1);
+  assert.deepEqual(mixed.doc.blocks, ['<div class="frames"><iframe src="https://www.youtube.com/embed/a" title="Ispan tili, video 1"></iframe><iframe src="https://www.youtube.com/embed/a" title="Ispan tili, video 2"></iframe></div>']);
+  // Gap bor joyda hech narsa ko'chmaydi
+  assert.equal(links(prose(`<p>Kiriş so‘zi</p>${frame}`)).doc.blocks.length, 2);
 });

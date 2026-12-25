@@ -43,6 +43,10 @@ const mediaList = listSchema.extend({ type: z.enum(['all', 'image', 'doc']).defa
 const count0 = z.number().int().min(0).max(10_000_000);
 const SETTINGS = {
   hotline: z.object({ phone, ext: text(100) }),
+  admission: z.object({
+    phone, hours: i18nSchema, telegram: z.union([webUrl, z.literal('')]),
+    lines: z.array(z.object({ name: title, ext: z.string().trim().regex(/^\d{2,6}(\s*,\s*\d{2,6})*$/, 'Içki raqamlarni vergul bilan yozing: 1061, 1062') })).max(20),
+  }),
   emails: z.array(z.email('Emailni tekşiring')).min(1, 'Kamida bitta email kerak').max(10),
   stats: z.object({ faculties: count0, staff: count0, chairs: count0, students: count0, founded: count0, partners: count0 }),
   buildings: z.array(z.object({ name: title, address: i18nSchema.refine((t) => !!t.uz?.trim(), 'Özbekça manzil kerak'), phone, map: webUrl })).min(1, 'Kamida bitta bino kerak').max(30),

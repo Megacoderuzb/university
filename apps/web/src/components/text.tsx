@@ -1,6 +1,6 @@
 import { ChevronDown } from 'lucide-react';
 import { dict, href, type Dict, type Locale } from '@/lib/i18n';
-import { fold, prose, type Doc } from '@/lib/prose';
+import { fold, plain, prose, type Doc } from '@/lib/prose';
 import { Toc } from './toc';
 
 /** Matn ichidagi tilsiz ichki havola ("/rektorat") o'quvchini joriy tilda qoldirsin */
@@ -14,7 +14,7 @@ export function Text({ doc, d, untranslated, short }: { doc: Doc; d: Dict; untra
   const part = (list: string[], className = '') => <div className={`prose ${className}`} lang={lang} dangerouslySetInnerHTML={{ __html: list.join('\n') }} />;
   return (
     <>
-      {untranslated && doc.blocks.length > 0 && <p className="mb-6 max-w-[70ch] rounded-md bg-mist px-4 py-3 text-sm">{d.untranslated}</p>}
+      {untranslated && doc.blocks.some(plain) && <p className="mb-6 max-w-[70ch] rounded-md bg-mist px-4 py-3 text-sm">{d.untranslated}</p>}
       {part(head)}
       {rest.length > 0 && (
         <details className="unfold tail group">

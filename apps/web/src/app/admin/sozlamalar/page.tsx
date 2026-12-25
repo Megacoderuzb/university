@@ -7,6 +7,7 @@ import type { Site } from '@/lib/api';
 import { dict } from '@/lib/i18n';
 
 type S = Site['settings'];
+const OFFICE: NonNullable<S['admission']> = { phone: '', hours: {}, telegram: '', lines: [] };
 const STATS: [keyof S['stats'], string][] = [['students', 'Talabalar soni'], ['staff', 'Xodimlar soni'], ['partners', 'Hamkorlar soni'], ['faculties', 'Fakultetlar soni'], ['chairs', 'Kafedralar soni'], ['founded', 'Taşkil topgan yili']];
 const NETS: [string, string][] = [['telegram', 'Telegram'], ['instagram', 'Instagram'], ['facebook', 'Facebook'], ['youtube', 'YouTube']];
 const known = dict('uz').svc;
@@ -24,11 +25,18 @@ export default function SettingsPage() {
   const set = <K extends keyof S>(k: K, v: S[K]) => setS((o) => ({ ...o!, [k]: v }));
   const put = (k: keyof S, value: unknown = s[k]) => () => call('PUT', `/admin/settings/${k}`, { value });
   const at = <T,>(list: T[], i: number, x: Partial<T>) => list.map((y, j) => (j === i ? { ...y, ...x } : y));
+  const office = s.admission ?? OFFICE, line = (i: number, x: Partial<(typeof office)['lines'][number]>) => set('admission', { ...office, lines: at(office.lines, i, x) });
   const nets = [...NETS, ...Object.keys(s.social).filter((k) => !NETS.some((n) => n[0] === k)).map((k) => [k, k] as [string, string])];
   return (
     <div className="max-w-4xl space-y-6">
       <Head title="Sayt sozlamalari" view="/aloqa" />
       <Card title="Işonç telefoni" onSave={put('hotline')}><div className="grid gap-4 sm:grid-cols-2"><Text label="Telefon" type="tel" value={s.hotline.phone} onChange={(phone) => set('hotline', { ...s.hotline, phone })} /><Text label="Içki raqamlar" value={s.hotline.ext} onChange={(ext) => set('hotline', { ...s.hotline, ext })} /></div></Card>
+      <Card title="Qabul komissiyasi" hint="“Qabul” bölimidagi hamma sahifada va “Aloqa” sahifasida çiqadi." onSave={put('admission', office)}>
+        <div className="grid gap-4 sm:grid-cols-2"><Text label="Telefon" type="tel" value={office.phone} onChange={(phone) => set('admission', { ...office, phone })} /><Text label="Telegram kanal" type="url" placeholder="https://t.me/…" value={office.telegram} onChange={(telegram) => set('admission', { ...office, telegram })} /></div>
+        <Text4 label="Iş vaqti" value={office.hours} onChange={(hours) => set('admission', { ...office, hours })} />
+        {office.lines.map((x, i) => <div key={i} className="space-y-4 rounded-md border border-line p-4"><div className="flex items-center justify-between"><h3 className="font-semibold">{x.name.uz || 'Yangi bölim'}</h3><RowTools list={office.lines} i={i} name="Bölim" set={(lines) => set('admission', { ...office, lines })} /></div>
+          <Text4 label="Kimlar uçun" value={x.name} onChange={(name) => line(i, { name })} /><Text label="Içki raqamlar" hint="Bir neçta bölsa, vergul bilan: 1061, 1062" value={x.ext} onChange={(ext) => line(i, { ext })} /></div>)}
+        <button type="button" className="btn-line" onClick={() => set('admission', { ...office, lines: [...office.lines, { name: {}, ext: '' }] })}>Içki raqam qöşiş</button></Card>
       <Card title="Elektron poçta" hint="Birinçi manzil saytning pastki qismida çiqadi." onSave={put('emails', s.emails.filter(Boolean))}>
         {s.emails.map((x, i) => <div key={i} className="flex items-end gap-2"><div className="flex-1"><Text label={`Manzil ${i + 1}`} type="email" value={x} onChange={(v) => set('emails', s.emails.map((y, j) => (j === i ? v : y)))} /></div><RowTools list={s.emails} i={i} name="Email" set={(l) => set('emails', l)} /></div>)}
         <button type="button" className="btn-line" onClick={() => set('emails', [...s.emails, ''])}>Email qöşiş</button></Card>

@@ -1,14 +1,20 @@
 import { ChevronDown, ExternalLink } from 'lucide-react';
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 import type { Faculty, Program } from '@/lib/api';
 import { href, plural, type Dict, type Locale } from '@/lib/i18n';
 import { courses, TONGUES, units, type Course } from '@/lib/tongues';
 
 const LEVELS = ['bachelor', 'master'] as const, FORMS = ['day', 'evening', 'external'] as const;
 
+/** Malaka talabi va o'quv reja havolalari */
+function Files({ c, d }: { c: Course; d: Dict }) {
+  const list = ([[d.standardDoc, c.standard], [d.planDoc, c.plan]] as const).filter(([, url]) => url);
+  return list.length > 0 && <p className="flex flex-wrap gap-x-6">{list.map(([name, url]) => <a key={name} href={url!} target="_blank" rel="noopener noreferrer" aria-label={`${name}: ${c.name}`} className="tlink inline-flex min-h-11 items-center gap-1.5 text-[0.9375rem]">{name}<ExternalLink size={15} aria-hidden className="shrink-0" /></a>)}</p>;
+}
+
 /** Ta'lim dasturlari: nomi, shakllari, kodi va hujjatlari */
 export function Courses({ list, d }: { list: Course[]; d: Dict }) {
-  const files = (c: Course) => ([[d.standardDoc, c.standard], [d.planDoc, c.plan]] as const).filter(([, url]) => url);
   return (
     <ul className="divide-y divide-line">
       {list.map((c) => (
@@ -18,11 +24,51 @@ export function Courses({ list, d }: { list: Course[]; d: Dict }) {
               <p className="text-lg leading-snug font-medium text-pretty">{c.name}</p>
               <p className="mt-1 flex flex-wrap gap-x-4 text-[0.9375rem] text-muted"><span>{c.forms.map((f) => d[f]).join(', ')}</span><span className="tabular-nums">{c.code}</span></p>
             </div>
-            {files(c).length > 0 && <p className="flex flex-wrap gap-x-6">{files(c).map(([name, url]) => <a key={name} href={url!} target="_blank" rel="noopener noreferrer" aria-label={`${name}: ${c.name}`} className="tlink inline-flex min-h-11 items-center gap-1.5 text-[0.9375rem]">{name}<ExternalLink size={15} aria-hidden className="shrink-0" /></a>)}</p>}
+            <Files c={c} d={d} />
           </div>
         </li>
       ))}
     </ul>
+  );
+}
+
+/** Bitta bosqichdagi yo'nalishlar: kodi bir xil dasturlar bitta nom ostida, ichida tillari. Shakl va hujjatlar hamma qatorda bitta ustunda turadi */
+export function Fields({ programs, l, d }: { programs: Program[]; l: Locale; d: Dict }) {
+  const list = courses(programs), codes = [...new Set(list.map((c) => c.code))];
+  if (!list.length) return null;
+  // "Lingvistika (nemis tili)", "Adabiyotşunoslik: rus adabiyoti": yo'nalish nomi va tili
+  const cut = (name: string) => { const [, field = name, a, b] = /^(.+?)\s*(?:[（(]([^()（）]*)[)）]|[:：]\s*(.+))$/.exec(name) ?? []; return { field, part: a ?? b ?? '' }; };
+  const row = '@min-[44rem]:col-span-3 @min-[44rem]:grid @min-[44rem]:grid-cols-subgrid';
+  return (
+    <section className="@container">
+      <p className="mb-6 flex flex-wrap items-center justify-between gap-x-8 gap-y-3"><span className="text-lg text-muted">{list.length}{l === 'cn' ? '' : ' '}{plural(l, list.length, d.count.programs)}</span><Link href={href(l, '/dasturlar')} className="btn-line">{d.byTongueLink}</Link></p>
+      <ul className="border-t border-line @min-[44rem]:grid @min-[44rem]:grid-cols-[minmax(0,1fr)_auto_auto] @min-[44rem]:gap-x-10">
+        {codes.map((code) => {
+          const own = list.filter((c) => c.code === code), many = own.length > 1;
+          const name = <div><h2 className="font-sans text-lg leading-snug font-semibold text-pretty">{many ? cut(own[0]!.name).field : own[0]!.name}</h2><p className="mt-0.5 text-[0.9375rem] text-muted tabular-nums">{code}</p></div>;
+          const line = (c: Course, first: ReactNode) => <>{first}<p className="text-[0.9375rem] text-muted @max-[44rem]:mt-1">{c.forms.map((f) => d[f]).join(', ')}</p><Files c={c} d={d} /></>;
+          return (
+            <li key={code} className={`border-b border-line py-4 ${row} ${many ? '' : 'items-center'}`}>
+              {many ? (
+                <>
+                  <div className="@min-[44rem]:col-span-3">{name}</div>
+                  <ul className={`mt-3 @min-[44rem]:mt-2 ${row}`}>
+                    {own.map((c) => {
+                      const tongue = TONGUES.find((t) => t.code === c.language), { part } = cut(c.name);
+                      return (
+                        <li key={c.name} className={`items-center @max-[44rem]:py-2.5 ${row}`}>
+                          {line(c, <p className="flex flex-wrap items-baseline gap-x-3 leading-snug">{tongue && <bdi lang={tongue.lang} className="font-tongue text-xl leading-[1.3]">{tongue.name}</bdi>}{part.toLowerCase() !== tongue?.name.toLowerCase() && <span className={tongue ? 'text-[0.9375rem] text-muted' : ''}>{part}</span>}</p>)}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </>
+              ) : line(own[0]!, name)}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
 

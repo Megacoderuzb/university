@@ -1,3 +1,4 @@
+import { ADMISSION } from './admission.js';
 import type { I18n } from './schema.js';
 
 const t = (uz: string, ru: string, en: string, cn: string): I18n => ({ uz, ru, en, cn });
@@ -150,6 +151,7 @@ export const PROGRAMS: ProgramSeed[] = [
 
 export const SETTINGS: Record<string, unknown> = {
   hotline: { phone: '+998 71 230 13 73', ext: '1061, 1062, 1063, 1064' },
+  admission: ADMISSION,
   emails: ['uzdjtu@uzswlu.uz', 'uzgumya@exat.uz', 'international@uzswlu.uz'],
   stats: { faculties: 12, staff: 1100, chairs: 45, students: 23168, founded: 1949, partners: 180 },
   buildings: [

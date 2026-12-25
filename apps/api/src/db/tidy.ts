@@ -2,8 +2,9 @@ import { and, eq, inArray, isNull, sql } from 'drizzle-orm';
 import { readFile } from 'node:fs/promises';
 import { calm, calmer, loud, personName } from '../common/calm.js';
 import { normalize, searchText, stripHtml } from '../common/text.js';
+import { ADMISSION, DOCTORAL_ADMISSION, DOCTORAL_FIELDS, INDEPENDENT_RESEARCH, PROGRAM_PAGES, REGISTER } from './admission.js';
 import type { Tx } from './fixes.js';
-import { chairs, faculties, facultyStaff, pages, people, posts, type DocLink, type I18n, type Locale, type PersonCard } from './schema.js';
+import { chairs, faculties, facultyStaff, pages, people, posts, settings, type DocLink, type I18n, type Locale, type PersonCard } from './schema.js';
 import { CARBON_METHOD, DOCUMENTS, INTERNATIONAL, ROLES } from './texts.js';
 import { DEANS, RECTORATE, unitName } from './unit-names.js';
 
@@ -86,6 +87,7 @@ const EXACT: Record<string, Fix[]> = {
   'ingliz-tilini-oqitish-metodikasi-3-kafedrasi': [[/Методика<\/strong><strong>преподавания<\/strong><strong>английского<\/strong><strong>языка<\/strong>/, 'Методика преподавания английского языка </strong>']],
   'zamonaviy-axborot-texnologiyalari-va-suniy-intellekt-kafedrasi': [[/o ‘zaki/g, 'oğzaki']],
   'hozirgi-zamon-rus-tili-kafedrasi': [['ПРЕПОДАВАЕМЫЕ В КАФЕДРЕ', 'ПРЕПОДАВАЕМЫЕ НА КАФЕДРЕ'], ['РАБОТА В КАФЕДРЫ', 'РАБОТА КАФЕДРЫ']],
+  'nemis-tili': [['>/backend/web/files/image/less/video2.mp4<', '>Video (MP4)<']],
   'jismoniy-madaniyat-va-sport-kafedrasi': [['НАУЧНО-ПЕДАГОГИЧЕСКИЙ ОРГАН', 'НАУЧНО-ПЕДАГОГИЧЕСКИЙ ПОТЕНЦИАЛ'], ['ДОСТИЖЕНИЯ ОТДЕЛА', 'ДОСТИЖЕНИЯ КАФЕДРЫ'], ['SCIENTIFIC-PEDAGOGICAL AUTHORITY', 'ACADEMIC QUALIFICATIONS']],
   'brm-7-arzon-va-toza-energiya': [['В УЗБЕКСКИЙ ГОСУДАРСТВЕННОМ', 'В УЗБЕКСКОМ ГОСУДАРСТВЕННОМ']],
   'iqtidorli-talabalarni-qollab-quvvatlash': [[/УЗБЕКСКИЙ ГОСУДАРСТВЕННЫЙ УНИВЕРСИТЕТ(?= МИРОВЫХ ЯЗЫКОВ)/g, 'УЗБЕКСКОГО ГОСУДАРСТВЕННОГО УНИВЕРСИТЕТА']],
@@ -103,8 +105,24 @@ const NAMES: Fix[] = [
   ['ÖZBEKISTON DAVLAT JAHON TILLARI UNIVERSITETI UÇUN ISSIQLIK GAZI INVENTORIYASI.', 'Özbekiston davlat jahon tillari universiteti uçun issiqxona gazlari inventarizatsiyasi'],
   ['КАДАСТР ВЫБРОСОВ ПАРНИКОВЫХ ГАЗОВ В УЗБЕКИСТАНЕ ГОСУДАРСТВЕННЫЙ УНИВЕРСИТЕТ МИРОВЫХ ЯЗЫКОВ', 'Кадастр выбросов парниковых газов Узбекского государственного университета мировых языков'],
   ['ANTI DISCRIMINATION AND ANTI HARASSMENT POLICY OF UZBEKISTAN STATE', 'Anti-discrimination and anti-harassment policy of UzSWLU'],
-  [/^П Р О Г Р А М М А\s+/, 'Программа '], ['IMМРАСТ', 'IMPACT'], ['РАЗЛИЧИИ НА', 'РАЗЛИЧИЙ НА'], ['lingvisrik', 'lingvistik'],
+  [/^П Р О Г Р А М М А\s+/, 'Программа '], ['IMМРАСТ', 'IMPACT'], ['РАЗЛИЧИИ НА', 'РАЗЛИЧИЙ НА'], ['lingvisrik', 'lingvistik'], [/Quality Departmen$/, 'Quality Department'],
 ];
+/** Boshqatdan yozilgan matnlar: eski matnning belgisi hali turgan bo'lsagina almashadi */
+const REWRITTEN: Record<string, [mark: string, text: I18n]> = {
+  'xalqaro-aloqalar': ['PerdyuUniversiteti', INTERNATIONAL],
+  'brm-13-iqlim-ozgarishga-qarshi-kurashish': ['GHGProtocolCorporateStandard', CARBON_METHOD],
+  'qabul-20262027': ['c010d212473670619109e68898a6f971', REGISTER],
+  'qabul-shartlari': ['1-bosqiç', DOCTORAL_ADMISSION],
+  'mustaqil-izlanuvchi': ['1-bosqiç', INDEPENDENT_RESEARCH],
+  doktorantura: ['10.00.04', DOCTORAL_FIELDS],
+  ...Object.fromEntries(PROGRAM_PAGES.map((slug) => [slug, ['<table', {}]])),
+};
+/** Ikki marta yopishtirilgan matnning bittasi qoladi */
+const once = (html: string) => {
+  const head = /<p>[\s\S]*?<\/p>/.exec(html)?.[0] ?? '', at = head ? html.indexOf(head, head.length) : -1;
+  return at > 0 && stripHtml(html.slice(0, at)) === stripHtml(html.slice(at)) ? html.slice(0, at).trim() : html;
+};
+
 const file = (url: string) => url.split('/').at(-1)!;
 const documentName = (x: DocLink): I18n => DOCUMENTS[file(x.url)] ?? each(x.title, (t, l) => line(NAMES.reduce((s, [from, to]) => s.replace(from as RegExp, to), exact('', t)), l));
 
@@ -139,9 +157,7 @@ async function pageTexts(tx: Tx) {
     // [eski, yangi] nom, yoki tarjimasi umuman bo'lmasa [yangi]. Admin o'zgartirgan nomga tegilmaydi.
     for (const [l, v] of Object.entries(names[p.slug] ?? {}) as [Locale, [string, string?]][]) if ((title[l] ?? '') === (v.length === 2 ? v[0] : '')) title[l] = v.at(-1)!;
     const documents = p.documents.filter((x) => DOCUMENTS[file(x.url)] !== null).map((x) => ({ ...x, title: documentName(x) }));
-    let text = each(p.body, (t, l) => body(exact(p.slug, t), l));
-    if (p.slug === 'xalqaro-aloqalar' && p.body.uz?.includes('PerdyuUniversiteti')) text = INTERNATIONAL;
-    if (p.slug === 'brm-13-iqlim-ozgarishga-qarshi-kurashish' && p.body.uz?.includes('GHGProtocolCorporateStandard')) text = CARBON_METHOD;
+    const fresh = REWRITTEN[p.slug], text = fresh && p.body.uz?.includes(fresh[0]) ? fresh[1] : each(p.body, (t, l) => once(body(exact(p.slug, t), l)));
     if (same([title, documents, staff, text], [p.title, p.documents, p.staff, p.body])) continue;
     await tx.update(pages).set({ title, documents, staff, body: text, search: searchText(title, text), updatedAt }).where(eq(pages.id, p.id));
   }
@@ -187,6 +203,7 @@ async function hide(tx: Tx) {
 
 /** Ism, sarlavha va atamalar oddiy yozuvga keladi, yopishgan so'zlar ajraladi, bo'sh sahifalar yashiriladi */
 export async function tidy(tx: Tx) {
+  await tx.insert(settings).values({ key: 'admission', value: ADMISSION }).onConflictDoNothing();
   await staffNames(tx);
   await pageTexts(tx);
   await units(tx);

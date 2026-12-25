@@ -16,6 +16,8 @@ export type Site = {
   menu: (MenuGroup & { hidden: boolean; groups: MenuGroup[] })[];
   settings: {
     hotline: { phone: string; ext: string }; emails: string[];
+    /** Qabul komissiyasi: `lines` ichki raqamlari */
+    admission?: { phone: string; hours: T4; telegram: string; lines: { name: T4; ext: string }[] };
     stats: { faculties: number; staff: number; chairs: number; students: number; founded: number; partners: number };
     buildings: { name: T4; address: T4; phone: string; map: string }[];
     services: { name: string; url: string; key: string }[]; social: Record<string, string>;

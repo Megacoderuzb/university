@@ -24,16 +24,53 @@ export function blocks(html: string): string[] {
   return out;
 }
 
+type Cell = { tag: string; attrs: string; html: string };
+/** Jadvalning o'z qatorlari: katak ichidagi boshqa jadval katak matnida qoladi */
+function cells(table: string): Cell[][] {
+  const out: Cell[][] = [];
+  let depth = 0, open: { tag: string; attrs: string; from: number } | null = null;
+  for (const m of table.matchAll(/<(\/?)(table|tr|t[dh])\b([^>]*)>/g)) {
+    const [all, close, tag, attrs] = m;
+    if (tag === 'table') { depth += close ? -1 : 1; continue; }
+    if (depth !== 1) continue;
+    if (tag === 'tr') { if (!close) out.push([]); }
+    else if (!close) open = { tag: tag!, attrs: attrs!, from: m.index + all.length };
+    else if (open) { out.at(-1)?.push({ tag: open.tag, attrs: open.attrs, html: table.slice(open.from, m.index).trim() }); open = null; }
+  }
+  return out;
+}
+const hollow = (c: Cell | undefined) => !c || (!plain(c.html) && !/<(img|iframe)\b/.test(c.html));
+const NUMBER = /^(?:№|#|t\/?r|no?\.?|№? ?п\/п|s\/n|序号)$/i;
+/** Butunlay bo'sh qator va ustunlar tushib qoladi, birinchi qatori nom bo'lsa sarlavhaga aylanadi. Bitta ustunli jadval aslida matn: bo'laklarga ajraladi */
+function table(b: string): string[] {
+  if (!b.startsWith('<table')) return [b];
+  const all = cells(b), rows = all.filter((r) => !r.every(hollow)), width = Math.max(0, ...rows.map((r) => r.length));
+  if (width < 2) return rows.flatMap((r) => blocks(r[0]!.html)).flatMap(table);
+  const spans = /\s(?:col|row)span="(?!1")/.test(b.replace(/^<table[^>]*>/, '')), keep = Array.from({ length: width }, (_, i) => i).filter((i) => spans || rows.some((r) => !hollow(r[i])));
+  const [first, second] = rows as [Cell[], Cell[] | undefined], strong = (r: Cell[]) => r.every((c) => hollow(c) || bold(`<p>${c.html.replace(/<\/?p>/g, '')}</p>`));
+  const headless = !/<th\b/.test(b) && rows.length > 2 && (NUMBER.test(plain(first[keep[0]!]?.html ?? '')) || (strong(first) && !strong(second!)));
+  if (rows.length === all.length && keep.length === width && !headless) return [b];
+  const line = (r: Cell[], tag?: string) => `<tr>${(spans ? r : keep.map((i) => r[i] ?? { tag: 'td', attrs: '', html: '' })).map((c) => `<${tag ?? c.tag}${c.attrs}>${c.html}</${tag ?? c.tag}>`).join('')}</tr>`;
+  const top = headless || first.every((c) => c.tag === 'th');
+  return [`<table>${top ? `<thead>${line(first, 'th')}</thead>` : ''}<tbody>${rows.slice(top ? 1 : 0).map((r) => line(r)).join('')}</tbody></table>`];
+}
+
 const PHONE = /\(?\+\s?998[\s()–-]*\d{2}[\s()–-]*\d{3}[\s–-]*\d{2}[\s–-]*\d{2}(?!\d)/g;
 const EMAIL = /(?<![\w.@/+-])[\w+-][\w.+-]*@[\w-]+(?:\.[\w-]+)+/g;
-/** Havola ichida bo'lmagan telefon va emailni bosiladigan qiladi */
-export function linkify(html: string): string {
+const SITE = /(?<![a-z\d@/.])(?:https?:\/\/|www\.)[^\s<>"'“”，。；、（）()\p{sc=Han}]*[^\s<>"'“”，。；、（）()\p{sc=Han}.,;:!?]/giu;
+/** Havola ichida bo'lmagan matnga `f` ni qo'llaydi */
+function loose(html: string, f: (text: string) => string): string {
   let inside = 0;
   return html.split(/(<[^>]+>)/).map((x, i) => {
     if (i % 2) { if (/^<a\b/.test(x)) inside++; else if (x === '</a>') inside--; return x; }
-    return inside ? x : x.replace(PHONE, (t) => `<a href="tel:${t.replace(/[^+\d]/g, '')}">${t}</a>`).replace(EMAIL, (t) => `<a href="mailto:${t}">${t}</a>`);
+    return inside ? x : f(x);
   }).join('');
 }
+/** Matnda yozilgan sayt manzili, telefon va emailni bosiladigan qiladi */
+export const linkify = (html: string) => loose(
+  loose(html, (x) => x.replace(SITE, (t) => `<a href="${/^www/i.test(t) ? `https://${t}` : t}" target="_blank" rel="noopener noreferrer">${t}</a>`)),
+  (x) => x.replace(PHONE, (t) => `<a href="tel:${t.replace(/[^+\d]/g, '')}">${t}</a>`).replace(EMAIL, (t) => `<a href="mailto:${t}">${t}</a>`),
+);
 
 const inner = (b: string) => b.replace(/^<[^>]+>|<\/[a-z0-9]+>$/g, '');
 const level = (b: string) => Number(/^<h([2-4])\b/.exec(b)?.[1] ?? 0);
@@ -57,9 +94,22 @@ const split = (b: string) => {
   return m && wordy(m[1]!) && plain(m[2]!).length > 200 ? [`<p><strong>${m[1]}</strong></p>`, `<p>${m[2]}</p>`] : [b];
 };
 
+const FRAME = /^<p>\s*(<iframe\b[^>]*><\/iframe>)\s*<\/p>$/;
+/** Ketma-ket turgan videolar yonma-yon chiqadi, har biri o'z nomi bilan: «Xitoy tili, video 2» */
+function frames(list: string[], name: string): string[] {
+  const all = list.filter((b) => FRAME.test(b)).length, out: string[] = [];
+  let n = 0, open = false;
+  for (const b of list) {
+    const frame = FRAME.exec(b)?.[1]?.replace(/ title="[^"]*"/, ` title="${name.replace(/"/g, '&quot;')}, video${all > 1 ? ` ${++n}` : ''}"`);
+    if (frame && open) out[out.length - 1] = out.at(-1)!.replace(/<\/div>$/, `${frame}</div>`); else out.push(frame ? `<div class="frames">${frame}</div>` : b);
+    open = !!frame;
+  }
+  return out;
+}
+
 /** `names`: sahifa va universitet nomi. Matn shu nomlar bilan boshlansa, takrori chiqmaydi */
 export function prose(html: string, ...names: string[]): Doc {
-  let list = blocks(html).flatMap(split);
+  let list = frames(blocks(html).flatMap(table).flatMap(split), names[0] ?? '');
   while (list[1] && (level(list[0]!) || title(list[0]!)) && repeats(plain(list[0]!), names)) list = list.slice(1);
   // Butun matn qalin bo'lsa, bu sarlavha emas, muallifning uslubi
   const text = list.filter((b) => b.startsWith('<p>')), heads = text.filter(title).length;
@@ -81,6 +131,14 @@ export function prose(html: string, ...names: string[]): Doc {
     return `<h2 id="${id}">${body}</h2>`;
   });
   return { blocks: out, toc };
+}
+
+/** Matnda havola va videodan boshqa hech narsa bo'lmasa, havolalar ajraladi: ular ro'yxat bo'lib chiqadi, matnda videolar qoladi */
+export function links(doc: Doc): { list: { title: string; url: string }[]; doc: Doc } {
+  const html = doc.blocks.join('');
+  if (/<(img|table)\b/.test(html) || wordy(plain(html.replace(/<a\b[^>]*>[\s\S]*?<\/a>/g, ' ')))) return { list: [], doc };
+  const list = [...html.matchAll(/<a\b[^>]*?\shref="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)].map(([, url, t]) => ({ url: url!.replace(/&amp;/g, '&'), title: plain(t!) })).filter((x) => x.title);
+  return { list, doc: { toc: [], blocks: doc.blocks.filter((b) => b.includes('<iframe')) } };
 }
 
 /** Uzun matnni ikkiga bo'ladi: ko'rinib turadigan boshi va ochiladigan davomi. Boshi sarlavha bilan tugamaydi. */

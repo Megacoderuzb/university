@@ -223,6 +223,10 @@ test('sozlamalar: shakli tekshiriladi, muharrirga yopiq', async () => {
   for (const [k, value] of [['emails', []], ['buildings', []], ['services', [{ name: 'X', url: 'javascript:alert(1)', key: 'x' }]], ['social', { telegram: 'yoq' }]] as const) {
     assert.equal((await a('PUT', `/admin/settings/${k}`, { value })).status, 400, k);
   }
+  const line = { name: { uz: 'Magistratura' }, ext: '1029, 1030' }, office = { phone: '+998 71 230 13 73', hours: { uz: 'Duşanba–şanba' }, telegram: '', lines: [line] };
+  assert.equal((await a('PUT', '/admin/settings/admission', { value: office })).status, 204);
+  assert.deepEqual((await call('GET', '/site')).body.settings.admission, office);
+  for (const bad of [{ phone: 'yöq' }, { telegram: 't.me/x' }, { lines: [{ ...line, ext: '1029 yoki 1030' }] }]) assert.equal((await a('PUT', '/admin/settings/admission', { value: { ...office, ...bad } })).status, 400);
   for (const k of ['_seeded', 'constructor']) assert.equal((await a('PUT', `/admin/settings/${k}`, { value: 1 })).status, 404);
   assert.equal((await call('GET', '/admin/settings', { cookie: e.cookie })).status, 403);
   assert.equal((await call('GET', '/admin/stats', { cookie: e.cookie })).status, 200);
@@ -276,7 +280,13 @@ test('bir martalik tuzatish: bo‘sh sahifa yashiriladi, soxta xitoycha nom alma
     { slug: 'yerostisuvlari', title: t('Yer osti suvlari') },
     { slug: 'ishonch', title: { uz: 'Admin yozgan nom' }, body: { uz: '<h2>ÖQUV JARAYONI</h2><p>Dars boşlandi.Ular keldi, <strong>О‘z</strong><strong>bеkistоn</strong> PhD</p>', cn: '<p>Here is the translation of the provided text into Chinese:</p><p>學習</p>' } },
   ]);
+  await db.insert(s.pages).values([
+    { slug: 'bakalavriat', title: t('Bakalavriat'), body: { uz: '<table><tbody><tr><td>60110900</td></tr></tbody></table>', ru: '<p>60110900</p>' } }, { slug: 'magistratura', title: t('Magistratura'), body: { uz: '<p>Admin yozgan matn</p>' } },
+    { slug: 'viza', title: t('Viza'), body: { uz: '<p>Bir</p>\n<p>Ikki</p>\n<p>Bir</p>\n<p>Ikki</p>' } },
+  ]);
   assert.equal((await applyFixes(db)).length, 3);
+  const office = (await db.select().from(s.settings)).find((x) => x.key === 'admission');
+  assert.equal((office!.value as { lines: { ext: string }[] }).lines[0]!.ext, '1029, 1030');
   const got = Object.fromEntries((await db.select().from(s.pages)).map((p) => [p.slug, p]));
   assert.equal(got['kontingent']!.status, 'draft');
   assert.equal(got['rektor-tabrigi']!.status, 'published');
@@ -303,6 +313,9 @@ test('bir martalik tuzatish: bo‘sh sahifa yashiriladi, soxta xitoycha nom alma
   assert.equal(got['yerostisuvlari']!.status, 'draft');
   assert.equal(got['ishonch']!.title.uz, 'Admin yozgan nom');
   assert.deepEqual(got['ishonch']!.body, { uz: '<h2>Öquv jarayoni</h2><p>Dars boşlandi. Ular keldi, <strong>Özbekiston</strong> PhD</p>', cn: '<p>学习</p>' });
+
+  // Dasturlar jadvali o'rniga dasturlar ro'yxati chiqadi, qo'lda yozilgan matn qoladi; ikki marta yopishtirilgan matn bitta bo'ladi
+  assert.deepEqual([got['bakalavriat']!.body, got['magistratura']!.body.uz, got['viza']!.body.uz], [{}, '<p>Admin yozgan matn</p>', '<p>Bir</p>\n<p>Ikki</p>']);
 
   // Menyu: besh bo'lim va guruhlari, BRM yashirin, o'z matni yo'q sahifa manziliga olib boradi
   const { menu } = (await call('GET', '/site')).body as { menu: { key: string; title: string; hidden: boolean; groups: { key: string; items: { slug: string }[] }[] }[] };

@@ -2,11 +2,15 @@ import { ArrowUpRight, Download } from 'lucide-react';
 import type { Dict } from '@/lib/i18n';
 import { Filter } from './filter';
 
-const TYPES: Record<string, string> = { docx: 'DOC', xlsx: 'XLS', pptx: 'PPT', jpeg: 'JPG', webp: 'JPG', png: 'JPG' };
-const type = (url: string) => { const e = /\.([a-z]{3,4})(?:[?#]|$)/i.exec(url)?.[1]?.toLowerCase(); return e ? TYPES[e] ?? e.toUpperCase() : 'WEB'; };
+const TYPES: Record<string, string> = { pdf: 'PDF', doc: 'DOC', docx: 'DOC', xls: 'XLS', xlsx: 'XLS', ppt: 'PPT', pptx: 'PPT', jpg: 'JPG', jpeg: 'JPG', webp: 'JPG', png: 'JPG', mp4: 'MP4', mp3: 'MP3', zip: 'ZIP', rar: 'RAR' };
+const type = (url: string) => TYPES[/\.([a-z0-9]{3,4})(?:[?#]|$)/i.exec(url)?.[1]?.toLowerCase() ?? ''] ?? 'WEB';
 
-export function DocList({ docs, d }: { docs: { title: string; url: string }[]; d: Dict }) {
-  if (!docs.length) return null;
+/** Bir xil nomli hujjatlar raqamlanadi: "Video (MP4) 1", "Video (MP4) 2" */
+const numbered = (docs: { title: string; url: string }[]) => docs.map((x, i) => { const same = docs.filter((y) => y.title === x.title); return same.length > 1 ? { ...x, title: `${x.title} ${docs.slice(0, i + 1).filter((y) => y.title === x.title).length}` } : x; });
+
+export function DocList({ docs: all, d }: { docs: { title: string; url: string }[]; d: Dict }) {
+  if (!all.length) return null;
+  const docs = numbered(all);
   const list = (
     <ul className="max-w-[70ch] divide-y divide-line border-y border-line">
       {docs.map((x, i) => {
@@ -25,7 +29,7 @@ export function DocList({ docs, d }: { docs: { title: string; url: string }[]; d
   );
   return (
     <section className="mt-12 first:mt-0">
-      <h2 className="h-sec mb-5">{d.documents}</h2>
+      <h2 className="h-sec mb-5">{docs.every((x) => type(x.url) === 'WEB') ? d.links : d.documents}</h2>
       {docs.length > 12 ? <Filter label={d.findDoc} none={d.nothing}>{list}</Filter> : list}
     </section>
   );

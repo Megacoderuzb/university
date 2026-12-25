@@ -2,6 +2,7 @@ import { eq, sql } from 'drizzle-orm';
 import { hashPassword } from '../auth/auth.service.js';
 import { searchText } from '../common/text.js';
 import { connect } from './connect.js';
+import { applyFixes } from './fixes.js';
 import { faculties, pages, programs, sections, settings, users } from './schema.js';
 import { FACULTIES, MENU, PROGRAMS, SETTINGS } from './seed-data.js';
 
@@ -24,6 +25,8 @@ if (!seeded) {
   await db.insert(settings).values(Object.entries(SETTINGS).map(([key, value]) => ({ key, value }))).onConflictDoNothing();
   await db.insert(settings).values({ key: '_seeded', value: new Date().toISOString() }).onConflictDoNothing();
 }
+
+if (await applyFixes(db)) console.log('Kontent tuzatildi: bo‘sh sahifalar yashirildi, xitoycha nomlar yozildi');
 
 const { ADMIN_EMAIL, ADMIN_PASSWORD } = process.env;
 if (ADMIN_EMAIL && ADMIN_PASSWORD) {

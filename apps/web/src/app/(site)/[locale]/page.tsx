@@ -22,7 +22,7 @@ export default async function Home({ params }: LP) {
   ];
   const science = pickPages(all, ['ilmiy-tadqiqot-faoliyati', 'lmiy-jurnallar', 'konferensiya-malumotlari', 'ilmiy-kengash', 'xalqaro-akkreditatsiya', 'xalqaro-reytinglar-bilan-ishlash-bolimi']);
   const num = (n: number) => n.toLocaleString('ru-RU').replace(/\s/g, '\u00a0');
-  const facts = [[num(st.students), d.facts.students], [`${num(st.partners)}+`, d.facts.partners], [num(st.chairs), d.facts.chairs], [`${num(st.staff)}+`, d.facts.staff]];
+  const facts = [[num(st.students), d.facts.students], [`${num(st.partners)}+`, d.facts.partners], [num(faculties.reduce((n, f) => n + f.chairs.length, 0) || st.chairs), d.facts.chairs], [`${num(st.staff)}+`, d.facts.staff]];
   return (
     <>
       <section data-hello className="on-dark relative isolate flex min-h-[min(84svh,54rem)] items-end overflow-hidden bg-pine-deep text-white">

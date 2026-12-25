@@ -1,6 +1,7 @@
 import 'server-only';
 import { notFound } from 'next/navigation';
 import { isLocale, type Locale } from './i18n';
+import { keeper } from './keep';
 
 const API = process.env.API_URL ?? 'http://localhost:4000';
 
@@ -29,14 +30,19 @@ export type FacultyFull = Faculty & { body: string; untranslated: boolean; staff
 export type Chair = Ref & { body: string; untranslated: boolean; staff: Member[]; faculty: Ref | null };
 export type Program = { code: string; level: 'bachelor' | 'master'; form: 'day' | 'evening' | 'external'; language: string | null; name: string };
 
+const read = keeper(async (url) => {
+  const r = await fetch(url, { headers: { 'x-internal-key': process.env.INTERNAL_KEY ?? '' }, cache: 'no-store', signal: AbortSignal.timeout(10_000) });
+  return { status: r.status, text: await r.text() };
+});
+
 export async function api<T>(path: string, locale: Locale, params: Record<string, string | number | undefined> = {}): Promise<T> {
   const u = new URL(`${API}/v1${path}`);
   u.searchParams.set('lang', locale);
   for (const [k, v] of Object.entries(params)) if (v !== undefined && v !== '') u.searchParams.set(k, String(v));
-  const r = await fetch(u, { headers: { 'x-internal-key': process.env.INTERNAL_KEY ?? '' }, next: { revalidate: 60 }, signal: AbortSignal.timeout(10_000) });
-  if (r.status === 404 || r.status === 400) notFound();
-  if (!r.ok) throw new Error(`API ${r.status}: ${path}`);
-  return r.json() as Promise<T>;
+  const { status, text } = await read(u.href);
+  if (status === 404 || status === 400) notFound();
+  if (status !== 200) throw new Error(`API ${status}: ${path}`);
+  return JSON.parse(text) as T;
 }
 
 export type LP<P = object> = { params: Promise<{ locale: string } & P>; searchParams: Promise<Record<string, string | string[] | undefined>> };

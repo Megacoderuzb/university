@@ -20,8 +20,8 @@ export function Crumbs({ l, d, items }: { l: Locale; d: Dict; items: { name: str
     <nav aria-label="Breadcrumb" className="mb-5 text-sm text-muted">
       <ol className="flex flex-wrap gap-x-2 gap-y-1">
         {[{ name: d.home, to: '/' }, ...items].map((c, i) => (
-          <li key={i} className="flex items-center gap-2">
-            {i > 0 && <ChevronRight size={14} aria-hidden />}
+          <li key={i} className="flex min-w-0 items-center gap-2 wrap-anywhere">
+            {i > 0 && <ChevronRight size={14} aria-hidden className="shrink-0" />}
             {c.to ? <Link href={href(l, c.to)} className="qlink hover:text-link">{c.name}</Link> : <span>{c.name}</span>}
           </li>
         ))}

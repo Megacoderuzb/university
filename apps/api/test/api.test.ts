@@ -242,3 +242,30 @@ test('administrator boshqa foydalanuvchi parolini tiklaydi, eski seansi yopiladi
   assert.equal((await login('qabul@x.test')).r.status, 401);
   assert.equal((await call('POST', '/auth/login', { body: { email: 'qabul@x.test', password: 'yangi-uzun-parol-2' } })).status, 200);
 });
+
+test('bir martalik tuzatish: bo‘sh sahifa yashiriladi, soxta xitoycha nom almashadi, ikkinchi marta tegmaydi', async () => {
+  const { applyFixes } = await import('../src/db/fixes.js');
+  const fake = 'Oʻzbekiston davlat jahon tillari universiteti', t = (uz: string, cn?: string) => ({ uz, ...(cn ? { cn } : {}) });
+  await db.insert(s.pages).values([
+    { slug: 'kontingent', title: t('Kontingent', '学生人数') }, { slug: 'rektor-tabrigi', title: t('Rektor tabrigi'), body: { uz: '<p>Matn bor</p>' } },
+    { slug: 'universitet-nizomi', title: t('Universitet nizomi', fake) }, { slug: 'wur', title: t('WUR', fake) }, { slug: 'devonxona', title: t('Devonxona', '秘书处'), body: { uz: '<p>Ma`lumot, qö`şma <a href="/a`b">`kod`</a></p>' } },
+  ]).onConflictDoNothing();
+  await db.insert(s.faculties).values({ slug: 'tarjimonlik-fakulteti', name: t('Tarjimonlik fakulteti') });
+  await db.execute(sql`update pages set updated_at = '2026-01-05' where slug = 'universitet-nizomi'`);
+  assert.equal(await applyFixes(db), true);
+  const got = Object.fromEntries((await db.select().from(s.pages)).map((p) => [p.slug, p]));
+  assert.equal(got['kontingent']!.status, 'draft');
+  assert.equal(got['rektor-tabrigi']!.status, 'published');
+  assert.equal(got['universitet-nizomi']!.title.cn, '大学章程');
+  assert.ok(got['universitet-nizomi']!.search.includes('大学章程') && got['universitet-nizomi']!.search.includes('universitet nizomi'));
+  assert.ok(got['universitet-nizomi']!.updatedAt < new Date('2026-02-01'));
+  assert.equal(got['wur']!.title.cn, undefined);
+  assert.equal(got['devonxona']!.title.cn, '秘书处');
+  assert.equal(got['devonxona']!.body.uz, '<p>Ma’lumot, qö’şma <a href="/a`b">`kod`</a></p>');
+  const [f] = (await db.select().from(s.faculties)).filter((x) => x.slug === 'tarjimonlik-fakulteti');
+  assert.deepEqual(f!.name, { uz: 'Tarjimonlik fakulteti', cn: '翻译学院' });
+  assert.equal((await call('GET', '/pages/kontingent')).status, 404);
+  await db.execute(sql`update pages set status = 'published' where slug = 'kontingent'`);
+  assert.equal(await applyFixes(db), false);
+  assert.equal((await call('GET', '/pages/kontingent')).status, 200);
+});

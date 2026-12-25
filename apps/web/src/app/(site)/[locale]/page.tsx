@@ -1,6 +1,7 @@
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import { Finder } from '@/components/finder';
+import { Services } from '@/components/services';
 import { PostCard } from '@/components/ui';
 import { api, loc, pickPages, site, tree, type Faculty, type LP, type PostList, type Program } from '@/lib/api';
 import { date, dict, href } from '@/lib/i18n';
@@ -112,15 +113,7 @@ export default async function Home({ params }: LP) {
         </div>
       </section>
 
-      <section className="wrap pt-16 lg:pt-24">
-        <h2 className="h-sec mb-6">{d.services}</h2>
-        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {s.settings.services.map((x) => (
-            <li key={x.key}><a href={x.url} className="card-link flex h-full items-center justify-between gap-4 px-5 py-4">
-              <span><span className="block font-medium">{d.svc[x.key] ?? x.name}</span><span className="text-sm text-muted">{new URL(x.url).host}</span></span><ArrowRight size={19} aria-hidden className="go" /></a></li>
-          ))}
-        </ul>
-      </section>
+      <Services d={d} items={s.settings.services} />
 
     </>
   );

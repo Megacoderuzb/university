@@ -77,7 +77,7 @@ function SendForm({ l, t }: { l: Locale; t: AppealText }) {
       {wrapF('text', t.text, <textarea id="text" name="text" required minLength={20} maxLength={10000} rows={8} className="field" {...err('text')} />, true)}
       <div className="absolute -left-[9999px]" aria-hidden><label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
       <div className="sm:col-span-2">
-        <label className="flex items-start gap-3"><input type="checkbox" name="consent" required className="mt-1 size-5 shrink-0 accent-[#0a6b5c]" /><span>{t.consent} <Link href={href(l, '/maxfiylik')} className="tlink">{t.policy}</Link></span></label>
+        <label className="flex items-start gap-3"><input type="checkbox" name="consent" required className="mt-1 size-5 shrink-0 accent-[#0a6b5c]" /><span>{t.consent} <Link href={href(l, '/maxfiylik')} className="tlink wrap-anywhere">{t.policy}</Link></span></label>
         {error && <p role="alert" className="mt-4 font-medium text-[#a3231f]">{error}</p>}
         <button disabled={busy} className="btn-main mt-6 w-full sm:w-auto">{busy ? t.sending : t.submit}</button>
       </div>

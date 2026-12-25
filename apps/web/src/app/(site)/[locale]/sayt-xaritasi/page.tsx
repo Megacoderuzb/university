@@ -13,7 +13,7 @@ function Branch({ items, all, l }: { items: Node[]; all: Map<number | null, Node
         const kids = all.get(n.id);
         return (
           <li key={n.id}>
-            <Link href={href(l, n.url ?? `/${n.slug}`)} prefetch={false} className="qlink inline-block py-1 leading-snug break-words hover:text-link">{n.title}</Link>
+            <Link href={href(l, n.url ?? `/${n.slug}`)} prefetch={false} className="qlink inline-block wrap-anywhere py-1 leading-snug hover:text-link">{n.title}</Link>
             {kids && <div className="my-1 ml-1 border-l border-line pl-4 text-[0.95rem]"><Branch items={kids} all={all} l={l} /></div>}
           </li>
         );
@@ -34,11 +34,11 @@ export default async function SiteMap({ params }: LP) {
     <>
       <PageHead l={l} d={d} title={d.siteMap} crumbs={[{ name: d.siteMap }]} />
       <div className="wrap gap-x-12 pt-10 sm:columns-2 lg:columns-3 lg:pt-14 [&>section]:mb-10">
-        <section className="break-inside-avoid"><h2 className="mb-3 text-xl font-semibold">{d.home}</h2><ul className="space-y-1">{main.map(([to, name]) => <li key={to}><Link href={href(l, to)} prefetch={false} className="qlink inline-block py-1 hover:text-link">{name}</Link></li>)}</ul></section>
+        <section className="break-inside-avoid"><h2 className="mb-3 text-xl font-semibold">{d.home}</h2><ul className="space-y-1">{main.map(([to, name]) => <li key={to}><Link href={href(l, to)} prefetch={false} className="qlink inline-block wrap-anywhere py-1 hover:text-link">{name}</Link></li>)}</ul></section>
         <section><h2 className="mb-3 text-xl font-semibold">{d.facultiesAll}</h2>
           <ul className="space-y-1">{faculties.map((f) => (
-            <li key={f.slug}><Link href={href(l, `/faculty/${f.slug}`)} prefetch={false} className="qlink inline-block py-1 leading-snug hover:text-link">{f.name}</Link>
-              {f.chairs.length > 0 && <ul className="my-1 ml-1 border-l border-line pl-4 text-[0.95rem]">{f.chairs.map((c) => <li key={c.slug}><Link href={href(l, `/chair/${c.slug}`)} prefetch={false} className="qlink inline-block py-1 leading-snug hover:text-link">{c.name}</Link></li>)}</ul>}</li>
+            <li key={f.slug}><Link href={href(l, `/faculty/${f.slug}`)} prefetch={false} className="qlink inline-block wrap-anywhere py-1 leading-snug hover:text-link">{f.name}</Link>
+              {f.chairs.length > 0 && <ul className="my-1 ml-1 border-l border-line pl-4 text-[0.95rem]">{f.chairs.map((c) => <li key={c.slug}><Link href={href(l, `/chair/${c.slug}`)} prefetch={false} className="qlink inline-block wrap-anywhere py-1 leading-snug hover:text-link">{c.name}</Link></li>)}</ul>}</li>
           ))}</ul></section>
         {s.menu.map((m) => <section key={m.key}><h2 className="mb-3 text-xl font-semibold">{m.title}</h2><Branch items={top.filter((n) => n.section === m.key)} all={all} l={l} /></section>)}
         {other.length > 0 && <section><h2 className="mb-3 text-xl font-semibold">{d.otherPages}</h2><Branch items={other} all={all} l={l} /></section>}

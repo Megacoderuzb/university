@@ -22,6 +22,8 @@
 }
 
 @layer base {
+  /* Ustuni ko'rsatilmagan grid eng uzun so'z bo'yicha kengayib ketmasin */
+  :where(.grid) { grid-template-columns: minmax(0, 1fr); }
   html { font-size: calc(100% * var(--text-scale, 1)); scroll-padding-top: 7rem; }
   body { @apply bg-paper text-ink font-sans antialiased wrap-break-word; }
   h1, h2, h3 { @apply font-display text-balance; }
@@ -42,6 +44,9 @@
  */
 @utility row-link { @apply flex items-center justify-between gap-4 rounded-md px-3 transition-colors duration-150 hover:bg-tint hover:text-link focus-visible:bg-tint active:bg-press; }
 @utility card-link { @apply rounded-lg border border-line bg-paper transition-[border-color,box-shadow,color] duration-200 hover:border-link hover:text-link hover:shadow-[0_8px_24px_-12px_rgb(7_43_38/0.35)] active:bg-tint; }
+/* 2 va 3 ustunli ro'yxat: matn kattalashtirilganda ustunlar soni o'zi kamayadi */
+@utility cols-2 { grid-template-columns: repeat(auto-fill, minmax(min(100%, max(15rem, (100% - 2.5rem) / 2)), 1fr)); }
+@utility cols-3 { grid-template-columns: repeat(auto-fill, minmax(min(100%, max(17rem, (100% - 5rem) / 3)), 1fr)); }
 @utility qlink { @apply underline decoration-transparent decoration-1 underline-offset-4 transition-colors duration-150 hover:decoration-current active:decoration-current; }
 @utility nav-top {
   @apply relative flex items-center gap-1 px-2.5 text-[0.9375rem] font-medium whitespace-nowrap transition-colors duration-150 hover:text-link;
@@ -57,7 +62,7 @@
 
 @layer components {
   .wrap { @apply mx-auto w-full max-w-[80rem] px-5 sm:px-8; }
-  .h-page { @apply text-[clamp(1.9rem,4vw,3.1rem)] leading-[1.1] font-semibold tracking-[-0.02em]; }
+  .h-page { @apply text-[clamp(min(1.9rem,10vw),4vw,3.1rem)] leading-[1.1] font-semibold tracking-[-0.02em]; }
   .h-sec { @apply text-[clamp(min(1.5rem,9vw),2.6vw,2.15rem)] leading-tight font-semibold tracking-[-0.015em]; }
   .btn-main { @apply btn bg-pine text-white hover:bg-pine-deep; }
   .btn-mint { @apply btn bg-mint text-pine-deep hover:bg-white; }

@@ -19,7 +19,7 @@ export default async function PersonPage({ params }: P) {
         <Photo src={p.photo} big />
         <div className="space-y-8">
           {p.positions.length > 0 && <section><h2 className="mb-3 text-xl font-semibold">{d.positions}</h2><ul className="space-y-3">{p.positions.map((x, i) => <li key={i}><strong className="font-medium">{x.position}</strong><br /><Link className="tlink" href={href(l, x.href)}>{x.unit}</Link></li>)}</ul></section>}
-          {p.email && <p>{d.email}: <a className="tlink" href={`mailto:${p.email}`}>{p.email}</a></p>}
+          {p.email && <p>{d.email}: <a className="tlink wrap-anywhere" href={`mailto:${p.email}`}>{p.email}</a></p>}
         </div>
       </div>
     </>

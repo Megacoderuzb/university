@@ -12,7 +12,7 @@ export default async function Contact({ params }: LP) {
   return (
     <>
       <PageHead l={l} d={d} title={d.contact} crumbs={[{ name: d.contact }]} />
-      <div className="wrap grid gap-x-16 gap-y-14 pt-10 lg:grid-cols-[1fr_20rem] lg:pt-14">
+      <div className="wrap grid gap-x-16 gap-y-14 pt-10 lg:grid-cols-[minmax(0,1fr)_min(20rem,35%)] lg:pt-14">
         <section>
           <h2 className="h-sec mb-4">{d.buildings}</h2>
           <ul className="divide-y divide-line border-y border-line">

@@ -16,7 +16,7 @@ export default async function OpenData({ params }: LP) {
   return (
     <>
       <PageHead l={l} d={d} title={d.openData} crumbs={[{ name: d.openData }]} />
-      <div className="wrap grid gap-x-14 gap-y-10 pt-10 lg:grid-cols-[1fr_20rem] lg:pt-14">
+      <div className="wrap grid gap-x-14 gap-y-10 pt-10 lg:grid-cols-[minmax(0,1fr)_min(20rem,35%)] lg:pt-14">
         <div className="min-w-0">
           <p className="max-w-[70ch] leading-relaxed">{d.openDataText}</p>
           <ul className="mt-8 max-w-[70ch] divide-y divide-line border-y border-line">

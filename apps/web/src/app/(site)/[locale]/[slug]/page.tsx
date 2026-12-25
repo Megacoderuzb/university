@@ -27,7 +27,7 @@ export default async function ContentPage({ params }: P) {
   return (
     <>
       <PageHead l={l} d={d} title={p.title} crumbs={[...(section ? [{ name: section.title }] : []), ...(p.parent ? [{ name: p.parent.title, to: `/${p.parent.slug}` }] : []), { name: p.title }]} />
-      <div className={`wrap grid gap-x-14 gap-y-14 pt-10 lg:pt-14 ${section ? 'lg:grid-cols-[1fr_17rem]' : ''}`}>
+      <div className={`wrap grid gap-x-14 gap-y-14 pt-10 lg:pt-14 ${section ? 'lg:grid-cols-[minmax(0,1fr)_min(17rem,30%)]' : ''}`}>
         <div className="min-w-0">
           {empty && <p className="text-muted">{d.empty}</p>}
           {p.staff.length > 0 && (

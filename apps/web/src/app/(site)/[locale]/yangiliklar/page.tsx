@@ -31,7 +31,7 @@ export default async function News({ params, searchParams }: LP) {
         </div>
       </PageHead>
       <div className="wrap pt-10 lg:pt-14">
-        {r.items.length ? <div className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">{r.items.map((p) => <PostCard key={p.slug} p={p} l={l} />)}</div>
+        {r.items.length ? <div className="grid gap-x-8 gap-y-12 sm:cols-2 lg:cols-3">{r.items.map((p) => <PostCard key={p.slug} p={p} l={l} />)}</div>
           : <p className="text-muted">{q ? d.nothing : d.noPosts}</p>}
         <Pager page={page} total={r.total} size={r.size} d={d} make={(p) => make(kind, p)} />
       </div>

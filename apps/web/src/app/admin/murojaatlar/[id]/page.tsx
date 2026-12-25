@@ -13,7 +13,7 @@ export default function Appeal() {
   if (!a) return <Notice text={error} />;
   const open = !['answered', 'rejected'].includes(a.status);
   const act = async (status: string) => { setBusy(true); setMsg(''); try { await call('PATCH', `/admin/appeals/${id}`, { status, ...(answer && { answer }) }); reload(); } catch (e) { const f = (e as { fields?: Record<string, string> }).fields; setMsg(f?.answer ?? (e as Error).message); } setBusy(false); };
-  const rows: [string, string][] = [[t.state, t.states[a.status]], [t.type, t.types[a.type]], [t.to, t.tos[a.addressee]], [t.name, a.name], [t.address, a.address], [t.phone, a.phone], ['Email', a.email ?? 'körsatilmagan'], [t.sent, when(a.createdAt)], [t.due, when(a.dueAt)]];
+  const rows: [string, string][] = [['Holati', t.states[a.status]], [t.type, t.types[a.type][0]!], [t.to, t.tos[a.addressee]], [t.name, a.name], [t.address, a.address], [t.phone, a.phone], ['Email', a.email ?? 'körsatilmagan'], ['Yuborilgan sana', when(a.createdAt)], [t.due, when(a.dueAt)]];
   return (
     <div className="max-w-4xl">
       <h1 className="mb-6 text-3xl font-semibold">Murojaat №{a.number}</h1>

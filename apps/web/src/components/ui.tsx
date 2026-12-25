@@ -30,10 +30,11 @@ export function Crumbs({ l, d, items }: { l: Locale; d: Dict; items: { name: str
   );
 }
 
-export function PageHead({ l, d, crumbs = [], title, children }: { l: Locale; d: Dict; crumbs?: { name: string; to?: string }[]; title: string; children?: ReactNode }) {
+/** `plain`: pastida shu fonda davom etadigan qator bor (masalan, bo'lim tugmalari) */
+export function PageHead({ l, d, crumbs = [], title, plain, children }: { l: Locale; d: Dict; crumbs?: { name: string; to?: string }[]; title: string; plain?: boolean; children?: ReactNode }) {
   return (
-    <div className="border-b border-line bg-mist">
-      <div className="wrap pt-8 pb-10 sm:pt-10 sm:pb-16">
+    <div className={`bg-mist ${plain ? '' : 'border-b border-line'}`}>
+      <div className={`wrap pt-8 sm:pt-10 ${plain ? 'pb-8 sm:pb-10' : 'pb-10 sm:pb-16'}`}>
         <Crumbs l={l} d={d} items={crumbs} />
         <h1 className="h-page max-w-[24ch] break-words sm:max-w-[30ch]">{title}</h1>
         {children}

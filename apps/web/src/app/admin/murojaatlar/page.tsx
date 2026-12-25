@@ -19,7 +19,7 @@ export default function Appeals() {
       <Notice text={error} />
       {data && (data.items.length ? <ul className="divide-y divide-line rounded-lg bg-paper">{data.items.map((a) => {
         const days = Math.ceil((+new Date(a.dueAt) - Date.now()) / 86_400_000);
-        return <li key={a.id}><Link href={`/admin/murojaatlar/${a.id}`} className="grid gap-x-6 gap-y-1 px-5 py-3.5 transition-colors duration-150 hover:bg-tint hover:text-link active:bg-press sm:grid-cols-[4rem_1fr_9rem_9rem_9rem]"><span className="tabular-nums">№{a.number}</span><span className="font-medium">{a.name}</span><span>{t.types[a.type]}</span><span className="text-muted">{t.states[a.status]}</span>{status !== 'closed' ? <span className={days < 0 ? 'font-medium text-[#a3231f]' : days <= 3 ? 'font-medium' : 'text-muted'}>{days < 0 ? `${-days} kun kecikdi` : `${days} kun qoldi`}</span> : <span className="text-muted">{when(a.createdAt)}</span>}</Link></li>;
+        return <li key={a.id}><Link href={`/admin/murojaatlar/${a.id}`} className="grid gap-x-6 gap-y-1 px-5 py-3.5 transition-colors duration-150 hover:bg-tint hover:text-link active:bg-press sm:grid-cols-[4rem_1fr_9rem_9rem_9rem]"><span className="tabular-nums">№{a.number}</span><span className="font-medium">{a.name}</span><span>{t.types[a.type][0]}</span><span className="text-muted">{t.states[a.status]}</span>{status !== 'closed' ? <span className={days < 0 ? 'font-medium text-[#a3231f]' : days <= 3 ? 'font-medium' : 'text-muted'}>{days < 0 ? `${-days} kun kecikdi` : `${days} kun qoldi`}</span> : <span className="text-muted">{when(a.createdAt)}</span>}</Link></li>;
       })}</ul> : <p className="text-muted">Bu röyxat böş.</p>)}
       {data && <Steps page={page} total={data.total} size={data.size} go={setPage} />}
     </>

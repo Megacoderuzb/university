@@ -75,12 +75,12 @@ export default async function Home({ params }: LP) {
 
       <Finder l={l} d={d} programs={programs} />
 
-      <section className="wrap grid items-center gap-x-14 gap-y-10 pt-20 lg:grid-cols-2 lg:pt-28">
+      <section className="wrap grid grid-cols-1 items-center gap-x-14 gap-y-10 pt-20 lg:grid-cols-2 lg:pt-28">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/kirish-1200.webp" srcSet="/kirish-640.webp 640w, /kirish-1200.webp 1200w" sizes="(min-width: 1024px) 600px, 100vw" alt="" loading="lazy" className="aspect-[4/3] w-full rounded-lg object-cover" />
         <div>
           <h2 className="h-sec">{d.research}</h2>
-          <dl className="mt-6 grid grid-cols-2 gap-x-8 border-y border-line py-5">
+          <dl className="mt-6 grid grid-cols-[repeat(auto-fit,minmax(min(100%,7rem),1fr))] gap-x-8 border-y border-line py-5">
             <div className="flex flex-col-reverse justify-end"><dt className="mt-1 text-muted">{d.linguistics}</dt><dd className="font-display text-3xl font-semibold tabular-nums">201–250</dd></div>
             <div className="flex flex-col-reverse justify-end"><dt className="mt-1 text-muted">{d.modernLangs}</dt><dd className="font-display text-3xl font-semibold tabular-nums">301–350</dd></div>
           </dl>
@@ -90,7 +90,7 @@ export default async function Home({ params }: LP) {
       </section>
 
       <section className="mt-20 bg-mist py-16 lg:mt-28 lg:py-20">
-        <div className="wrap grid gap-x-16 gap-y-10 lg:grid-cols-[1fr_1.7fr]">
+        <div className="wrap grid grid-cols-1 gap-x-16 gap-y-10 lg:grid-cols-[1fr_1.7fr]">
           <div>
             <h2 className="h-sec">{d.about}</h2>
             <p className="mt-4 max-w-[52ch] leading-relaxed">{d.aboutText}</p>
@@ -101,12 +101,12 @@ export default async function Home({ params }: LP) {
             </ul>
             <Link href={href(l, '/universitet-haqida')} className={`${more} mt-5`}>{d.about}<ArrowRight size={17} aria-hidden className="go" /></Link>
           </div>
-          <div>
+          <div className="@container">
             <h2 className="h-sec mb-4">{d.faculties}</h2>
-            <ul className="grid border-t border-line sm:grid-cols-2 sm:gap-x-10">
+            <ul className="grid grid-cols-1 border-t border-line sm:@min-[34rem]:grid-cols-2 sm:gap-x-10">
               {faculties.map((f) => (
-                <li key={f.slug} className="border-b border-line"><Link href={href(l, `/faculty/${f.slug}`)} className="row-link -mx-3 min-h-16 py-3">
-                  <span className="leading-snug font-medium">{f.name}</span>{f.chairs.length > 0 && <span className="shrink-0 text-sm text-muted">{f.chairs.length} {d.chairsN}</span>}</Link></li>
+                <li key={f.slug} className="border-b border-line"><Link href={href(l, `/faculty/${f.slug}`)} className="row-link -mx-3 min-h-16 py-3 @max-[15rem]:flex-wrap @max-[15rem]:gap-y-1">
+                  <span className="min-w-0 leading-snug font-medium">{f.name}</span>{f.chairs.length > 0 && <span className="shrink-0 text-sm text-muted">{f.chairs.length} {d.chairsN}</span>}</Link></li>
               ))}
             </ul>
           </div>

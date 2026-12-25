@@ -82,8 +82,8 @@ export function Header({ l, d, menu, hotline }: { l: Locale; d: Text; menu: Site
       <div className="on-dark bg-pine-deep text-sm text-white">
         <div className="wrap flex min-h-11 items-center justify-between gap-2 sm:gap-4 lg:min-h-8">
           <div className="flex min-w-0 items-center gap-5">
-          <span className="flex min-w-0 items-center gap-2 text-xs leading-tight sm:text-sm sm:whitespace-nowrap"><Flag className="h-3.5 w-7 shrink-0 rounded-[2px]" />{d.official}</span>
-          <a href={tel} className="hidden py-1 whitespace-nowrap transition-colors hover:text-mint lg:block">{d.hotline}: {hotline.phone}</a>
+          <span className="flex min-w-0 items-center gap-2 text-xs leading-tight sm:text-sm sm:@min-[30rem]:whitespace-nowrap"><Flag className="h-3.5 w-7 shrink-0 rounded-[2px]" /><span className={l === 'ru' ? '@max-[21rem]:sr-only' : '@max-[18rem]:sr-only'}>{d.official}</span></span>
+          <a href={tel} className="hidden py-1 whitespace-nowrap transition-colors hover:text-mint lg:@min-[63rem]:block">{d.hotline}: {hotline.phone}</a>
           <a href={RECTOR_BOT} target="_blank" rel="noopener noreferrer" className="hidden items-center gap-1.5 py-1 whitespace-nowrap transition-colors hover:text-mint @min-[77rem]:flex"><Send size={15} aria-hidden />{d.bot}</a>
           </div>
           <div className="flex shrink-0 items-center">
@@ -93,7 +93,7 @@ export function Header({ l, d, menu, hotline }: { l: Locale; d: Text; menu: Site
             <ul className="flex">
               {LOCALES.map((x) => (
                 <li key={x}><Link href={href(x, bare)} hrefLang={HTML_LANG[x]} lang={HTML_LANG[x]} title={LOCALE_NAME[x]} aria-label={x === 'cn' ? LOCALE_NAME[x] : `${x.toUpperCase()}, ${LOCALE_NAME[x]}`} aria-current={x === l ? 'true' : undefined} prefetch={false}
-                  className={`grid min-h-11 min-w-9 place-items-center uppercase sm:min-w-11 lg:min-h-8 lg:min-w-9 ${x === l ? 'font-semibold text-mint' : 'text-white/85 transition-colors hover:text-mint'}`}>{x === 'cn' ? '中文' : x}</Link></li>
+                  className={`grid min-h-11 min-w-[min(2.25rem,11.25vw)] place-items-center uppercase sm:min-w-11 lg:min-h-8 lg:min-w-9 ${x === l ? 'font-semibold text-mint' : 'text-white/85 transition-colors hover:text-mint'}`}>{x === 'cn' ? '中文' : x}</Link></li>
               ))}
             </ul>
           </div>
@@ -106,7 +106,7 @@ export function Header({ l, d, menu, hotline }: { l: Locale; d: Text; menu: Site
           {/* To'liq nom ikki qatorga sig'magan joyda (telefon, ruscha kompyuter menyusi) qisqasi ko'rinadi */}
           <span className="max-w-[16rem] font-display text-sm leading-tight font-semibold">
             <span className={`sr-only @min-[34rem]:not-sr-only ${l === 'ru' ? '@min-[77rem]:sr-only' : ''}`}>{d.uni}</span>
-            <span aria-hidden className={`text-lg @min-[34rem]:hidden ${l === 'ru' ? '@min-[77rem]:inline' : ''}`}>{d.short}</span>
+            <span aria-hidden className={`text-lg @max-[17rem]:hidden @min-[34rem]:hidden ${l === 'ru' ? '@min-[77rem]:inline' : ''}`}>{d.short}</span>
           </span>
         </Link>
         <nav aria-label={d.menu} className="hidden @min-[77rem]:block">

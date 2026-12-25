@@ -9,8 +9,8 @@ export function Footer({ l, d, s }: { l: Locale; d: Dict; s: Site['settings'] })
   const gov = [[d.govPortal, 'https://gov.uz'], [d.myGov, 'https://my.gov.uz'], [d.ministry, 'https://gov.uz/oz/edu'], [d.lex, 'https://lex.uz'], [d.dataGov, 'https://data.egov.uz']] as const;
   const col = 'space-y-2 text-white/85 [&_a]:qlink [&_a:hover]:text-mint';
   return (
-    <footer className="on-dark mt-24 bg-footer text-white">
-      <div className="wrap grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1.3fr_1fr]">
+    <footer className="on-dark @container mt-24 bg-footer text-white">
+      <div className="wrap grid grid-cols-1 gap-10 py-14 sm:grid-cols-2 lg:@min-[63rem]:grid-cols-[1.4fr_1fr_1.3fr_1fr]">
         <div>
           <Logo className="size-16" />
           <p className="mt-4 max-w-[26ch] font-display text-lg leading-snug font-semibold">{d.uni}</p>

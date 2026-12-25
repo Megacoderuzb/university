@@ -23,7 +23,7 @@
 
 @layer base {
   html { font-size: calc(100% * var(--text-scale, 1)); scroll-padding-top: 7rem; }
-  body { @apply bg-paper text-ink font-sans antialiased; }
+  body { @apply bg-paper text-ink font-sans antialiased wrap-break-word; }
   h1, h2, h3 { @apply font-display text-balance; }
   :focus-visible { outline: 3px solid var(--color-link); outline-offset: 2px; border-radius: 2px; }
   .on-dark :focus-visible { outline-color: var(--color-mint); }
@@ -58,7 +58,7 @@
 @layer components {
   .wrap { @apply mx-auto w-full max-w-[80rem] px-5 sm:px-8; }
   .h-page { @apply text-[clamp(1.9rem,4vw,3.1rem)] leading-[1.1] font-semibold tracking-[-0.02em]; }
-  .h-sec { @apply text-[clamp(1.5rem,2.6vw,2.15rem)] leading-tight font-semibold tracking-[-0.015em]; }
+  .h-sec { @apply text-[clamp(min(1.5rem,9vw),2.6vw,2.15rem)] leading-tight font-semibold tracking-[-0.015em]; }
   .btn-main { @apply btn bg-pine text-white hover:bg-pine-deep; }
   .btn-mint { @apply btn bg-mint text-pine-deep hover:bg-white; }
   .btn-line { @apply btn border border-line bg-paper hover:border-link hover:bg-tint hover:text-link; }

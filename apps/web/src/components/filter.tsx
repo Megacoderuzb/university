@@ -8,7 +8,7 @@ const own = (li: Element) => simple([...li.childNodes].filter((x) => !(x instanc
 
 /**
  * Uzun ro'yxat ustidagi qidiruv: yozilgan so'zlar uchramagan qatorlarni yashiradi. Ro'yxatning o'zi serverda chiziladi.
- * Guruhli ro'yxatda (fakultet va kafedralari) guruh nomi ichidagi qatorlarga ham tegishli.
+ * Guruhli ro'yxatda (fakultet va kafedralari, sayt xaritasi) guruh nomi ichidagi qatorlarga ham tegishli.
  */
 export function Filter({ label, none, children }: { label: string; none: string; children: ReactNode }) {
   const box = useRef<HTMLDivElement>(null), [left, setLeft] = useState(-1);
@@ -22,8 +22,10 @@ export function Filter({ label, none, children }: { label: string; none: string;
       li.hidden = !words.every((w) => text.get(li)!.includes(w));
       if (li.hidden) continue;
       n++;
-      if (group) group.hidden = false;
+      for (let up = group; up; up = up.parentElement!.closest('li')) up.hidden = false;
     }
+    // Yopiq ro'yxat ichida topilgani ham ko'rinsin
+    box.current!.querySelectorAll('details').forEach((x) => { x.open = words.length > 0; });
     setLeft(words.length ? n : -1);
   };
   return (

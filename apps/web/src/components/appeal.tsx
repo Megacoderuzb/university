@@ -28,7 +28,7 @@ export function AppealDesk({ l, t, bot, officials, children }: Common & { bot: s
     <>
       <div className="border-b border-line bg-mist">
         <div role="tablist" aria-label={t.title} onKeyDown={keys} className="wrap flex gap-x-8">
-          {TABS.map((k) => <button key={k} id={`tab-${k}`} type="button" role="tab" aria-selected={tab === k} aria-controls={k} tabIndex={tab === k ? 0 : -1} onClick={() => open(k)} className="relative -mb-px min-h-13 border-b-[3px] border-transparent text-left leading-tight font-medium text-muted transition-colors duration-150 hover:text-link aria-selected:border-link aria-selected:text-ink sm:text-lg">{t[k]}</button>)}
+          {TABS.map((k) => <button key={k} id={`tab-${k}`} type="button" role="tab" aria-selected={tab === k} aria-controls={k} tabIndex={tab === k ? 0 : -1} onClick={() => open(k)} className="tab">{t[k]}</button>)}
         </div>
       </div>
       <div className="wrap grid gap-x-16 gap-y-14 pt-10 lg:grid-cols-[minmax(0,1fr)_min(20rem,32%)] lg:pt-14">

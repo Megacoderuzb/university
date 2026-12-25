@@ -201,9 +201,21 @@ async function hide(tx: Tx) {
   await tx.update(pages).set({ status: 'draft', updatedAt }).where(and(inArray(pages.slug, [LOST]), eq(pages.documents, []), sql`length(${pages.body}->>'uz') < 600`));
 }
 
+/** Binolarning surati «O'quv binolari» sahifasida bor edi, «Aloqa» sahifasida ham ko'rinadi. Nomi mos kelgani olinadi. */
+async function buildingPhotos(tx: Tx) {
+  const [[row], [page]] = await Promise.all([
+    tx.select().from(settings).where(eq(settings.key, 'buildings')), tx.select({ body: pages.body }).from(pages).where(eq(pages.slug, 'oequv-binolari')),
+  ]);
+  const list = row?.value as { name: I18n; photo?: string | null }[] | undefined;
+  if (!list || !page || list.some((b) => b.photo !== undefined)) return;
+  const photos = new Map([...(page.body.uz ?? '').matchAll(/<h2>([^<]+)<\/h2>\s*<p><img src="(\/uploads\/[^"]+)"/g)].map((m) => [m[1]!.trim(), m[2]!]));
+  await tx.update(settings).set({ value: list.map((b) => ({ ...b, photo: photos.get(b.name.uz ?? '') ?? null })) }).where(eq(settings.key, 'buildings'));
+}
+
 /** Ism, sarlavha va atamalar oddiy yozuvga keladi, yopishgan so'zlar ajraladi, bo'sh sahifalar yashiriladi */
 export async function tidy(tx: Tx) {
   await tx.insert(settings).values({ key: 'admission', value: ADMISSION }).onConflictDoNothing();
+  await buildingPhotos(tx);
   await staffNames(tx);
   await pageTexts(tx);
   await units(tx);

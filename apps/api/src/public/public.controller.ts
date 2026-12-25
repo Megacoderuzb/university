@@ -1,8 +1,8 @@
 import { Controller, Get, Header, Inject, NotFoundException, Param, ParseIntPipe, Query } from '@nestjs/common';
-import { and, asc, count, desc, eq, gt, ilike, inArray, isNotNull, isNull, lte, ne, sql } from 'drizzle-orm';
+import { and, asc, type AnyColumn, count, desc, eq, gt, ilike, inArray, isNotNull, isNull, lte, ne, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { Lang, Zod } from '../common/http.js';
-import { normalize, pick, stripHtml } from '../common/text.js';
+import { around, cut, normalize, pick, stripHtml } from '../common/text.js';
 import { DB, type Db } from '../db/db.module.js';
 import {
   chairs, chairStaff, faculties, facultyStaff, pages, people, posts, programs, sections, settings, slugAliases, type I18n, type Locale,
@@ -19,6 +19,9 @@ const staffSchema = z.object({ page, q, faculty: z.string().trim().max(120).defa
 const searchSchema = z.object({ q: z.string().trim().min(2).max(100) }).loose();
 
 const like = (s: string) => `%${normalize(s).replace(/[\\%_]/g, '\\$&')}%`;
+/** Qidiruv so'zlari: har biri uchrashi kerak, tartibi ahamiyatsiz */
+const termsOf = (s: string) => [...new Set(normalize(s).split(' '))].filter(Boolean).slice(0, 8);
+const hasAll = (col: AnyColumn, terms: string[]) => and(...terms.map((t) => ilike(col, like(t))));
 const published = and(eq(posts.status, 'published'), lte(posts.publishedAt, sql`now()`));
 const HEAD = 'Kafedra mudiri', DEAN = 'Dekan';
 const PERSON = { id: people.id, name: people.name, photo: people.photo, email: people.email };
@@ -102,7 +105,9 @@ export class PublicController {
   }
 
   private card(p: Pick<typeof posts.$inferSelect, 'slug' | 'kind' | 'title' | 'body' | 'cover' | 'publishedAt' | 'eventAt'>, l: Locale) {
-    return { slug: p.slug, kind: p.kind, title: pick(p.title, l), excerpt: stripHtml(pick(p.body, l)).slice(0, 180), cover: p.cover, publishedAt: p.publishedAt, eventAt: p.eventAt };
+    const title = pick(p.title, l), text = stripHtml(pick(p.body, l));
+    // Matn ko'pincha sarlavhaning takrori bilan boshlanadi
+    return { slug: p.slug, kind: p.kind, title, excerpt: cut(text.toLowerCase().startsWith(title.toLowerCase()) ? text.slice(title.length).replace(/^[\s.:!–—-]+/, '') : text, 220), cover: p.cover, publishedAt: p.publishedAt, eventAt: p.eventAt };
   }
 
   /** Bosh sahifa: eng yangi uchta xabar, keyin tanlangan suratli xabarlar. Tanlanganlari 3 oydan keyin o'zi tushib qoladi, yetmasa yangilari to'ldiradi. */
@@ -126,7 +131,7 @@ export class PublicController {
 
   @Get('posts')
   async list(@Query(new Zod(listSchema)) f: z.output<typeof listSchema>, @Lang() l: Locale) {
-    const where = and(published, eq(posts.kind, f.kind), f.q ? ilike(posts.search, like(f.q)) : undefined);
+    const where = and(published, eq(posts.kind, f.kind), hasAll(posts.search, termsOf(f.q)));
     const [items, total] = await Promise.all([
       this.db.select().from(posts).where(where).orderBy(desc(posts.publishedAt), desc(posts.id)).limit(f.size).offset((f.page - 1) * f.size),
       this.db.select({ n: count() }).from(posts).where(where),
@@ -207,7 +212,7 @@ export class PublicController {
     const unit = f.faculty ? sql`${people.id} in (
       select s.person_id from faculty_staff s join faculties f on f.id = s.faculty_id where f.slug = ${f.faculty}
       union select s.person_id from chair_staff s join chairs c on c.id = s.chair_id join faculties f on f.id = c.faculty_id where f.slug = ${f.faculty})` : undefined;
-    const where = and(f.q ? ilike(people.search, like(f.q)) : undefined, unit);
+    const where = and(hasAll(people.search, termsOf(f.q)), unit);
     const [items, total] = await Promise.all([
       this.db.select().from(people).where(where).orderBy(asc(people.name)).limit(size).offset((f.page - 1) * size),
       this.db.select({ n: count() }).from(people).where(where),
@@ -261,41 +266,55 @@ export class PublicController {
   }
 
   @Get('programs') @Header('cache-control', 'public, max-age=60')
-  async programs(@Lang() l: Locale) {
+  async allPrograms(@Lang() l: Locale) { return this.programs(l); }
+
+  private async programs(l: Locale, keep: (p: typeof programs.$inferSelect) => boolean = () => true) {
     const [rows, lists] = await Promise.all([
       this.db.select().from(programs).orderBy(asc(programs.order)),
       this.db.select({ slug: pages.slug, documents: pages.documents }).from(pages).where(and(eq(pages.status, 'published'), inArray(pages.slug, FILE_PAGES))),
     ]);
     const docs = new Map(lists.map((x) => [x.slug, x.documents]));
-    return rows.map((p) => ({ code: p.code, level: p.level, form: p.form, language: p.language, name: pick(p.name, l), ...programFiles(p, docs) }));
+    return rows.filter(keep).map((p) => ({ code: p.code, level: p.level, form: p.form, language: p.language, name: pick(p.name, l), ...programFiles(p, docs) }));
   }
 
   @Get('search')
   async search(@Query(new Zod(searchSchema)) f: z.output<typeof searchSchema>, @Lang() l: Locale) {
-    const t = like(f.q);
-    const [pg, ps, pp] = await Promise.all([
+    const terms = termsOf(f.q), none = { units: [], programs: [], pages: [], posts: [], people: [] };
+    if (!terms.length) return none;
+    // Nomi `search` ustunining boshida turadi: so'zlar qancha oldinda uchrasa, sahifa shuncha mos
+    const near = sql.join(terms.map((t) => sql`position(${t} in ${pages.search})`), sql` + `);
+    const hit = (...names: (I18n | string | null)[]) => { const all = normalize(names.flatMap((n) => (n && typeof n === 'object' ? Object.values(n) : [n ?? ''])).join(' ')); return terms.every((t) => all.includes(t)); };
+    const [fc, ch, pr, pg, ps, pp] = await Promise.all([
+      this.db.select({ id: faculties.id, slug: faculties.slug, name: faculties.name }).from(faculties).orderBy(asc(faculties.order)),
+      this.db.select({ slug: chairs.slug, name: chairs.name, facultyId: chairs.facultyId }).from(chairs).orderBy(asc(chairs.order)),
+      this.programs(l, (p) => hit(p.name, p.code)),
       this.db.select({ slug: pages.slug, title: pages.title, body: pages.body }).from(pages)
-        .where(and(eq(pages.status, 'published'), isNull(pages.externalUrl), ilike(pages.search, t)))
-        .orderBy(sql`position(${normalize(f.q)} in ${pages.search})`).limit(15),
-      this.db.select().from(posts).where(and(published, ilike(posts.search, t))).orderBy(desc(posts.publishedAt)).limit(15),
-      this.db.select().from(people).where(ilike(people.search, t)).orderBy(asc(people.name)).limit(12),
+        .where(and(eq(pages.status, 'published'), isNull(pages.externalUrl), hasAll(pages.search, terms))).orderBy(near).limit(20),
+      this.db.select().from(posts).where(and(published, hasAll(posts.search, terms))).orderBy(desc(posts.publishedAt)).limit(12),
+      this.db.select().from(people).where(hasAll(people.search, terms)).orderBy(asc(people.name)).limit(12),
     ]);
+    const pos = await this.positions(pp.map((p) => p.id), l), names = new Map(fc.map((x) => [x.id, pick(x.name, l)]));
     return {
-      pages: pg.map((p) => ({ slug: p.slug, title: pick(p.title, l), excerpt: stripHtml(pick(p.body, l)).slice(0, 160) })),
+      units: [
+        ...fc.filter((x) => hit(x.name)).map((x) => ({ href: `/faculty/${x.slug}`, name: pick(x.name, l), of: '' })),
+        ...ch.filter((x) => hit(x.name)).map((x) => ({ href: `/chair/${x.slug}`, name: pick(x.name, l), of: names.get(x.facultyId ?? 0) ?? '' })),
+      ].slice(0, 12),
+      programs: pr,
+      pages: pg.map((p) => ({ slug: p.slug, title: pick(p.title, l), excerpt: around(stripHtml(pick(p.body, l)), terms, 200) })),
       posts: ps.map((p) => this.card(p, l)),
-      people: pp.map((p) => ({ id: p.id, name: p.name, photo: p.photo })),
+      people: pp.map((p) => ({ id: p.id, name: p.name, photo: p.photo, position: pos.get(p.id)?.[0]?.position ?? '', unit: pos.get(p.id)?.[0]?.unit ?? '' })),
     };
   }
 
-  /** sitemap.xml uchun */
   /** Barcha e'lon qilingan sahifalarning nomi va joylashuvi: sayt xaritasi va tezkor havolalar uchun */
   @Get('tree') @Header('cache-control', 'public, max-age=60')
   async tree(@Lang() l: Locale) {
-    const rows = await this.db.select({ id: pages.id, slug: pages.slug, title: pages.title, parentId: pages.parentId, section: pages.sectionKey, url: pages.externalUrl })
+    const rows = await this.db.select({ id: pages.id, slug: pages.slug, title: pages.title, parentId: pages.parentId, section: pages.sectionKey, url: pages.externalUrl, docs: sql<number>`jsonb_array_length(${pages.documents})` })
       .from(pages).where(eq(pages.status, 'published')).orderBy(pages.order);
     return rows.map((p) => ({ ...p, title: pick(p.title, l) }));
   }
 
+  /** sitemap.xml uchun */
   @Get('urls')
   async urls() {
     const [a, b, c, d] = await Promise.all([

@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState, type ReactNode } from 'react';
-import { errorText, Head, Num, RowTools, Text, Text4 } from '@/components/admin/form';
+import { errorText, Head, ImageField, Num, RowTools, Text, Text4 } from '@/components/admin/form';
 import { Notice } from '@/components/admin/shell';
 import { call, useData } from '@/lib/admin';
 import type { Site } from '@/lib/api';
@@ -19,7 +19,7 @@ function Card({ title, hint, onSave, children }: { title: string; hint?: string;
 }
 
 export default function SettingsPage() {
-  const { data, error } = useData<S>('/admin/settings'), [s, setS] = useState<S | null>(null);
+  const { data, error } = useData<S>('/admin/settings'), [s, setS] = useState<S | null>(null), [bad, setBad] = useState('');
   useEffect(() => { if (data) setS(data); }, [data]);
   if (!s) return <Notice text={error} />;
   const set = <K extends keyof S>(k: K, v: S[K]) => setS((o) => ({ ...o!, [k]: v }));
@@ -44,7 +44,9 @@ export default function SettingsPage() {
       <Card title="Binolar va manzillar" hint="“Aloqa” sahifasida çiqadi. Birinçi bino saytning pastki qismida ham körinadi." onSave={put('buildings')}>
         {s.buildings.map((b, i) => <div key={i} className="space-y-4 rounded-md border border-line p-4"><div className="flex items-center justify-between"><h3 className="font-semibold">{b.name.uz || 'Yangi bino'}</h3><RowTools list={s.buildings} i={i} name="Bino" set={(l) => set('buildings', l)} /></div>
           <Text4 label="Nomi" value={b.name} onChange={(name) => set('buildings', at(s.buildings, i, { name }))} /><Text4 label="Manzili" value={b.address} onChange={(address) => set('buildings', at(s.buildings, i, { address }))} />
-          <div className="grid gap-4 sm:grid-cols-2"><Text label="Telefon" type="tel" value={b.phone} onChange={(phone) => set('buildings', at(s.buildings, i, { phone }))} /><Text label="Xaritadagi havola" type="url" placeholder="https://www.google.com/maps…" value={b.map} onChange={(map) => set('buildings', at(s.buildings, i, { map }))} /></div></div>)}
+          <div className="grid gap-4 sm:grid-cols-2"><Text label="Telefon" type="tel" value={b.phone} onChange={(phone) => set('buildings', at(s.buildings, i, { phone }))} /><Text label="Xaritadagi havola" type="url" placeholder="https://www.google.com/maps…" value={b.map} onChange={(map) => set('buildings', at(s.buildings, i, { map }))} /></div>
+          <ImageField label="Surati" value={b.photo ?? null} onChange={(photo) => set('buildings', at(s.buildings, i, { photo }))} onError={setBad} /></div>)}
+        <Notice text={bad} />
         <button type="button" className="btn-line" onClick={() => set('buildings', [...s.buildings, { name: {}, address: {}, phone: '', map: '' }])}>Bino qöşiş</button></Card>
       <Card title="Elektron xizmatlar" hint="Boş sahifa va saytning pastki qismidagi tizimlar." onSave={put('services')}>
         {s.services.map((x, i) => <div key={x.key} className="grid items-end gap-3 rounded-md border border-line p-4 sm:grid-cols-[1fr_1fr_auto]"><Text label="Nomi" disabled={x.key in known} value={known[x.key] ?? x.name} onChange={(name) => set('services', at(s.services, i, { name }))} /><Text label="Havola" type="url" value={x.url} onChange={(url) => set('services', at(s.services, i, { url }))} /><RowTools list={s.services} i={i} name="Xizmat" set={(l) => set('services', l)} /></div>)}

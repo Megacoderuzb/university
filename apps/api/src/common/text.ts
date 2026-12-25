@@ -26,6 +26,19 @@ export const stripHtml = (h: string): string =>
 export const searchText = (title: I18n, body: I18n): string =>
   normalize([...Object.values(title), ...Object.values(body).map(stripHtml)].join(' ')).slice(0, 60_000);
 
+/** Matnni so'z o'rtasidan uzmasdan qisqartiradi. Xitoychada bo'sh joy yo'q, u to'g'ridan-to'g'ri kesiladi */
+export const cut = (t: string, n: number): string => (t.length <= n ? t : `${/\s/.test(t.slice(n / 2, n)) ? t.slice(0, n + 1).replace(/\s+\S*$/, '') : t.slice(0, n)}`.replace(/[\s,;:.–—-]+$/, '') + '…');
+
+/** Qidirilgan so'z uchragan joy atrofidagi matn. Hech qaysisi uchramasa, matnning boshi */
+export function around(t: string, terms: string[], n: number): string {
+  const list = t.split(' ');
+  let at = -1, len = 0;
+  for (let i = 0; i < list.length && at < 0; i++) if (terms.some((x) => normalize(list[i]!).includes(x))) at = i;
+  // Topilgan so'z qisqa parchada ham ko'rinib tursin
+  while (at > 0 && len < n / 4) len += list[--at]!.length + 1;
+  return (at > 0 ? '…' : '') + cut(list.slice(Math.max(0, at)).join(' '), n);
+}
+
 /** Kontent HTML'i: faqat ma'noli teglar, hech qanday style/script/event. */
 export function cleanHtml(html: string): string {
   return sanitizeHtml(html, {

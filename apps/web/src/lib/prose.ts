@@ -75,8 +75,8 @@ export const linkify = (html: string) => loose(
 const inner = (b: string) => b.replace(/^<[^>]+>|<\/[a-z0-9]+>$/g, '');
 const level = (b: string) => Number(/^<h([2-4])\b/.exec(b)?.[1] ?? 0);
 const wordy = (t: string) => (t.match(/\p{L}/gu)?.length ?? 0) >= 3;
-/** Butunlay qalin yozilgan qisqa xatboshi. Nuqta bilan tugagani gap, sarlavha emas */
-const bold = (b: string) => b.startsWith('<p>') && !/<(img|iframe|br)\b/.test(b) && !plain(b.replace(/<strong>[\s\S]*?<\/strong>/g, ''));
+/** Butunlay qalin yozilgan qisqa xatboshi, tartib raqami («1. ») oddiy yozilgan bo'lishi mumkin. Nuqta bilan tugagani gap, sarlavha emas */
+const bold = (b: string) => b.startsWith('<p>') && !/<(img|iframe|br)\b/.test(b) && /^(?:(?:\d+|[IVX]+)[.)])?$/.test(plain(b.replace(/<strong>[\s\S]*?<\/strong>/g, '')));
 const title = (b: string) => { const t = plain(b); return bold(b) && t.length <= 110 && wordy(t) && !/[.;,]$|@/.test(t); };
 const NOISE = /^(the|of|an?|at|and|no|about|general|information|va|haqida|umumiy|qisqaça|malumot|и|об?|общая|информация)$/;
 const words = (t: string) => [...new Set(t.toLowerCase().replace(/[’‘ʻʼ'`]/g, '').match(/[\p{L}\d]+/gu))].filter((w) => !NOISE.test(w));
@@ -139,6 +139,22 @@ export function links(doc: Doc): { list: { title: string; url: string }[]; doc: 
   if (/<(img|table)\b/.test(html) || wordy(plain(html.replace(/<a\b[^>]*>[\s\S]*?<\/a>/g, ' ')))) return { list: [], doc };
   const list = [...html.matchAll(/<a\b[^>]*?\shref="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)].map(([, url, t]) => ({ url: url!.replace(/&amp;/g, '&'), title: plain(t!) })).filter((x) => x.title);
   return { list, doc: { toc: [], blocks: doc.blocks.filter((b) => b.includes('<iframe')) } };
+}
+
+const IMG = /(?:<br\s*\/?>|\s)*<img\b[^>]*>(?:<br\s*\/?>|\s)*/;
+/**
+ * Yangilik matni: suratlar alohida ajraladi (ular galereyada chiqadi), bitta xatboshida <br> bilan yozilgan gaplar alohida xatboshiga aylanadi.
+ * Suratdan boshqa hech narsa bo'lmasa, matn bo'sh qaytadi.
+ */
+export function story(html: string): { html: string; shots: string[] } {
+  const shots = [...html.matchAll(/<img\b[^>]*?\ssrc="([^"]+)"/g)].map((m) => m[1]!);
+  const even = (s: string) => [...s.matchAll(/<(\/?)(strong|em|u|a|span)\b/g)].reduce((n, m) => n + (m[1] ? -1 : 1), 0) === 0;
+  const out = blocks(html).flatMap((b) => {
+    if (!b.startsWith('<p>')) return [b.replace(/<img\b[^>]*>/g, '')];
+    const parts = b.slice(3, -4).split(IMG).flatMap((x) => x.split(/(?<=[.!?…»”"])(?:\s*<br\s*\/?>)+/)).map((x) => x.replace(/^(?:<br\s*\/?>|\s)+|(?:<br\s*\/?>|\s)+$/g, ''));
+    return parts.every(even) ? parts.filter((x) => plain(x) || /<iframe\b/.test(x)).map((x) => `<p>${x}</p>`) : [b.replace(/<img\b[^>]*>/g, '')];
+  }).filter((b) => plain(b) || /<(iframe|hr)\b/.test(b));
+  return { html: out.join('\n'), shots };
 }
 
 /** Uzun matnni ikkiga bo'ladi: ko'rinib turadigan boshi va ochiladigan davomi. Boshi sarlavha bilan tugamaydi. */

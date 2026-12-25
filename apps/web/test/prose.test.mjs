@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { blocks, fold, linkify, links, plain, prose } from '../src/lib/prose.ts';
+import { blocks, fold, linkify, links, plain, prose, story } from '../src/lib/prose.ts';
 
 test('qalin qator sarlavhaga aylanadi, mundarija yig‘iladi', () => {
   const d = prose('<p>Kafedra 1994-yilda ochilgan.</p><p><strong>Kafedra tarixi:</strong></p><p>Matn. Yana matn.</p><p><strong>Telefon orqali murojaat qiling.</strong></p><p>Oxiri</p><p>Yana</p>');
@@ -76,4 +76,12 @@ test('faqat havolalardan iborat matn ro‘yxatga aylanadi, videolar matnda qolad
   assert.deepEqual(mixed.doc.blocks, ['<div class="frames"><iframe src="https://www.youtube.com/embed/a" title="Ispan tili, video 1"></iframe><iframe src="https://www.youtube.com/embed/a" title="Ispan tili, video 2"></iframe></div>']);
   // Gap bor joyda hech narsa ko'chmaydi
   assert.equal(links(prose(`<p>Kiriş so‘zi</p>${frame}`)).doc.blocks.length, 2);
+});
+
+test('yangilik matnidan suratlar ajraladi, gaplar alohida xatboshi bo‘ladi', () => {
+  const got = story('<p><strong>Sarlavha</strong><br>\n<img alt="" src="/a.webp"><br>\nBirinçi gap.<br>\nIkkinçi gap<br>davomi.</p><p><img src="/b.webp"></p>');
+  assert.deepEqual(got, { html: '<p><strong>Sarlavha</strong></p>\n<p>Birinçi gap.</p>\n<p>Ikkinçi gap<br>davomi.</p>', shots: ['/a.webp', '/b.webp'] });
+  // Teg ichidagi surat teglarni buzmaydi
+  assert.equal(story('<p><strong>Bir <img src="/a.webp"> ikki</strong></p>').html, '<p><strong>Bir  ikki</strong></p>');
+  assert.deepEqual(story('<p><img src="/a.webp"></p>'), { html: '', shots: ['/a.webp'] });
 });

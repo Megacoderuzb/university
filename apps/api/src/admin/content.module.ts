@@ -49,7 +49,7 @@ const SETTINGS = {
   }),
   emails: z.array(z.email('Emailni tekşiring')).min(1, 'Kamida bitta email kerak').max(10),
   stats: z.object({ faculties: count0, staff: count0, chairs: count0, students: count0, founded: count0, partners: count0 }),
-  buildings: z.array(z.object({ name: title, address: i18nSchema.refine((t) => !!t.uz?.trim(), 'Özbekça manzil kerak'), phone, map: webUrl })).min(1, 'Kamida bitta bino kerak').max(30),
+  buildings: z.array(z.object({ name: title, address: i18nSchema.refine((t) => !!t.uz?.trim(), 'Özbekça manzil kerak'), phone, map: webUrl, photo: localUrl.nullish() })).min(1, 'Kamida bitta bino kerak').max(30),
   services: z.array(z.object({ name: text(100).min(1, 'Xizmat nomini yozing'), url: webUrl, key: z.string().regex(/^[a-z0-9-]{1,40}$/) })).max(30)
     .refine((a) => new Set(a.map((x) => x.key)).size === a.length, 'Xizmat kaliti takrorlangan'),
   social: z.record(z.string().regex(/^[a-z0-9-]{1,30}$/), webUrl),

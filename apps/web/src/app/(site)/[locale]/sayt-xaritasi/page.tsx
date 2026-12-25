@@ -1,23 +1,30 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { ChevronRight } from 'lucide-react';
+import { Filter } from '@/components/filter';
 import { PageHead } from '@/components/ui';
 import { api, loc, site, tree, type Faculty, type LP, type Node, type Site } from '@/lib/api';
-import { dict, href, type Locale } from '@/lib/i18n';
+import { dict, href, plural, type Dict, type Locale } from '@/lib/i18n';
 
 export const generateMetadata = async ({ params }: LP): Promise<Metadata> => ({ title: dict(loc((await params).locale)).siteMap });
 
-function Branch({ items, all, l }: { items: Node[]; all: Map<number | null, Node[]>; l: Locale }) {
+type Leaf = { key: string | number; title: string; to: string; kids?: Leaf[] };
+
+/** Ichki sahifalar yopiq turadi, soni ko'rinadi. Qidiruv yozilsa, hammasi ochiladi */
+function Branch({ items, l, d, forms, deep }: { items: Leaf[]; l: Locale; d: Dict; forms: string[]; deep?: boolean }) {
   return (
-    <ul className="space-y-1">
-      {items.map((n) => {
-        const kids = all.get(n.id);
-        return (
-          <li key={n.id}>
-            <Link href={href(l, n.url ?? `/${n.slug}`)} prefetch={false} className="qlink inline-block wrap-anywhere py-1 leading-snug hover:text-link">{n.title}</Link>
-            {kids && <div className="my-1 ml-1 border-l border-line pl-4 text-[0.95rem]"><Branch items={kids} all={all} l={l} /></div>}
-          </li>
-        );
-      })}
+    <ul className={deep ? '' : 'grid items-start gap-x-10 sm:grid-cols-2'}>
+      {items.map((n) => (
+        <li key={n.key}>
+          <Link href={href(l, n.to)} prefetch={false} className="qlink inline-block py-2 leading-snug wrap-anywhere hover:text-link">{n.title}</Link>
+          {n.kids && (
+            <details className="group/d mb-2">
+              <summary className="inline-flex min-h-8 cursor-pointer list-none items-center gap-1 rounded-md text-sm text-link hover:underline [&::-webkit-details-marker]:hidden"><ChevronRight size={15} aria-hidden className="transition-transform duration-200 group-open/d:rotate-90" />{n.kids.length}{l === 'cn' ? '' : ' '}{plural(l, n.kids.length, forms)}<span className="sr-only">: {n.title}</span></summary>
+              <div className="mt-1 ml-1.5 border-l border-line pl-4 text-[0.95rem]"><Branch items={n.kids} l={l} d={d} forms={d.inside.pages} deep /></div>
+            </details>
+          )}
+        </li>
+      ))}
     </ul>
   );
 }
@@ -25,28 +32,33 @@ function Branch({ items, all, l }: { items: Node[]; all: Map<number | null, Node
 export default async function SiteMap({ params }: LP) {
   const l = loc((await params).locale), d = dict(l);
   const [s, nodes, faculties] = await Promise.all([site(l), tree(l), api<Faculty[]>('/faculties', l)]);
-  const all = Map.groupBy(nodes, (n) => n.parentId);
-  const top = all.get(null) ?? [];
-  const main = [['/dasturlar', d.programs], ['/yangiliklar', d.news], ['/yangiliklar?kind=event', d.events], ['/yangiliklar?kind=announcement', d.announcements], ['/staff', d.staffT],
-    ['/brm', d.sdg], ['/ochiq-malumotlar', d.openData], ['/murojaat', d.appeal], ['/aloqa', d.contact], ['/qidiruv', d.search], ['/maxfiylik', d.privacy]] as const;
-  const blocks = (m: Site['menu'][number]) => [m, ...m.groups].map((g) => ({ key: g.key, title: g === m ? '' : g.title, items: top.filter((n) => n.section === g.key) })).filter((g) => g.items.length);
-  const known = new Set(s.menu.flatMap((m) => blocks(m).map((g) => g.key))), other = top.filter((n) => !known.has(n.section ?? ''));
+  const all = Map.groupBy(nodes, (n) => n.parentId), top = all.get(null) ?? [];
+  const leaf = (n: Node): Leaf => ({ key: n.id, title: n.title, to: n.url ?? `/${n.slug}`, kids: all.get(n.id)?.map(leaf) });
+  const main = ([['/dasturlar', d.programs], ['/yangiliklar', d.news], ['/yangiliklar?kind=event', d.events], ['/yangiliklar?kind=announcement', d.announcements], ['/staff', d.staffT],
+    ['/brm', d.sdg], ['/ochiq-malumotlar', d.openData], ['/murojaat', d.appeal], ['/aloqa', d.contact], ['/qidiruv', d.search], ['/maxfiylik', d.privacy]] as const).map(([to, title]) => ({ key: to, to, title }));
+  const blocks = (m: Site['menu'][number]) => [m, ...m.groups].map((g) => ({ key: g.key, title: g === m ? '' : g.title, items: top.filter((n) => n.section === g.key).map(leaf) })).filter((g) => g.items.length);
+  const known = new Set(s.menu.flatMap((m) => blocks(m).map((g) => g.key))), other = top.filter((n) => !known.has(n.section ?? '')).map(leaf);
+  const units = faculties.map((f): Leaf => ({ key: f.slug, title: f.name, to: `/faculty/${f.slug}`, kids: f.chairs.length ? f.chairs.map((c) => ({ key: c.slug, title: c.name, to: `/chair/${c.slug}` })) : undefined }));
+  const parts = [
+    { key: 'home', title: d.home, blocks: [{ key: '', title: '', items: main }], forms: d.inside.pages },
+    { key: 'units', title: d.facultiesAll, blocks: [{ key: '', title: '', items: units }], forms: d.units.chairs },
+    ...s.menu.map((m) => ({ key: m.key, title: m.key === 'sdg' ? d.sdg : m.title, blocks: blocks(m), forms: d.inside.pages })),
+    { key: 'other', title: d.otherPages, blocks: other.length ? [{ key: '', title: '', items: other }] : [], forms: d.inside.pages },
+  ].filter((x) => x.blocks.length);
   return (
     <>
       <PageHead l={l} d={d} title={d.siteMap} crumbs={[{ name: d.siteMap }]} />
-      <div className="wrap gap-x-12 pt-10 sm:columns-2 lg:columns-3 lg:pt-14 [&>section]:mb-10">
-        <section className="break-inside-avoid"><h2 className="mb-3 text-xl font-semibold">{d.home}</h2><ul className="space-y-1">{main.map(([to, name]) => <li key={to}><Link href={href(l, to)} prefetch={false} className="qlink inline-block wrap-anywhere py-1 hover:text-link">{name}</Link></li>)}</ul></section>
-        <section><h2 className="mb-3 text-xl font-semibold">{d.facultiesAll}</h2>
-          <ul className="space-y-1">{faculties.map((f) => (
-            <li key={f.slug}><Link href={href(l, `/faculty/${f.slug}`)} prefetch={false} className="qlink inline-block wrap-anywhere py-1 leading-snug hover:text-link">{f.name}</Link>
-              {f.chairs.length > 0 && <ul className="my-1 ml-1 border-l border-line pl-4 text-[0.95rem]">{f.chairs.map((c) => <li key={c.slug}><Link href={href(l, `/chair/${c.slug}`)} prefetch={false} className="qlink inline-block wrap-anywhere py-1 leading-snug hover:text-link">{c.name}</Link></li>)}</ul>}</li>
-          ))}</ul></section>
-        {s.menu.filter((m) => blocks(m).length).map((m) => (
-          <section key={m.key}><h2 className="mb-3 text-xl font-semibold">{m.key === 'sdg' ? d.sdg : m.title}</h2>
-            {blocks(m).map((g) => <div key={g.key} className="mb-5">{g.title && <h3 className="mb-1 font-semibold">{g.title}</h3>}<Branch items={g.items} all={all} l={l} /></div>)}
-          </section>
-        ))}
-        {other.length > 0 && <section><h2 className="mb-3 text-xl font-semibold">{d.otherPages}</h2><Branch items={other} all={all} l={l} /></section>}
+      <div className="wrap pt-10 lg:pt-14">
+        <Filter label={d.findPage} none={d.nothing}>
+          <ul className="mt-10 space-y-12">
+            {parts.map((m) => (
+              <li key={m.key} className="grid gap-x-12 gap-y-3 border-t border-line pt-7 lg:grid-cols-[14rem_minmax(0,1fr)]">
+                <h2 className="self-start text-2xl leading-tight lg:sticky lg:top-28">{m.title}</h2>
+                <ul className="min-w-0 space-y-7 lg:-mt-1.5">{m.blocks.map((g) => <li key={g.key}>{g.title && <h3 className="mb-1 font-sans font-semibold">{g.title}</h3>}<Branch items={g.items} l={l} d={d} forms={m.forms} /></li>)}</ul>
+              </li>
+            ))}
+          </ul>
+        </Filter>
       </div>
     </>
   );

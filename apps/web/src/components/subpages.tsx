@@ -21,12 +21,13 @@ function PageRow({ r }: { r: Row }) {
   );
 }
 
-export function Subpages({ list, d, title }: { list: Row[]; d: Dict; title?: string }) {
+/** `plain`: tepasida o'z chizig'i bor joyda, bitta ustun */
+export function Subpages({ list, d, title, plain }: { list: Row[]; d: Dict; title?: string; plain?: boolean }) {
   if (!list.length) return null;
   return (
     <nav aria-label={title ?? d.subpages}>
       {title && <h2 className="h-sec mb-5">{title}</h2>}
-      <ul className={`grid gap-x-10 border-t border-line ${list.length > 5 ? 'sm:cols-2' : 'max-w-[70ch]'}`}>{list.map((r) => <li key={r.to} className="border-b border-line"><PageRow r={r} /></li>)}</ul>
+      <ul className={plain ? 'divide-y divide-line' : `grid gap-x-10 border-t border-line ${list.length > 5 ? 'sm:cols-2' : 'max-w-[70ch]'}`}>{list.map((r) => <li key={r.to} className={plain ? '' : 'border-b border-line'}><PageRow r={r} /></li>)}</ul>
     </nav>
   );
 }

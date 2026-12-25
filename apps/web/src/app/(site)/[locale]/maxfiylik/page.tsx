@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { PageHead } from '@/components/ui';
+import { Band, PageHead } from '@/components/ui';
 import { loc, type LP } from '@/lib/api';
 import { dict, type Locale } from '@/lib/i18n';
 
@@ -37,12 +37,15 @@ const TEXT: Record<Locale, [string, string][]> = {
   ],
 };
 
+/** Matndagi pochta manzili bosiladigan bo'ladi */
+const linkMail = (t: string) => t.split(/([\w.]+@[\w.]+\w)/).map((x, i) => (i % 2 ? <a key={i} href={`mailto:${x}`}>{x}</a> : x));
+
 export default async function Privacy({ params }: LP) {
   const l = loc((await params).locale), d = dict(l);
   return (
     <>
       <PageHead l={l} d={d} title={d.privacy} crumbs={[{ name: d.privacy }]} />
-      <div className="wrap pt-10"><div className="prose">{TEXT[l].map(([h, p]) => <section key={h}><h2>{h}</h2><p className="mt-2">{p}</p></section>)}</div></div>
+      <div className="wrap space-y-10 pt-10 lg:pt-14">{TEXT[l].map(([h, p], i) => <Band key={h} id={`q${i + 1}`} name={h}><div className="prose"><p>{linkMail(p)}</p></div></Band>)}</div>
     </>
   );
 }

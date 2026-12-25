@@ -78,7 +78,7 @@ export function Header({ l, d, menu, hotline }: { l: Locale; d: Text; menu: Site
   const item = (s: Section, i: MenuItem) => (
     <Link href={href(l, i.url ?? `/${i.slug}`)} prefetch={false} aria-current={here(i) ? 'page' : undefined} onClick={() => { close(); sheet.current?.close(); }}
       className="row-link min-h-11 justify-start gap-2 py-2 leading-snug aria-[current]:bg-tint aria-[current]:font-semibold aria-[current]:text-link">
-      {s.key === 'sdg' ? <Goal title={i.title} l={l} /> : <span className="min-w-0">{i.title}</span>}
+      {s.key === 'sdg' ? <Goal title={i.title} /> : <span className="min-w-0">{i.title}</span>}
       {i.url && /^https?:/.test(i.url) && <ExternalLink size={15} aria-hidden className="shrink-0 text-muted" />}
     </Link>
   );

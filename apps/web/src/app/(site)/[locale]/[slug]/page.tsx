@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, permanentRedirect, redirect } from 'next/navigation';
 import { AdmissionHelp } from '@/components/admission';
+import { goalOf, GoalStrip } from '@/components/goal';
 import { DocList } from '@/components/docs';
 import { Filter } from '@/components/filter';
 import { Fields } from '@/components/programs';
@@ -81,7 +82,8 @@ export default async function ContentPage({ params }: P) {
   // Yon ro'yxat: ichki sahifada qo'shni sahifalar, menyudagi sahifada shu guruhning o'zi
   const up = p.trail.at(-1), group = section && [section, ...section.groups].find((g) => g.key === p.sectionKey);
   const side = up ? { title: up.title, to: `/${up.slug}`, items: p.siblings } : group && { title: group.title, to: '', items: group.items };
-  const near = side && side.items.length > 1 ? side : null, { list: refs, doc } = links(read(p.body, l, p.title)), help = section?.key === 'applicants' && settings.admission, aside = near || help || hasToc(doc);
+  const goal = section?.key === 'sdg' ? goalOf(p.title) : null;
+  const near = !goal && side && side.items.length > 1 ? side : null, { list: refs, doc } = links(read(p.body, l, p.title)), help = section?.key === 'applicants' && settings.admission, aside = near || help || hasToc(doc);
   const level = PROGRAM_PAGES[p.slug];
   const [route, extra, programs] = await Promise.all([steps(p, l, d), sorted(refs, l), level ? api<Program[]>('/programs', l) : []]);
   // Telefon daftarida yoki bosqichlarda bor sahifalar pastda takrorlanmaydi
@@ -91,7 +93,7 @@ export default async function ContentPage({ params }: P) {
   const empty = !p.body && !p.documents.length && !p.staff.length && !p.children.length && !programs.length;
   return (
     <>
-      <PageHead l={l} d={d} title={p.title} crumbs={[...(section && !section.hidden ? [{ name: section.title }] : []), ...p.trail.map((x) => ({ name: x.title, to: `/${x.slug}` })), { name: p.title }]} />
+      <PageHead l={l} d={d} title={goal?.name ?? p.title} crumbs={[...(section?.key === 'sdg' ? [{ name: d.sdg, to: '/brm' }] : section && !section.hidden ? [{ name: section.title }] : []), ...p.trail.map((x) => ({ name: x.title, to: `/${x.slug}` })), { name: p.title }]}>{goal && <GoalStrip items={group!.items} now={p.slug} l={l} d={d} />}</PageHead>
       <div className={`wrap grid gap-x-14 gap-y-14 pt-10 lg:pt-14 ${aside ? 'lg:grid-cols-[minmax(0,1fr)_min(18.5rem,30%)]' : ''}`}>
         <div className="min-w-0 space-y-12">
           {empty && <p className="text-muted">{d.empty}</p>}

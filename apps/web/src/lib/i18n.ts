@@ -48,7 +48,7 @@ export function plural(l: Locale, n: number, forms: string[]): string {
 
 const uz = {
   uni: 'Özbekiston davlat jahon tillari universiteti', short: 'ÖzDJTU',
-  menu: 'Menyu', close: 'Yopiş', search: 'Qidiruv', searchPh: 'Sahifa, yangilik yoki xodim ismi', find: 'Topiş', nothing: 'Hech narsa topilmadi. Boşqa söz bilan qidirib köring.', minChars: 'Kamida ikkita harf yozing.',
+  menu: 'Menyu', close: 'Yopiş', search: 'Qidiruv', searchPh: 'Hujjat, dastur, kafedra yoki ism', find: 'Topiş', nothing: 'Hech narsa topilmadi. Boşqa söz bilan qidirib köring.', minChars: 'Kamida ikkita harf yozing.',
   skip: 'Asosiy matnga ötiş', news: 'Yangiliklar', events: 'Tadbirlar', announcements: 'E’lonlar', allNews: 'Barça yangiliklar', allAnn: 'Barça e’lonlar', more: 'Boşqa xabarlar', noPosts: 'Hozirça xabar yöq.',
   contact: 'Aloqa', appeal: 'Murojaat yuboriş', appealNav: 'Murojaat', bot: 'Rektorga Telegram’da yoziş', home: 'Boş sahifa', hotline: 'Işonç telefoni', ext: 'içki raqam',
   programsIn: 'dastur', admission: 'Qabul 2026/2027',
@@ -70,7 +70,8 @@ const uz = {
   units: { faculties: ['ta fakultet'], chairs: ['ta kafedra'] },
   posts: { Professor: 'Professorlar', Dotsent: 'Dotsentlar', 'Katta öqituvçi': 'Katta öqituvçilar', Assistent: 'Assistentlar', 'Stajer-öqituvçi': 'Stajör-öqituvçilar' } as Record<string, string>,
   post: {} as Record<string, string>,
-  links: 'Havolalar', committee: 'Qabul komissiyasi', dialExt: 'Ulangaç, içki raqamni tering:', tgChannel: 'Telegram kanal', registerAt: 'Röyxatdan ötiş: {site}', byTongueLink: 'Tillar böyiça köriş',
+  sdgText: 'BMTning 17 maqsadi böyiça universitetda qilinayotgan işlar va hisobotlar.', findPage: 'Sahifa nomi', data: { rule: 'Boşqaruv va hujjatlar', money: 'Moliya', study: 'Tölov va grantlar', work: 'Iş va şaffoflik' },
+  pagesT: 'Sahifalar', allPrograms: 'Barça dasturlar', nothingFor: '“{q}” böyiça hech narsa topilmadi', tryThis: 'Sözni qisqartirib yoki boşqaça yozib köring.', often: 'Köp qidiriladigan bölimlar', whoTo: 'Kerakli bölim va xodimni topiş', photos: 'Suratlar', when: 'Sana', time: 'Vaqti', links: 'Havolalar', committee: 'Qabul komissiyasi', dialExt: 'Ulangaç, içki raqamni tering:', tgChannel: 'Telegram kanal', registerAt: 'Röyxatdan ötiş: {site}', byTongueLink: 'Tillar böyiça köriş',
   steps: {
     choose: ['Yönalişni tanlang', 'Har bir yönaliş uçun ikkita fan va qabul kvotasi belgilangan.'],
     exam: ['Imtihonga tayyorlaning', 'Jurnalistika hamda axborot xizmati yönalişlarida kasbiy (ijodiy) imtihon bor, qolganlarida test topşiriladi.'],
@@ -90,7 +91,7 @@ export const position = (d: Dict, name: string) => d.post[name] ?? name;
 
 const ru: Dict = {
   uni: 'Узбекистанский государственный университет мировых языков', short: 'УзГУМЯ',
-  menu: 'Меню', close: 'Закрыть', search: 'Поиск', searchPh: 'Страница, новость или имя сотрудника', find: 'Найти', nothing: 'Ничего не найдено. Попробуйте другое слово.', minChars: 'Введите не менее двух букв.',
+  menu: 'Меню', close: 'Закрыть', search: 'Поиск', searchPh: 'Документ, программа, кафедра или имя', find: 'Найти', nothing: 'Ничего не найдено. Попробуйте другое слово.', minChars: 'Введите не менее двух букв.',
   skip: 'Перейти к содержанию', news: 'Новости', events: 'Мероприятия', announcements: 'Объявления', allNews: 'Все новости', allAnn: 'Все объявления', more: 'Другие материалы', noPosts: 'Пока материалов нет.',
   contact: 'Контакты', appeal: 'Подать обращение', appealNav: 'Обращение', bot: 'Написать ректору в Telegram', home: 'Главная', hotline: 'Телефон доверия', ext: 'внутр.',
   programsIn: 'программ', admission: 'Приём 2026/2027',
@@ -112,7 +113,8 @@ const ru: Dict = {
   units: { faculties: ['факультет', 'факультета', 'факультетов'], chairs: ['кафедра', 'кафедры', 'кафедр'] },
   posts: { Professor: 'Профессора', Dotsent: 'Доценты', 'Katta öqituvçi': 'Старшие преподаватели', Assistent: 'Ассистенты', 'Stajer-öqituvçi': 'Преподаватели-стажёры' },
   post: { 'Kafedra mudiri': 'Заведующий кафедрой', Professor: 'Профессор', Dotsent: 'Доцент', 'Katta öqituvçi': 'Старший преподаватель', Assistent: 'Ассистент', 'Stajer-öqituvçi': 'Преподаватель-стажёр', Uslubçi: 'Методист', Tyutor: 'Тьютор', Dekan: 'Декан', 'Dekan muovini': 'Заместитель декана', 'Yoşlar bilan işlaş böyiça dekan örinbosari': 'Заместитель декана по работе с молодёжью' },
-  links: 'Ссылки', committee: 'Приёмная комиссия', dialExt: 'После соединения наберите внутренний номер:', tgChannel: 'Telegram-канал', registerAt: 'Регистрация: {site}', byTongueLink: 'Посмотреть по языкам',
+  sdgText: 'Работа и отчёты университета по 17 целям ООН.', findPage: 'Название страницы', data: { rule: 'Управление и документы', money: 'Финансы', study: 'Оплата и гранты', work: 'Работа и прозрачность' },
+  pagesT: 'Страницы', allPrograms: 'Все программы', nothingFor: 'По запросу «{q}» ничего не найдено', tryThis: 'Попробуйте сократить слово или написать его иначе.', often: 'Часто ищут', whoTo: 'Найти отдел или сотрудника', photos: 'Фотографии', when: 'Дата', time: 'Время', links: 'Ссылки', committee: 'Приёмная комиссия', dialExt: 'После соединения наберите внутренний номер:', tgChannel: 'Telegram-канал', registerAt: 'Регистрация: {site}', byTongueLink: 'Посмотреть по языкам',
   steps: {
     choose: ['Выберите направление', 'Для каждого направления установлены два предмета и квота приёма.'],
     exam: ['Подготовьтесь к экзамену', 'На журналистику и информационную службу сдают творческий экзамен, на остальные направления тест.'],
@@ -128,7 +130,7 @@ const ru: Dict = {
 };
 const en: Dict = {
   uni: 'Uzbekistan State World Languages University', short: 'UzSWLU',
-  menu: 'Menu', close: 'Close', search: 'Search', searchPh: 'Page, news or staff name', find: 'Search', nothing: 'Nothing found. Try another word.', minChars: 'Type at least two letters.',
+  menu: 'Menu', close: 'Close', search: 'Search', searchPh: 'Document, program, department or name', find: 'Search', nothing: 'Nothing found. Try another word.', minChars: 'Type at least two letters.',
   skip: 'Skip to content', news: 'News', events: 'Events', announcements: 'Announcements', allNews: 'All news', allAnn: 'All announcements', more: 'More stories', noPosts: 'Nothing here yet.',
   contact: 'Contact', appeal: 'Send an appeal', appealNav: 'Send an appeal', bot: 'Message the rector on Telegram', home: 'Home', hotline: 'Hotline', ext: 'ext.',
   programsIn: 'programs', admission: 'Admission 2026/2027',
@@ -150,7 +152,8 @@ const en: Dict = {
   units: { faculties: ['faculty', 'faculties'], chairs: ['department', 'departments'] },
   posts: { Professor: 'Professors', Dotsent: 'Associate professors', 'Katta öqituvçi': 'Senior lecturers', Assistent: 'Assistant lecturers', 'Stajer-öqituvçi': 'Trainee lecturers' },
   post: { 'Kafedra mudiri': 'Head of department', Professor: 'Professor', Dotsent: 'Associate professor', 'Katta öqituvçi': 'Senior lecturer', Assistent: 'Assistant lecturer', 'Stajer-öqituvçi': 'Trainee lecturer', Uslubçi: 'Methodologist', Tyutor: 'Tutor', Dekan: 'Dean', 'Dekan muovini': 'Deputy dean', 'Yoşlar bilan işlaş böyiça dekan örinbosari': 'Deputy dean for youth affairs' },
-  links: 'Links', committee: 'Admissions office', dialExt: 'Once connected, dial the extension:', tgChannel: 'Telegram channel', registerAt: 'Register at {site}', byTongueLink: 'View by language',
+  sdgText: 'The university’s work and reports on the 17 UN goals.', findPage: 'Page name', data: { rule: 'Governance and documents', money: 'Finance', study: 'Tuition and grants', work: 'Jobs and transparency' },
+  pagesT: 'Pages', allPrograms: 'All programs', nothingFor: 'Nothing found for “{q}”', tryThis: 'Try a shorter word or a different spelling.', often: 'Popular sections', whoTo: 'Find an office or a person', photos: 'Photos', when: 'Date', time: 'Time', links: 'Links', committee: 'Admissions office', dialExt: 'Once connected, dial the extension:', tgChannel: 'Telegram channel', registerAt: 'Register at {site}', byTongueLink: 'View by language',
   steps: {
     choose: ['Choose your program', 'Each program has two entrance subjects and an admission quota.'],
     exam: ['Prepare for the exam', 'Journalism and information service programs require a creative exam, the others a test.'],
@@ -166,7 +169,7 @@ const en: Dict = {
 };
 const cn: Dict = {
   uni: '乌兹别克斯坦国立世界语言大学', short: 'UzSWLU',
-  menu: '菜单', close: '关闭', search: '搜索', searchPh: '页面、新闻或教职工姓名', find: '搜索', nothing: '未找到结果，请换一个关键词。', minChars: '请至少输入两个字符。',
+  menu: '菜单', close: '关闭', search: '搜索', searchPh: '文件、专业或姓名', find: '搜索', nothing: '未找到结果，请换一个关键词。', minChars: '请至少输入两个字符。',
   skip: '跳到正文', news: '新闻', events: '活动', announcements: '公告', allNews: '全部新闻', allAnn: '全部公告', more: '更多内容', noPosts: '暂无内容。',
   contact: '联系我们', appeal: '提交诉求', appealNav: '提交诉求', bot: '通过 Telegram 致信校长', home: '首页', hotline: '热线电话', ext: '分机',
   programsIn: '个专业', admission: '2026/2027 招生',
@@ -188,7 +191,8 @@ const cn: Dict = {
   units: { faculties: ['个学院'], chairs: ['个教研室'] },
   posts: { Professor: '教授', Dotsent: '副教授', 'Katta öqituvçi': '高级讲师', Assistent: '助教', 'Stajer-öqituvçi': '见习教师' },
   post: { 'Kafedra mudiri': '教研室主任', Professor: '教授', Dotsent: '副教授', 'Katta öqituvçi': '高级讲师', Assistent: '助教', 'Stajer-öqituvçi': '见习教师', Uslubçi: '教学秘书', Tyutor: '辅导员', Dekan: '院长', 'Dekan muovini': '副院长', 'Yoşlar bilan işlaş böyiça dekan örinbosari': '负责青年工作的副院长' },
-  links: '链接', committee: '招生办公室', dialExt: '接通后请拨分机号：', tgChannel: 'Telegram 频道', registerAt: '注册网站：{site}', byTongueLink: '按语种查看',
+  sdgText: '大学围绕联合国17项目标开展的工作与报告。', findPage: '页面名称', data: { rule: '管理与文件', money: '财务', study: '学费与奖学金', work: '招聘与透明度' },
+  pagesT: '页面', allPrograms: '全部专业', nothingFor: '未找到与“{q}”相关的内容', tryThis: '请缩短关键词或换一种写法。', often: '常用栏目', whoTo: '查找部门或教职工', photos: '图片', when: '日期', time: '时间', links: '链接', committee: '招生办公室', dialExt: '接通后请拨分机号：', tgChannel: 'Telegram 频道', registerAt: '注册网站：{site}', byTongueLink: '按语种查看',
   steps: {
     choose: ['选择专业', '每个专业均规定了两门考试科目和招生名额。'],
     exam: ['准备考试', '新闻学和信息服务专业须参加创意（专业）考试，其他专业参加测试。'],

@@ -19,7 +19,7 @@ export type Site = {
     /** Qabul komissiyasi: `lines` ichki raqamlari */
     admission?: { phone: string; hours: T4; telegram: string; lines: { name: T4; ext: string }[] };
     stats: { faculties: number; staff: number; chairs: number; students: number; founded: number; partners: number };
-    buildings: { name: T4; address: T4; phone: string; map: string }[];
+    buildings: { name: T4; address: T4; phone: string; map: string; photo?: string | null }[];
     services: { name: string; url: string; key: string }[]; social: Record<string, string>;
   };
 };
@@ -64,7 +64,7 @@ export const str = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0
 export const pageNo = (v: string | string[] | undefined) => Math.min(10_000, Math.max(1, Number.parseInt(str(v), 10) || 1));
 export const site = (l: Locale) => api<Site>('/site', l);
 
-export type Node = { id: number; slug: string; title: string; parentId: number | null; section: string | null; url: string | null };
+export type Node = { id: number; slug: string; title: string; parentId: number | null; section: string | null; url: string | null; docs: number };
 export const tree = (l: Locale) => api<Node[]>('/tree', l);
 /** Berilgan sahifalardan borlarini, shu tartibda, joriy tildagi nomi bilan qaytaradi */
-export const pickPages = (all: Node[], slugs: string[]) => slugs.flatMap((s) => { const n = all.find((x) => x.slug === s); return n ? [{ title: n.title, to: n.url ?? `/${n.slug}` }] : []; });
+export const pickPages = (all: Node[], slugs: string[]) => slugs.flatMap((s) => { const n = all.find((x) => x.slug === s); return n ? [{ title: n.title, to: n.url ?? `/${n.slug}`, docs: n.docs }] : []; });

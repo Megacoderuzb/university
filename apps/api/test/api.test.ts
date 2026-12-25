@@ -109,7 +109,7 @@ test('yangilik: XSS tozalanadi, qoralama ko‘rinmaydi, eski va yangi yozuvda qi
   assert.ok(!/script|onerror|onclick|evil/.test(got), got);
   const d = await call('POST', '/admin/posts', { cookie: e.cookie, csrf: e.csrf, body: { ...base, status: 'draft', title: { uz: 'Maxfiy qoralama' }, body: {} } });
   assert.equal((await call('GET', `/posts/${d.body.slug}`)).status, 404);
-  for (const q of ["o'quv", 'oʻquv yili boshlandi', 'ÖQUV']) {
+  for (const q of ["o'quv", 'oʻquv yili boshlandi', 'ÖQUV', 'boshlandi oquv']) {
     assert.equal((await call('GET', `/search?q=${encodeURIComponent(q)}`)).body.posts.length, 1, q);
   }
   assert.equal((await call('GET', `/search?q=${encodeURIComponent('maxfiy')}`)).body.posts.length, 0);

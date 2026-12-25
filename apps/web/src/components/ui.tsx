@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { ChevronLeft, ChevronRight, User } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { Member, Post } from '@/lib/api';
-import { date, dict, href, position, type Dict, type Locale } from '@/lib/i18n';
+import { date, dayTime, dict, href, position, type Dict, type Locale } from '@/lib/i18n';
 import { Logo } from './logo';
 
 export function Img({ src, alt, className, sizes = '100vw', eager }: { src: string; alt: string; className?: string; sizes?: string; eager?: boolean }) {
@@ -43,24 +43,48 @@ export function PageHead({ l, d, crumbs = [], title, plain, children }: { l: Loc
   );
 }
 
-/** `plain`: kulrang fon ustidagi oq karta */
-export function PostCard({ p, l, plain }: { p: Post; l: Locale; plain?: boolean }) {
-  const d = dict(l), kind = { news: d.news, event: d.events, announcement: d.announcements }[p.kind];
+/** Nomi chapda, mazmuni o'ngda turadigan qism: qidiruv, ochiq ma'lumotlar, maxfiylik */
+export function Band({ id, name, n, children }: { id: string; name: string; n?: number; children: ReactNode }) {
   return (
-    <article className={`group relative flex flex-col overflow-hidden rounded-xl transition-shadow duration-300 hover:shadow-[0_18px_40px_-22px_rgb(7_43_38/0.5)] ${plain ? 'bg-paper' : 'bg-mist'}`}>
-      <div className="aspect-[3/2] overflow-hidden bg-pine">
-        {p.cover ? <Img src={p.cover} alt="" sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw" className="size-full object-cover transition-transform duration-700 group-hover:scale-[1.03] motion-reduce:group-hover:scale-100" />
+    <section aria-labelledby={id} className="grid gap-x-12 gap-y-4 border-t border-line pt-7 first:border-t-0 first:pt-0 lg:grid-cols-[14rem_minmax(0,1fr)]">
+      <h2 id={id} className="scroll-mt-28 self-start text-2xl leading-tight lg:sticky lg:top-28">{name}{n !== undefined && <span className="ml-2 font-sans text-base text-muted tabular-nums">{n}</span>}</h2>
+      <div className="min-w-0 max-w-[52rem]">{children}</div>
+    </section>
+  );
+}
+
+/** Suratli xabar. `big`: ro'yxatdagi eng yangisi, ikki ustun va ikki qatorni egallaydi */
+export function PostCard({ p, l, big }: { p: Post; l: Locale; big?: boolean }) {
+  return (
+    <article className={`group relative flex flex-col ${big ? 'sm:col-span-2 lg:row-span-2' : ''}`}>
+      <div className={`overflow-hidden rounded-xl bg-pine ${big ? 'aspect-[3/2] lg:aspect-auto lg:min-h-0 lg:flex-1 lg:basis-96' : 'aspect-[3/2]'}`}>
+        {p.cover ? <Img src={p.cover} alt="" eager={big} sizes={big ? '(min-width: 1024px) 800px, 100vw' : '(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw'} className="size-full object-cover object-[50%_30%] transition-transform duration-700 group-hover:scale-[1.03] motion-reduce:group-hover:scale-100" />
           : <div className="grid size-full place-items-center" aria-hidden><Logo className="size-20 opacity-80" /></div>}
       </div>
-      <div className="flex flex-1 flex-col p-5 sm:p-6">
-        <p className="text-sm font-semibold text-link">{kind}</p>
-        <h3 className="mt-2 text-lg leading-snug font-semibold text-pretty break-words">
-          <Link href={href(l, `/news/${p.slug}`)} className="line-clamp-4 underline decoration-transparent decoration-1 underline-offset-4 transition-colors duration-150 group-hover:decoration-current after:absolute after:inset-0">{p.title}</Link>
-        </h3>
-        {p.excerpt && !p.excerpt.startsWith(p.title.slice(0, 40)) && <p className="mt-2.5 line-clamp-3 text-[0.9375rem] text-muted">{p.excerpt}</p>}
-        <time dateTime={p.publishedAt} className="mt-auto pt-5 text-sm text-muted">{date(l, p.publishedAt)}</time>
-      </div>
+      <time dateTime={p.publishedAt} className="mt-4 text-sm text-muted">{date(l, p.publishedAt)}</time>
+      <h2 className={`mt-1.5 text-pretty break-words ${big ? 'text-[clamp(1.5rem,3vw,2.25rem)] leading-[1.15]' : 'font-sans text-lg leading-snug font-semibold'}`}>
+        <Link href={href(l, `/news/${p.slug}`)} className="line-clamp-4 underline decoration-transparent decoration-1 underline-offset-4 transition-colors duration-150 group-hover:decoration-current after:absolute after:inset-0">{p.title}</Link>
+      </h2>
+      {p.excerpt && <p className={`mt-2 text-muted ${big ? 'line-clamp-3 max-w-[65ch] sm:text-lg' : 'line-clamp-2 text-[0.9375rem]'}`}>{p.excerpt}</p>}
     </article>
+  );
+}
+
+/** E'lon va tadbir: kuni va soati chapda. Afishasi matnni takrorlaydi, shuning uchun ro'yxatda chiqmaydi */
+export function PostRow({ p, l, d }: { p: Post; l: Locale; d: Dict }) {
+  const at = p.eventAt ?? p.publishedAt, { day, month, time } = dayTime(l, at), soon = !!p.eventAt && +new Date(p.eventAt) > Date.now();
+  return (
+    <li className="group relative grid grid-cols-[4.5rem_minmax(0,1fr)] gap-x-5 border-b border-line py-6 transition-colors duration-150 hover:bg-tint sm:grid-cols-[7rem_minmax(0,1fr)_1.5rem] sm:gap-x-8">
+      <time dateTime={at} title={date(l, at)} className={`flex flex-col items-center justify-center self-start rounded-lg py-3 text-center leading-tight ${soon ? 'bg-pine text-white' : 'bg-mist'}`}>
+        <span className="font-display text-4xl leading-none tabular-nums">{day}</span><span className="mt-1.5 text-sm">{month}</span>{p.eventAt && <span className={`mt-0.5 text-sm font-semibold tabular-nums ${soon ? 'text-mint' : ''}`}>{time}</span>}
+      </time>
+      <div className="min-w-0 self-center">
+        {soon && <p className="mb-1 text-sm font-semibold text-link">{d.soon}</p>}
+        <h2 className="font-sans text-lg leading-snug font-semibold text-pretty break-words sm:text-xl"><Link href={href(l, `/news/${p.slug}`)} className="qlink after:absolute after:inset-0 group-hover:decoration-current">{p.title}</Link></h2>
+        {p.excerpt && <p className="mt-1.5 line-clamp-2 max-w-[75ch] text-[0.9375rem] text-muted">{p.excerpt}</p>}
+      </div>
+      <ChevronRight size={20} aria-hidden className="self-center text-link transition-transform duration-200 group-hover:translate-x-1 max-sm:hidden" />
+    </li>
   );
 }
 

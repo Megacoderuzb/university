@@ -7,6 +7,7 @@ import { DB, type Db } from '../db/db.module.js';
 import {
   chairs, chairStaff, faculties, facultyStaff, pages, people, posts, programs, sections, settings, slugAliases, type I18n, type Locale,
 } from '../db/schema.js';
+import { FILE_PAGES, programFiles } from './program-files.js';
 
 const page = z.coerce.number().int().min(1).max(10_000).default(1);
 const q = z.string().trim().max(100).default('');
@@ -203,8 +204,12 @@ export class PublicController {
 
   @Get('programs') @Header('cache-control', 'public, max-age=60')
   async programs(@Lang() l: Locale) {
-    const rows = await this.db.select().from(programs).orderBy(asc(programs.order));
-    return rows.map((p) => ({ code: p.code, level: p.level, form: p.form, language: p.language, name: pick(p.name, l) }));
+    const [rows, lists] = await Promise.all([
+      this.db.select().from(programs).orderBy(asc(programs.order)),
+      this.db.select({ slug: pages.slug, documents: pages.documents }).from(pages).where(and(eq(pages.status, 'published'), inArray(pages.slug, FILE_PAGES))),
+    ]);
+    const docs = new Map(lists.map((x) => [x.slug, x.documents]));
+    return rows.map((p) => ({ code: p.code, level: p.level, form: p.form, language: p.language, name: pick(p.name, l), ...programFiles(p, docs) }));
   }
 
   @Get('search')

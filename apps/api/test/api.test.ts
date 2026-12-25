@@ -13,6 +13,7 @@ const { createApp } = await import('../src/create-app.js');
 const { hashPassword } = await import('../src/auth/auth.service.js');
 const { totpAt } = await import('../src/common/crypto.js');
 const s = await import('../src/db/schema.js');
+const { programFiles } = await import('../src/public/program-files.js');
 
 const { db, pool } = connect();
 let app: NestFastifyApplication;
@@ -340,4 +341,22 @@ test('bosh sahifa: eng yangi uchta xabar, keyin tanlanganlari; taqvimda faqat ke
   assert.deepEqual(await slugs('/posts/life'), ['yangi-1', 'yangi-2', 'yangi-3', 'tanlangan', 'yangi-4', 'yangi-5']);
   assert.deepEqual(await slugs('/posts/calendar'), ['erta', 'indin']);
   assert.deepEqual(await slugs('/posts/calendar?size=1'), ['erta']);
+});
+
+test('dastur fayllari hujjatlar ro‘yxatidan nomi va tili bo‘yicha topiladi', () => {
+  const doc = (uz: string, url: string) => ({ title: { uz }, url });
+  const docs = new Map([
+    ['bakalavriat-talim-yonalishlari-malaka-talablari', [doc('Filologiya va tillarni öqitiş', '/t1'), doc('Axborot xizmati malaka talabi', '/t2')]],
+    ['bakalavriat-oquv-rejalari', [doc('Filologiya va tillarni öqitiş (roman-german tillari)', '/eski'), doc('Filologiya va tillarni öqitiş (şarq tillari)', '/sharq'), doc('Filologiya va tillarni öqitiş (rus)', '/rus'), doc('60230100 Işçi öquv reja - Filologiya va tillarni öqitiş (roman-german tillari)', '/yangi')]],
+    ['magistratura-oquv-rejalari', [doc('Qiyosiy tilşunoslik, tarjimaşunoslik (ingliz va italyan tillari)', '/m1'), doc('Lingvistika (şarq tillari)', '/icon/17441948051152.pdf'), doc('Adabiyotşunoslik (rus adabiyoti)', '/m2')]],
+  ]);
+  const f = (level: 'bachelor' | 'master', uz: string, language: string | null, form = 'day') => { const x = programFiles({ level, form, language, name: { uz } }, docs); return [x.standard, x.plan]; };
+  assert.deepEqual(f('bachelor', 'Filologiya va tillarni öqitiş (nemis tili)', 'de'), ['/t1', '/yangi']);
+  assert.deepEqual(f('bachelor', 'Filologiya va tillarni o‘qitish (koreys tili)', 'ko'), ['/t1', '/sharq']);
+  assert.deepEqual(f('bachelor', 'Filologiya va tillarni öqitiş (rus tili)', 'ru', 'evening'), ['/t1', null]);
+  assert.deepEqual(f('bachelor', 'Axborot xizmati', null), ['/t2', null]);
+  assert.deepEqual(f('bachelor', 'Özbek tili va adabiyoti', 'uz'), [null, null]);
+  assert.deepEqual(f('master', 'Qiyosiy tilşunoslik, tarjimaşunoslik (italyan tili)', 'it'), [null, '/m1']);
+  assert.deepEqual(f('master', 'Lingvistika (yapon tili)', 'ja'), [null, null]);
+  assert.deepEqual(f('master', 'Adabiyotşunoslik: rus adabiyoti', 'ru'), [null, '/m2']);
 });

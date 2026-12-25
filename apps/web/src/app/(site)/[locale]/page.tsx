@@ -6,7 +6,7 @@ import { Tongues } from '@/components/tongues';
 import { Img } from '@/components/ui';
 import { api, loc, site, type Faculty, type LP, type Post, type PostList, type Program } from '@/lib/api';
 import { date, dayTime, dict, href, plural, shortDate, type Locale } from '@/lib/i18n';
-import { distinct, TONGUES } from '@/lib/tongues';
+import { courses, TONGUES } from '@/lib/tongues';
 
 /** Son va so'z: xitoychada orasi ochilmaydi */
 const count = (l: Locale, n: number, forms: string[]) => `${num(n)}${l === 'cn' ? '' : ' '}${plural(l, n, forms)}`;
@@ -46,7 +46,7 @@ export default async function Home({ params }: LP) {
   ]);
   const st = s.settings.stats, student = s.settings.services.find((x) => x.key === 'student');
   const langs = TONGUES.filter((t) => programs.some((p) => p.language === t.code)).length;
-  const line = [count(l, langs, d.count.langs), count(l, distinct(programs).length, d.count.programs), count(l, st.students, d.count.students)].join(l === 'cn' ? '，' : ', ') + (l === 'cn' ? '。' : '.');
+  const line = [count(l, langs, d.count.langs), count(l, courses(programs).length, d.count.programs), count(l, st.students, d.count.students)].join(l === 'cn' ? '，' : ', ') + (l === 'cn' ? '。' : '.');
   const tasks = [
     { to: '/qabul-20262027', name: d.admission, hint: d.quick.admission },
     ...(student ? [{ to: student.url, name: d.svc.student!, hint: d.quick.student }] : []),

@@ -2,11 +2,11 @@ import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import type { Program } from '@/lib/api';
 import { href, plural, type Dict, type Locale } from '@/lib/i18n';
-import { distinct, TONGUES } from '@/lib/tongues';
+import { courses, TONGUES } from '@/lib/tongues';
 
 /** Universitetda öqitiladigan tillar o'z yozuvida, dasturi ko'pi oldinda. Son: shu tildagi ta'lim dasturlari */
 export function Tongues({ l, d, programs }: { l: Locale; d: Dict; programs: Program[] }) {
-  const list = TONGUES.map((t) => ({ ...t, n: distinct(programs.filter((p) => p.language === t.code)).length })).filter((t) => t.n).sort((a, b) => b.n - a.n);
+  const list = TONGUES.map((t) => ({ ...t, n: courses(programs.filter((p) => p.language === t.code)).length })).filter((t) => t.n).sort((a, b) => b.n - a.n);
   if (!list.length) return null;
   return (
     <section className="on-dark bg-pine py-16 text-white lg:py-24">
@@ -18,7 +18,7 @@ export function Tongues({ l, d, programs }: { l: Locale; d: Dict; programs: Prog
         <ul className="-mx-2 flex flex-wrap gap-x-2 gap-y-1 sm:gap-x-6 lg:-mx-3 lg:gap-x-7">
           {list.map((t) => (
             <li key={t.code}>
-              <Link href={href(l, `/dasturlar?language=${t.code}`)} aria-label={`${t.name}, ${t.n} ${plural(l, t.n, d.count.programs)}`} className="flex rounded-lg px-2 py-1 font-tongue text-[clamp(2.5rem,5.3vw,4.75rem)] leading-[1.3] tracking-[-0.02em] transition-colors duration-150 hover:text-mint active:text-mint lg:px-3">
+              <Link href={href(l, `/dasturlar?language=${t.code}#${t.code}`)} aria-label={`${t.name}, ${t.n} ${plural(l, t.n, d.count.programs)}`} className="flex rounded-lg px-2 py-1 font-tongue text-[clamp(2.5rem,5.3vw,4.75rem)] leading-[1.3] tracking-[-0.02em] transition-colors duration-150 hover:text-mint active:text-mint lg:px-3">
                 <bdi lang={t.lang}>{t.name}</bdi><span className="mt-[0.45em] ml-1.5 font-sans text-base leading-none font-medium tracking-normal text-mint tabular-nums">{t.n}</span>
               </Link>
             </li>

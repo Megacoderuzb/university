@@ -145,6 +145,12 @@ html:has(dialog[open]) { overflow: hidden; }
 .fold[data-open] { grid-template-rows: 1fr; visibility: visible; transition-delay: 0s; }
 .fold > * { min-height: 0; overflow: hidden; }
 
+/* Ochiladigan qator (details). Brauzer bilmasa, shunchaki darrov ochiladi */
+.unfold { interpolate-size: allow-keywords; }
+.unfold::details-content { block-size: 0; overflow: clip; transition: block-size 0.24s ease, content-visibility 0.24s allow-discrete; }
+.unfold[open]::details-content { block-size: auto; }
+@media print { .unfold::details-content { block-size: auto; content-visibility: visible; } }
+
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after, ::backdrop { transition-duration: 0.01ms !important; }
 }

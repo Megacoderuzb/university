@@ -33,7 +33,7 @@ export type Member = { id: number; name: string; photo: string | null; position:
 export type Faculty = Ref & { image: string | null; chairs: Ref[] };
 export type FacultyFull = Faculty & { body: string; untranslated: boolean; staff: Member[] };
 export type Chair = Ref & { body: string; untranslated: boolean; staff: Member[]; faculty: Ref | null };
-export type Program = { code: string; level: 'bachelor' | 'master'; form: 'day' | 'evening' | 'external'; language: string | null; name: string };
+export type Program = { code: string; level: 'bachelor' | 'master'; form: 'day' | 'evening' | 'external'; language: string | null; name: string; standard: string | null; plan: string | null };
 
 const read = keeper(async (url) => {
   const r = await fetch(url, { headers: { 'x-internal-key': process.env.INTERNAL_KEY ?? '' }, cache: 'no-store', signal: AbortSignal.timeout(10_000) });

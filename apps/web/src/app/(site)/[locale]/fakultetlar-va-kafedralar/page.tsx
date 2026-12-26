@@ -1,37 +1,34 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ChevronRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { Filter } from '@/components/filter';
-import { Portrait } from '@/components/team';
-import { PageHead } from '@/components/ui';
+import { Face, Facts, PageHead } from '@/components/ui';
 import { api, loc, type Faculty, type LP } from '@/lib/api';
 import { dict, href, plural, position } from '@/lib/i18n';
+import { taughtAt } from '@/lib/tongues';
 
 export const generateMetadata = async ({ params }: LP): Promise<Metadata> => ({ title: dict(loc((await params).locale)).facultiesAll });
 
 export default async function Faculties({ params }: LP) {
   const l = loc((await params).locale), d = dict(l), all = await api<Faculty[]>('/faculties', l), list = all.filter((f) => !f.office), offices = all.filter((f) => f.office);
-  const n = (k: keyof typeof d.units, x: number) => `${x}${l === 'cn' ? '' : ' '}${plural(l, x, d.units[k])}`;
+  const chairs = list.reduce((x, f) => x + f.chairs.length, 0), langs = new Set(list.flatMap((f) => taughtAt(f.slug, f.chairs.map((c) => c.slug)).map((t) => t.code))).size;
+  const n = (k: keyof typeof d.units, x: number): [string, string] => [String(x), plural(l, x, d.units[k])];
   return (
     <>
-      <PageHead l={l} d={d} title={d.facultiesAll} crumbs={[{ name: d.facultiesAll }]}>
-        <p className="mt-4 text-lg text-muted">{n('faculties', list.length)}{l === 'cn' ? '，' : ', '}{n('chairs', list.reduce((x, f) => x + f.chairs.length, 0))}</p>
-      </PageHead>
+      <PageHead l={l} d={d} big title={d.facultiesAll} crumbs={[{ name: d.facultiesAll }]} shot="kafedra"><Facts list={[n('faculties', list.length), n('chairs', chairs), [String(langs), plural(l, langs, d.count.langs)]]} /></PageHead>
       <div className="wrap pt-10 lg:pt-14">
         <Filter label={d.findUnit} none={d.nothing}>
-          <ul className="divide-y divide-line border-y border-line">
+          <ul className="gap-5 lg:columns-2">
             {[...list, ...offices].map((f) => (
-              <li key={f.slug} className="grid items-start gap-x-14 gap-y-5 py-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:py-10">
-                <div>
-                  <h2 className="text-[1.75rem] leading-[1.15] tracking-[-0.01em]"><Link href={href(l, `/faculty/${f.slug}`)} className="qlink hover:text-link">{f.name}</Link></h2>
-                  {f.dean && (
-                    <div className="mt-5 flex items-center gap-3.5 leading-snug">
-                      <Portrait src={f.dean.photo} sizes="56px" className="size-14 shrink-0" />
-                      <p><span className="block text-sm text-muted">{position(d, 'Dekan')}</span><Link href={href(l, `/teacher/${f.dean.id}`)} className="qlink font-medium hover:text-link">{f.dean.name}</Link></p>
-                    </div>
-                  )}
+              <li key={f.slug} className="mb-5 break-inside-avoid overflow-hidden rounded-2xl border border-line">
+                <div className="group relative flex items-center gap-5 bg-leaf p-5 transition-colors duration-150 hover:bg-mint sm:p-6">
+                  <div className="min-w-0 flex-1">
+                    <h2 className="text-[clamp(1.45rem,2.2vw,1.75rem)] leading-[1.15] tracking-[-0.01em] text-pretty"><Link href={href(l, `/faculty/${f.slug}`)} className="after:absolute after:inset-0">{f.name}</Link></h2>
+                    {f.dean && <p className="mt-3 text-[0.9375rem] leading-snug"><span className="text-pine/80">{position(d, 'Dekan')}: </span>{f.dean.name}</p>}
+                  </div>
+                  {f.dean ? <Face src={f.dean.photo} name={f.dean.name} sizes="96px" className="size-20 sm:size-24" /> : <ArrowRight size={22} aria-hidden className="shrink-0 text-link" />}
                 </div>
-                {f.chairs.length > 0 && <ul className="grid gap-x-8 sm:cols-2">{f.chairs.map((c) => <li key={c.slug}><Link href={href(l, `/chair/${c.slug}`)} className="row-link -mx-3 h-full min-h-12 py-2.5 leading-snug">{c.name}<ChevronRight size={18} aria-hidden className="go" /></Link></li>)}</ul>}
+                {f.chairs.length > 0 && <ul className="p-2.5 sm:p-3.5">{f.chairs.map((c) => <li key={c.slug}><Link href={href(l, `/chair/${c.slug}`)} className="row-link min-h-12 rounded-xl py-2.5 leading-snug">{c.name}<ArrowRight size={17} aria-hidden className="go" /></Link></li>)}</ul>}
               </li>
             ))}
           </ul>

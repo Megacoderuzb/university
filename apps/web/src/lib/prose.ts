@@ -94,7 +94,43 @@ const split = (b: string) => {
   return m && wordy(m[1]!) && plain(m[2]!).length > 200 ? [`<p><strong>${m[1]}</strong></p>`, `<p>${m[2]}</p>`] : [b];
 };
 
+const DASH = /^\s*(?:&nbsp;)?\s*[–—•▪·-]\s*(?=\S)/, COUNT = /^\s*(\d{1,2})[.)]\s+(?=\S)/;
+const even = (s: string) => [...s.matchAll(/<(\/?)(strong|em|u|a|span|sub|sup)\b/g)].reduce((n, m) => n + (m[1] ? -1 : 1), 0) === 0;
+/** Tire yoki raqam bilan boshlangan ketma-ket qatorlar haqiqiy ro'yxatga aylanadi, bitta xatboshida <br> bilan yozilganlari ham */
+function lists(list: string[]): string[] {
+  const lines = list.flatMap((b) => {
+    if (!b.startsWith('<p>') || !/<br\b/.test(b)) return [b];
+    const parts = b.slice(3, -4).split(/<br\s*\/?>/), marked = (re: RegExp) => parts.filter((x) => re.test(x)).length;
+    return Math.max(marked(DASH), marked(COUNT)) > 2 && parts.every(even) ? parts.filter((x) => plain(x)).map((x) => `<p>${x.trim()}</p>`) : [b];
+  });
+  const out: string[] = [];
+  for (let i = 0; i < lines.length;) {
+    const run = (ok: (b: string, n: number) => boolean) => { let n = 0; while (i + n < lines.length && lines[i + n]!.startsWith('<p>') && ok(lines[i + n]!.slice(3), n)) n++; return n; };
+    const dash = run((x) => DASH.test(x)), nums = run((x, n) => Number(COUNT.exec(x)?.[1]) === n + 1);
+    const n = Math.max(dash, nums), re = dash >= nums ? DASH : COUNT;
+    if (n < 2 || (re === COUNT && n < 3)) { out.push(lines[i++]!); continue; }
+    const tag = re === DASH ? 'ul' : 'ol';
+    out.push(`<${tag}>${lines.slice(i, i + n).map((b) => `<li>${b.slice(3, -4).replace(re, '')}</li>`).join('')}</${tag}>`);
+    i += n;
+  }
+  return out;
+}
+const TERM = /^<li>\s*(?:<p>\s*)?<strong>([^<]{2,60}?)\s*(?:[:：–—-]\s*<\/strong>|<\/strong>\s*[:：–—-])\s*/;
+/** «AQŞ: Arizona universiteti, …»: har bir bandi nom va izohdan iborat ro'yxat kartalar bo'lib chiqadi */
+function terms(b: string): string {
+  if (!b.startsWith('<ul>')) return b;
+  const items = b.slice(4, -5).match(/<li>[\s\S]*?<\/li>/g) ?? [];
+  if (items.length < 3 || b.slice(4, -5).includes('<ul') || !items.every((x) => TERM.test(x) && plain(x).length < 260)) return b;
+  return `<ul class="terms">${items.map((x) => { const p = /^<li>\s*<p>/.test(x); return x.replace(TERM, (_, t: string) => `<li><strong>${t}</strong>${p ? '<p>' : ''}`); }).join('')}</ul>`;
+}
+
 const FRAME = /^<p>\s*(<iframe\b[^>]*><\/iframe>)\s*<\/p>$/;
+/** "Ğoya → Ta’lim → Mentorlik → Loyiha": bosqichlar ketma-ketligi */
+function flow(b: string): string {
+  const list = b.startsWith('<p>') && !/<(a|img|iframe)\b/.test(b) ? plain(b).split(/\s*→\s*/) : [];
+  return list.length > 2 && list.every((x) => x && x.length < 60) ? `<ol class="flow">${list.map((x) => `<li>${x.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</li>`).join('')}</ol>` : b;
+}
+
 /** Ketma-ket turgan videolar yonma-yon chiqadi, har biri o'z nomi bilan: «Xitoy tili, video 2» */
 function frames(list: string[], name: string): string[] {
   const all = list.filter((b) => FRAME.test(b)).length, out: string[] = [];
@@ -109,7 +145,7 @@ function frames(list: string[], name: string): string[] {
 
 /** `names`: sahifa va universitet nomi. Matn shu nomlar bilan boshlansa, takrori chiqmaydi */
 export function prose(html: string, ...names: string[]): Doc {
-  let list = frames(blocks(html).flatMap(table).flatMap(split), names[0] ?? '');
+  let list = lists(frames(blocks(html).flatMap(table).flatMap(split), names[0] ?? '')).map(terms).map(flow);
   while (list[1] && (level(list[0]!) || title(list[0]!)) && repeats(plain(list[0]!), names)) list = list.slice(1);
   // Butun matn qalin bo'lsa, bu sarlavha emas, muallifning uslubi
   const text = list.filter((b) => b.startsWith('<p>')), heads = text.filter(title).length;
@@ -135,8 +171,10 @@ export function prose(html: string, ...names: string[]): Doc {
 
 /** Matnda havola va videodan boshqa hech narsa bo'lmasa, havolalar ajraladi: ular ro'yxat bo'lib chiqadi, matnda videolar qoladi */
 export function links(doc: Doc): { list: { title: string; url: string }[]; doc: Doc } {
-  const html = doc.blocks.join('');
-  if (/<(img|table)\b/.test(html) || wordy(plain(html.replace(/<a\b[^>]*>[\s\S]*?<\/a>/g, ' ')))) return { list: [], doc };
+  const html = doc.blocks.join(''), heads = doc.blocks.filter(level).length;
+  // Havolalar ustidagi bitta sarlavha matn hisoblanmaydi: ro'yxatning o'z sarlavhasi bor
+  const text = heads === 1 && level(doc.blocks[0]!) ? doc.blocks.slice(1).join('') : html;
+  if (/<(img|table)\b/.test(html) || wordy(plain(text.replace(/<a\b[^>]*>[\s\S]*?<\/a>/g, ' ')))) return { list: [], doc };
   const list = [...html.matchAll(/<a\b[^>]*?\shref="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)].map(([, url, t]) => ({ url: url!.replace(/&amp;/g, '&'), title: plain(t!) })).filter((x) => x.title);
   return { list, doc: { toc: [], blocks: doc.blocks.filter((b) => b.includes('<iframe')) } };
 }
@@ -148,7 +186,6 @@ const IMG = /(?:<br\s*\/?>|\s)*<img\b[^>]*>(?:<br\s*\/?>|\s)*/;
  */
 export function story(html: string): { html: string; shots: string[] } {
   const shots = [...html.matchAll(/<img\b[^>]*?\ssrc="([^"]+)"/g)].map((m) => m[1]!);
-  const even = (s: string) => [...s.matchAll(/<(\/?)(strong|em|u|a|span)\b/g)].reduce((n, m) => n + (m[1] ? -1 : 1), 0) === 0;
   const out = blocks(html).flatMap((b) => {
     if (!b.startsWith('<p>')) return [b.replace(/<img\b[^>]*>/g, '')];
     const parts = b.slice(3, -4).split(IMG).flatMap((x) => x.split(/(?<=[.!?…»”"])(?:\s*<br\s*\/?>)+/)).map((x) => x.replace(/^(?:<br\s*\/?>|\s)+|(?:<br\s*\/?>|\s)+$/g, ''));

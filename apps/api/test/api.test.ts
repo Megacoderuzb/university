@@ -284,7 +284,7 @@ test('bir martalik tuzatish: bo‘sh sahifa yashiriladi, soxta xitoycha nom alma
     { slug: 'bakalavriat', title: t('Bakalavriat'), body: { uz: '<table><tbody><tr><td>60110900</td></tr></tbody></table>', ru: '<p>60110900</p>' } }, { slug: 'magistratura', title: t('Magistratura'), body: { uz: '<p>Admin yozgan matn</p>' } },
     { slug: 'viza', title: t('Viza'), body: { uz: '<p>Bir</p>\n<p>Ikki</p>\n<p>Bir</p>\n<p>Ikki</p>' } },
   ]);
-  assert.equal((await applyFixes(db)).length, 3);
+  assert.equal((await applyFixes(db)).length, 4);
   const office = (await db.select().from(s.settings)).find((x) => x.key === 'admission');
   assert.equal((office!.value as { lines: { ext: string }[] }).lines[0]!.ext, '1029, 1030');
   const got = Object.fromEntries((await db.select().from(s.pages)).map((p) => [p.slug, p]));

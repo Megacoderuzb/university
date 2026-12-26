@@ -2,12 +2,6 @@
 @import '@fontsource-variable/onest';
 @import '@fontsource-variable/source-serif-4/opsz.css';
 
-/* Tillar o'z yozuvida (lib/tongues.ts): Noto shriftlaridan faqat shu so'zlarning harflari olingan, har biri 1-4 KB (SIL OFL 1.1) */
-@font-face { font-family: 'Tillar'; src: url('./fonts/til-zh.woff2') format('woff2'); font-display: swap; unicode-range: U+4E2D, U+6587; }
-@font-face { font-family: 'Tillar'; src: url('./fonts/til-ja.woff2') format('woff2'); font-display: swap; unicode-range: U+65E5, U+672C, U+8A9E; }
-@font-face { font-family: 'Tillar'; src: url('./fonts/til-ko.woff2') format('woff2'); font-display: swap; unicode-range: U+D55C, U+AD6D, U+C5B4; }
-@font-face { font-family: 'Tillar'; src: url('./fonts/til-ar.woff2') format('woff2'); font-display: swap; unicode-range: U+0627-0629, U+0631, U+0639, U+0644, U+064A; }
-
 @theme {
   --color-ink: #10231f;
   --color-muted: #52665f;
@@ -18,11 +12,14 @@
   --color-pine-deep: #072b26;
   --color-link: #0a6b5c;
   --color-mint: #2be0ac;
+  /* Belgilar foni: sahifa, odam, hujjat */
+  --color-leaf: #d6f3e8;
+  --color-sky: #d9edf4;
+  --color-sand: #f6ead2;
   /* Hover foni: istalgan fon ustida ishlaydi */
   --color-tint: color-mix(in srgb, var(--color-link) 10%, transparent);
   --color-press: color-mix(in srgb, var(--color-link) 20%, transparent);
   --font-sans: 'Onest Variable', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
-  --font-tongue: 'Source Serif 4 Variable', 'Tillar', Georgia, serif;
   --font-display: 'Source Serif 4 Variable', 'Songti SC', 'Noto Serif SC', 'SimSun', Georgia, serif;
 }
 
@@ -55,9 +52,6 @@
 /* wrap-anywhere: "UzSWLU_Courses_2024" kabi bo'linmaydigan nom telefonda sahifani yonga surmasin */
 @utility row-link { @apply flex items-center justify-between gap-4 rounded-md px-3 wrap-anywhere transition-colors duration-150 hover:bg-tint hover:text-link focus-visible:bg-tint active:bg-press; }
 @utility card-link { @apply rounded-lg border border-line bg-paper transition-[border-color,box-shadow,color] duration-200 hover:border-link hover:text-link hover:shadow-[0_8px_24px_-12px_rgb(7_43_38/0.35)] active:bg-tint; }
-/* 2 va 3 ustunli ro'yxat: matn kattalashtirilganda ustunlar soni o'zi kamayadi */
-@utility cols-2 { grid-template-columns: repeat(auto-fill, minmax(min(100%, max(15rem, (100% - 2.5rem) / 2)), 1fr)); }
-@utility cols-3 { grid-template-columns: repeat(auto-fill, minmax(min(100%, max(17rem, (100% - 5rem) / 3)), 1fr)); }
 @utility qlink { @apply underline decoration-transparent decoration-1 underline-offset-4 transition-colors duration-150 hover:decoration-current active:decoration-current; }
 @utility nav-top {
   @apply relative flex items-center gap-1 px-2.5 text-[0.9375rem] font-medium whitespace-nowrap transition-colors duration-150 hover:text-mint;
@@ -69,12 +63,15 @@
 @utility pick { @apply min-h-11 rounded-md border border-line bg-paper px-3 transition-colors duration-150 hover:border-link hover:text-link active:bg-press aria-pressed:border-pine aria-pressed:bg-pine aria-pressed:text-white; }
 /* Yondagi ro'yxat: joriy sahifa yoki bo'lim chap chizig'i bilan belgilanadi */
 @utility side-link { @apply -ml-px block rounded-r-md border-l-2 border-transparent py-2 pr-2 pl-4 leading-snug transition-colors duration-150 hover:border-link/40 hover:bg-tint hover:text-link active:bg-press aria-[current]:border-link aria-[current]:font-semibold aria-[current]:text-link; }
+@utility near { @apply block rounded-lg px-3 py-2.5 leading-snug transition-colors duration-150 hover:bg-paper hover:text-link active:bg-press aria-[current]:bg-pine aria-[current]:font-medium aria-[current]:text-white; }
 @utility icon-btn { @apply grid size-11 place-items-center rounded-md transition-colors duration-150 hover:bg-tint hover:text-link active:bg-press; }
 
 @utility btn { @apply inline-flex min-h-11 items-center justify-center gap-2 px-5 py-2.5 font-medium transition-[color,background-color,border-color,scale] duration-150 active:scale-[0.98] disabled:opacity-60; border-radius: var(--btn-radius, 999px); }
 @utility tlink { @apply text-link transition-colors duration-150 underline decoration-link/35 underline-offset-4 hover:decoration-link; }
 
 @layer components {
+  /* Peştoq ravog'i: footerdagi naqsh bilan bitta shakl */
+  .arch { overflow: hidden; clip-path: url(#ravoq); }
   .wrap { @apply mx-auto w-full max-w-[80rem] px-5 sm:px-8; }
   /* Oxirgi bo'limi sahifa cheti bilan tugaydigan (surat yoki fon) sahifada pastki yozuvdan oldin bo'sh joy qolmaydi */
   #main { @apply pb-24 lg:pb-32; &:has(> .bleed:last-child) { @apply pb-0; } }
@@ -90,6 +87,12 @@
   @media (hover: hover) { :is(.row-link, .card-link, .tlink):hover .go { transform: translateX(4px); } }
   .field { @apply block min-h-11 w-full rounded-md border border-[#8fa39c] bg-paper px-3.5 py-2.5 text-ink placeholder:text-[#6b7f78]; }
   select.field { appearance: none; padding-right: 2.75rem; background: var(--color-paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%230a6b5c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 0.875rem center; }
+  .range { appearance: none; height: 1.75rem; background: transparent; cursor: pointer;
+    &::-webkit-slider-runnable-track { height: 0.375rem; border-radius: 99px; background: linear-gradient(to right, var(--color-link) var(--at), var(--color-line) var(--at)); }
+    &::-moz-range-track { height: 0.375rem; border-radius: 99px; background: linear-gradient(to right, var(--color-link) var(--at), var(--color-line) var(--at)); }
+    &::-webkit-slider-thumb { appearance: none; width: 1.375rem; height: 1.375rem; margin-top: -0.5rem; border-radius: 99px; border: 3px solid var(--color-paper); background: var(--color-link); box-shadow: 0 0 0 1px var(--color-link); }
+    &::-moz-range-thumb { width: 1rem; height: 1rem; border-radius: 99px; border: 3px solid var(--color-paper); background: var(--color-link); box-shadow: 0 0 0 1px var(--color-link); }
+  }
   /* Sarlavha pastidagi bo'lim tugmalari: Murojaat, Yangiliklar */
   .tab { @apply relative -mb-px inline-flex min-h-13 items-center border-b-[3px] border-transparent text-left leading-tight font-medium text-muted transition-colors duration-150 hover:text-link sm:text-lg; &:is([aria-selected='true'], [aria-pressed='true'], [aria-current]) { @apply border-link text-ink; } }
   [data-row] { transition: box-shadow 150ms; &[data-drag] { box-shadow: 0 0 0 2px var(--color-link); border-radius: 0.375rem; background: var(--color-tint); } }
@@ -98,51 +101,53 @@
 
 /* Muharrirda yozilgan matn */
 .prose {
-  @apply text-[1.0625rem] leading-[1.7];
-  & > * { max-width: 70ch; }
-  & > :is(.table, .frames) { max-width: 100%; }
+  @apply text-[1.0625rem] leading-[1.75];
+  & > * { max-width: 72ch; }
+  & > :is(.table, .frames, .terms) { max-width: 100%; }
   & > * + * { margin-top: 1.05em; }
-  & h2 { @apply mt-[1.8em] text-2xl leading-snug font-semibold; }
+  & h2 { @apply mt-[1.7em] text-[clamp(1.6rem,2.4vw,2rem)] leading-[1.18] tracking-[-0.01em]; }
   & h3 { @apply mt-[1.6em] text-xl leading-snug font-semibold; }
   & h4 { @apply mt-[1.4em] font-semibold; }
   & a { @apply tlink; overflow-wrap: anywhere; }
-  & ul { @apply list-disc pl-6; }
-  & ol { @apply list-decimal pl-6; }
-  & li + li { margin-top: 0.4em; }
-  & li::marker { color: var(--color-link); }
-  & img { @apply h-auto max-w-full rounded-lg; }
-  & iframe { @apply aspect-video h-auto w-full rounded-lg bg-pine; }
-  & .frames { @apply grid gap-4; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
-  & .table { display: block; width: fit-content; @apply max-w-full overflow-x-auto rounded-lg border border-line text-[0.9375rem] leading-snug; }
+  & :is(ul, ol) { list-style: none; counter-reset: band; }
+  & li { position: relative; counter-increment: band; padding-left: 1.9rem; }
+  & li + li { margin-top: 0.55em; }
+  & ul > li::before { content: ''; position: absolute; left: 0.3rem; top: 0.6em; width: 0.55rem; height: 0.55rem; border-radius: 99px; background: var(--color-mint); box-shadow: 0 0 0 3px var(--color-leaf); }
+  & ol > li { padding-left: 2.75rem; min-height: 2rem; }
+  & ol > li::before { content: counter(band); position: absolute; left: 0; top: -0.05em; display: grid; place-items: center; width: 1.95rem; height: 1.95rem; border-radius: 99px; background: var(--color-leaf); color: var(--color-pine); font-size: 0.9375rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+  & .terms { @apply grid gap-3.5; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); }
+  & .terms > li { @apply rounded-xl bg-mist p-5 leading-snug; margin: 0; }
+  & .terms > li::before { content: none; }
+  & .flow { @apply flex flex-wrap gap-2.5; }
+  & .flow > li { @apply flex min-h-12 items-center rounded-full bg-leaf py-2 pr-5 pl-13 leading-snug font-medium; margin: 0; }
+  & .flow > li::before { top: 50%; left: 0.55rem; translate: 0 -50%; background: var(--color-paper); }
+  & .terms strong { @apply mb-1.5 block font-display text-xl leading-tight font-normal; }
+  & img { @apply h-auto max-w-full rounded-2xl; }
+  & iframe { @apply aspect-video h-auto w-full rounded-2xl bg-pine; }
+  & .frames { @apply grid gap-5; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+  & .table { display: block; width: fit-content; @apply max-w-full overflow-x-auto rounded-xl border border-line text-[0.9375rem] leading-snug; }
   & table { @apply w-full; border-collapse: collapse; }
-  & td, & th { @apply border-line px-3.5 py-2.5 text-left align-top not-last:border-r; }
-  & tr:not(:last-child) > *, & thead > tr > * { @apply border-b; }
-  & th { @apply bg-mist font-semibold; }
-  & blockquote { @apply border-l-2 border-link pl-5 text-muted; }
+  & td, & th { @apply px-4 py-3 text-left align-top; }
+  & tbody tr:nth-child(even) { @apply bg-mist; }
+  & th { @apply bg-pine font-semibold text-white; }
+  & blockquote { @apply rounded-xl bg-leaf px-6 py-5 font-display text-xl leading-snug; }
   & > :first-child { margin-top: 0; }
+  &.lead > :first-child { @apply text-xl leading-[1.55] text-pretty; }
 }
 
 /* Maxsus imkoniyatlar */
 html[data-contrast] {
   --color-ink: #000; --color-muted: #000; --color-line: #000; --color-mist: #fff; --color-link: #00329e;
-  --color-pine: #000; --color-pine-deep: #000; --color-mint: #ffe600;
+  --color-pine: #000; --color-pine-deep: #000; --color-mint: #ffe600; --color-leaf: #fff; --color-sky: #fff; --color-sand: #fff;
 }
 /* Ovoz chiqarib o'qilayotgan xatboshi */
 [data-reading] { background: color-mix(in srgb, var(--color-mint) 28%, transparent); box-shadow: 0 0 0 0.35rem color-mix(in srgb, var(--color-mint) 28%, transparent); border-radius: 2px; }
 /* Suratsiz holatda logotip qoladi, surat o'rni esa bo'sh turadi */
 html[data-noimg] main img { visibility: hidden; }
 
-/* Surat ustida kursor yonidagi salomlashuv (components/cursor.tsx) */
-.cursor { position: fixed; inset: 0 auto auto 0; z-index: 60; pointer-events: none; }
-.cursor-word {
-  position: absolute; left: 1.5rem; top: 1rem; padding: 0.3rem 0.85rem; border-radius: 99px; white-space: nowrap;
-  background: var(--color-pine-deep); color: #fff; font-size: 0.9375rem; line-height: 1.4;
-  opacity: 0; translate: -0.4rem -0.4rem; transition: opacity 0.2s, translate 0.28s cubic-bezier(0.2, 0.7, 0.2, 1);
-  .cursor[data-state='hello'] & { opacity: 1; translate: 0; }
-}
-
 /* Ochiladigan menyu paneli va yon oyna */
 html:has(dialog[open]) { overflow: hidden; }
+.reader-box::backdrop { background: rgb(7 43 38 / 0.7); }
 .mega { visibility: hidden; opacity: 0; transition: opacity 0.16s ease, visibility 0s 0.16s; }
 .mega[data-open] { visibility: visible; opacity: 1; transition-delay: 0s; }
 .scrim { visibility: hidden; opacity: 0; transition: opacity 0.2s ease, visibility 0s 0.2s; }
@@ -170,4 +175,8 @@ summary::-webkit-details-marker { display: none; }
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after, ::backdrop { transition-duration: 0.01ms !important; }
 }
-@media print { header, footer, .no-print { display: none !important; } }
+@media print {
+  header, footer, .no-print { display: none !important; }
+  /* Qog'ozda to'q fon chiqmaydi: ustidagi oq yozuv qora bo'ladi */
+  .on-dark, .on-dark * { background: none !important; color: var(--color-ink) !important; border-color: var(--color-line) !important; }
+}

@@ -3,6 +3,7 @@ import { EditLayout, Head, Num, Select, Text, Text4, useRecord } from '@/compone
 import { Notice } from '@/components/admin/shell';
 import type { T4 } from '@/lib/admin';
 import { FORMS, LEVELS } from '@/lib/admin-names';
+import { dict } from '@/lib/i18n';
 import { TONGUES } from '@/lib/tongues';
 
 type Program = { code: string; level: string; form: string; name: T4; language: string | null; order: number };
@@ -16,7 +17,7 @@ export default function EditProgram() {
       <EditLayout msg={r.msg} busy={r.busy} onSave={save} onDelete={!r.isNew && (() => r.remove('Dastur butunlay öçirilsinmi?'))} side={<>
         <Select label="Bosqiç" value={p.level} options={[...LEVELS]} onChange={(level) => set({ level })} />
         <Select label="Ta’lim şakli" value={p.form} options={[...FORMS]} onChange={(form) => set({ form })} />
-        <Select label="Örganiladigan til" empty="Tilga boğliq emas" value={p.language ?? ''} options={TONGUES.map((t) => [t.code, t.name] as const)} onChange={(v) => set({ language: v || null })} />
+        <Select label="Örganiladigan til" empty="Tilga boğliq emas" value={p.language ?? ''} options={TONGUES.map((t) => [t.code, dict('uz').tongue[t.code]] as const)} onChange={(v) => set({ language: v || null })} />
         <Num label="Tartib raqami" value={p.order} onChange={(order) => set({ order })} />
       </>}>
         <Text label="Dastur kodi" value={p.code} maxLength={30} onChange={(code) => set({ code })} />

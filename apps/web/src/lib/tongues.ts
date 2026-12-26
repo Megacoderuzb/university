@@ -1,14 +1,15 @@
 import type { Program, Ref } from './api';
 
-/** Universitetda dasturi bor tillar, har biri o'z nomi bilan. `faculty`, `chair`: shu tilni o'qitadigan bo'linmalar manzili */
-export const TONGUES: { code: string; name: string; lang: string; faculty?: RegExp; chair?: RegExp }[] = [
-  { code: 'en', name: 'English', lang: 'en', faculty: /^(ingliz|tarjimonlik)-/ }, { code: 'ru', name: 'Русский', lang: 'ru', faculty: /^rus-/ },
-  { code: 'de', name: 'Deutsch', lang: 'de', chair: /^(nemis|roman-german)-/ }, { code: 'fr', name: 'Français', lang: 'fr', chair: /^(fransuz|roman-german)-/ },
-  { code: 'ar', name: 'العربية', lang: 'ar', chair: /^arab-/ }, { code: 'zh', name: '中文', lang: 'zh-CN', chair: /^xitoy-/ },
-  { code: 'es', name: 'Español', lang: 'es', chair: /^ispan-/ }, { code: 'ja', name: '日本語', lang: 'ja', chair: /^yapon-/ },
-  { code: 'ko', name: '한국어', lang: 'ko', chair: /^koreys-/ }, { code: 'it', name: 'Italiano', lang: 'it', chair: /^italyan-/ },
-  { code: 'tr', name: 'Türkçe', lang: 'tr', chair: /^turk-/ },
+/** Universitetda dasturi bor tillar, nomi lug'atda (d.tongue). `faculty`, `chair`: shu tilni o'qitadigan bo'linmalar manzili */
+export const TONGUES: { code: Tongue; faculty?: RegExp; chair?: RegExp }[] = [
+  { code: 'en', faculty: /^(ingliz|tarjimonlik)-/ }, { code: 'ru', faculty: /^rus-/ },
+  { code: 'de', chair: /^(nemis|roman-german)-/ }, { code: 'fr', chair: /^(fransuz|roman-german)-/ },
+  { code: 'ar', chair: /^arab-/ }, { code: 'zh', chair: /^xitoy-/ },
+  { code: 'es', chair: /^ispan-/ }, { code: 'ja', chair: /^yapon-/ },
+  { code: 'ko', chair: /^koreys-/ }, { code: 'it', chair: /^italyan-/ },
+  { code: 'tr', chair: /^turk-/ },
 ];
+export type Tongue = 'en' | 'ru' | 'de' | 'fr' | 'ar' | 'zh' | 'es' | 'ja' | 'ko' | 'it' | 'tr';
 
 export type Course = Omit<Program, 'form'> & { forms: Program['form'][] };
 /** Bir dasturning kunduzgi, kechki va sirtqi shakllari bazada alohida qator: bu yerda bitta dastur */

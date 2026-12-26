@@ -4,40 +4,43 @@ import type { Program } from '@/lib/api';
 import { href, plural, type Dict, type Locale } from '@/lib/i18n';
 import { courses, TONGUES } from '@/lib/tongues';
 
-/** Universitetda öqitiladigan tillar o'z yozuvida, dasturi ko'pi oldinda. Son: shu tildagi ta'lim dasturlari */
+const up = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** O'rganiladigan tillar sayt tilida, har biri o'z dasturlariga olib boradigan karta. Dasturi ko'pi oldinda */
 export function Tongues({ l, d, programs }: { l: Locale; d: Dict; programs: Program[] }) {
   const list = TONGUES.map((t) => ({ ...t, n: courses(programs.filter((p) => p.language === t.code)).length })).filter((t) => t.n).sort((a, b) => b.n - a.n);
   if (!list.length) return null;
   return (
     <section className="on-dark bg-pine py-16 text-white lg:py-24">
       <div className="wrap">
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-x-8 lg:mb-9">
-          <h2 className="h-sec">{d.pickTongue}</h2>
-          <Link href={href(l, '/dasturlar')} className="group inline-flex min-h-11 items-center gap-2 font-medium text-mint underline decoration-mint/40 underline-offset-4 transition-colors hover:decoration-mint">{d.programs}<ArrowRight size={18} aria-hidden className="transition-transform duration-200 group-hover:translate-x-1" /></Link>
-        </div>
-        <ul className="-mx-2 flex flex-wrap gap-x-2 gap-y-1 sm:gap-x-6 lg:-mx-3 lg:gap-x-7">
+        <h2 className="h-sec mb-8 lg:mb-10">{d.pickTongue}</h2>
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
           {list.map((t) => (
             <li key={t.code}>
-              <Link href={href(l, `/dasturlar?language=${t.code}#${t.code}`)} aria-label={`${t.name}, ${t.n} ${plural(l, t.n, d.count.programs)}`} className="flex rounded-lg px-2 py-1 font-tongue text-[clamp(2.5rem,5.3vw,4.75rem)] leading-[1.3] tracking-[-0.02em] transition-colors duration-150 hover:text-mint active:text-mint lg:px-3">
-                <bdi lang={t.lang}>{t.name}</bdi><span className="mt-[0.45em] ml-1.5 font-sans text-base leading-none font-medium tracking-normal text-mint tabular-nums">{t.n}</span>
+              <Link href={href(l, `/dasturlar?language=${t.code}`)} className="group flex h-full flex-col justify-between gap-5 rounded-2xl bg-white p-4 text-ink transition-colors duration-150 hover:bg-mint active:bg-mint sm:min-h-32 sm:p-5">
+                <span className="font-display text-[clamp(1.25rem,2vw,1.625rem)] leading-tight text-balance">{up(d.tongue[t.code])}</span>
+                <span className="flex items-center justify-between gap-2 text-sm text-muted group-hover:text-pine-deep sm:text-[0.9375rem]">{t.n}{l === 'cn' ? '' : ' '}{plural(l, t.n, d.tracks)}<span className="grid size-9 shrink-0 place-items-center rounded-full bg-leaf text-pine transition-colors duration-150 group-hover:bg-pine group-hover:text-white"><ArrowRight size={18} aria-hidden /></span></span>
               </Link>
             </li>
           ))}
+          <li className="max-lg:hidden">
+            <Link href={href(l, '/dasturlar')} className="group flex h-full min-h-32 flex-col justify-between gap-5 rounded-2xl border border-white/35 p-5 transition-colors duration-150 hover:border-mint hover:text-mint">
+              <span className="font-display text-[1.625rem] leading-tight">{d.allPrograms}</span><ArrowRight size={22} aria-hidden className="self-end transition-transform duration-200 group-hover:translate-x-1" />
+            </Link>
+          </li>
         </ul>
+        <p className="mt-6 lg:hidden"><Link href={href(l, '/dasturlar')} className="btn-mint">{d.allPrograms}<ArrowRight size={18} aria-hidden /></Link></p>
       </div>
     </section>
   );
 }
 
-/** Fakultet yoki kafedrada o'qitiladigan tillar, har biri o'z dasturlariga olib boradi */
+/** Fakultet yoki kafedrada o'qitiladigan tillar: sarlavha ostidagi tugmalar, har biri o'z dasturlarini ochadi */
 export function TongueLinks({ list, l, d }: { list: typeof TONGUES; l: Locale; d: Dict }) {
   if (!list.length) return null;
   return (
-    <ul aria-label={d.programs} className="-mx-2.5 mt-5 flex flex-wrap gap-x-3 gap-y-1">
-      {list.map((t) => {
-        const name = d.tongue[t.code as keyof typeof d.tongue];
-        return <li key={t.code}><Link href={href(l, `/dasturlar?language=${t.code}#${t.code}`)} className="row-link min-h-11 justify-start gap-2.5 px-2.5"><bdi lang={t.lang} className="font-tongue text-[1.625rem] leading-[1.4]">{t.name}</bdi>{name !== t.name && <span className="text-[0.9375rem] text-muted">{name}</span>}</Link></li>;
-      })}
+    <ul aria-label={d.programs} className="mt-7 flex flex-wrap gap-2.5">
+      {list.map((t) => <li key={t.code}><Link href={href(l, `/dasturlar?language=${t.code}`)} className="btn border border-white/35 hover:border-mint hover:text-mint">{up(d.tongue[t.code])}<ArrowRight size={17} aria-hidden /></Link></li>)}
     </ul>
   );
 }

@@ -22,7 +22,7 @@ export default async function News({ params, searchParams }: LP) {
       <PageHead l={l} d={d} title={kinds[kind]} crumbs={[{ name: d.news }]} plain />
       <div className="border-b border-line bg-mist">
         <div className="wrap flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
-          <form action={href(l, '/yangiliklar')} role="search" className="relative w-full sm:order-last sm:mb-3 sm:w-72">
+          <form action={href(l, '/yangiliklar')} role="search" className="relative w-full max-sm:mt-4 sm:order-last sm:mb-3 sm:w-72">
             <input type="hidden" name="kind" value={kind} />
             <input name="q" type="search" defaultValue={q} aria-label={d.search} placeholder={d.search} className="field pr-12" maxLength={100} />
             <button aria-label={d.find} className="icon-btn absolute top-0 right-0 text-link"><Search size={19} aria-hidden /></button>

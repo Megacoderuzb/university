@@ -41,6 +41,9 @@ export function GoalTiles({ items, l }: { items: MenuItem[]; l: Locale }) {
   );
 }
 
+/** Maqsad raqami o'z rasmiy rangidagi ravoqda */
+export const GoalArch = ({ g }: { g: NonNullable<ReturnType<typeof goalOf>> }) => <div aria-hidden style={g.style} className="arch mx-auto grid aspect-[380/300] w-80 place-items-center pt-10 font-display text-[9.5rem] leading-none tabular-nums">{g.n}</div>;
+
 /** Maqsad sahifasining tepasida: qo'shni maqsadlarga o'tish */
 export function GoalStrip({ items, now, l, d }: { items: MenuItem[]; now: string; l: Locale; d: Dict }) {
   return (

@@ -10,7 +10,7 @@ export default async function Sdg({ params }: LP) {
   const l = loc((await params).locale), d = dict(l), items = (await site(l)).menu.find((m) => m.key === 'sdg')?.items ?? [];
   return (
     <>
-      <PageHead l={l} d={d} title={d.sdg} crumbs={[{ name: d.sdg }]}><p className="mt-4 max-w-[60ch] text-lg text-muted">{d.sdgText}</p></PageHead>
+      <PageHead l={l} d={d} title={d.sdg} crumbs={[{ name: d.sdg }]} lead={d.sdgText} shot="milliy" big />
       <div className="wrap pt-10 lg:pt-14"><GoalTiles items={items} l={l} /></div>
     </>
   );

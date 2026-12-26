@@ -4,7 +4,7 @@ import { CN_CHAIRS, CN_FACULTIES, CN_PAGES } from './cn-names.js';
 import type { connect } from './connect.js';
 import { redesign } from './redesign.js';
 import { chairs, faculties, pages, settings, type I18n } from './schema.js';
-import { tidy } from './tidy.js';
+import { latin, tidy } from './tidy.js';
 
 /** Eski saytda ham matni bo'lmagan menyu sahifalari. O'chirilmaydi, qoralamaga olinadi: matn kelsa, admin panelda qayta yoqiladi. */
 export const EMPTY_PAGES = ['toelov-kontrakt-sartnomalari', 'kontingent', 'talabalarga-eslatma', 'rektor-tabrigi', 'online-translatsiya'];
@@ -47,10 +47,23 @@ async function names(tx: Tx) {
   }
 }
 
+/** Lotincha so'z ichida qolib ketgan kirill harflari: «Muvofiqlaşтирuvçi» → «Muvofiqlaştiruvçi». Butunlay kirillcha so'zga tegilmaydi */
+export const mixed = (html: string) => html.split(/(<[^>]+>)/).map((x, i) => (i % 2 ? x : x.replace(/[\p{L}’]+/gu, (w) => (/\p{sc=Latin}/u.test(w) ? latin(w) : w)))).join('');
+
+async function letters(tx: Tx) {
+  for (const p of await tx.select({ id: pages.id, title: pages.title, body: pages.body }).from(pages)) {
+    if (!p.body.uz || mixed(p.body.uz) === p.body.uz) continue;
+    const body = { ...p.body, uz: mixed(p.body.uz) };
+    await tx.update(pages).set({ body, search: searchText(p.title, body), updatedAt: sql`${pages.updatedAt}` }).where(eq(pages.id, p.id));
+  }
+  for (const c of await tx.select({ id: chairs.id, body: chairs.body }).from(chairs)) if (c.body.uz && mixed(c.body.uz) !== c.body.uz) await tx.update(chairs).set({ body: { ...c.body, uz: mixed(c.body.uz) } }).where(eq(chairs.id, c.id));
+}
+
 const STEPS: [key: string, note: string, run: (tx: Tx) => Promise<void>][] = [
   ['_fix_1', 'bo‘sh sahifalar yashirildi, xitoycha nomlar yozildi', names],
   ['_fix_2', 'menyu guruhlandi, sarlavhalar tuzatildi, tadbir suratlari qo‘shildi', redesign],
   ['_fix_3', 'ism va sarlavhalar oddiy yozuvga o‘tdi, bo‘sh sahifalar yashirildi', tidy],
+  ['_fix_4', 'lotincha so‘zlardagi kirill harflari tuzatildi', letters],
 ];
 
 /** Bir martalik tuzatishlar. Bazada belgisi qoladi: qayta ishga tushganda admin paneldagi keyingi o'zgarishlarga tegmaydi. Bajarilganlari qaytadi. */

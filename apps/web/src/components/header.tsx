@@ -1,5 +1,5 @@
 'use client';
-import { ChevronDown, ExternalLink, Eye, Menu, Search, Send, X } from 'lucide-react';
+import { ChevronDown, ExternalLink, Eye, Menu, Phone, Search, Send, X } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState, type ComponentProps, type PointerEvent as RPointer } from 'react';
@@ -7,11 +7,10 @@ import type { MenuGroup, MenuItem, Site } from '@/lib/api';
 import { href, LOCALE_NAME, LOCALES, HTML_LANG, RECTOR_BOT, type Dict, type Locale } from '@/lib/i18n';
 import { AccessPanel } from './access';
 import { keepSelection } from './reader';
-import { Flag } from './flag';
 import { Goal } from './goal';
 import { Logo } from './logo';
 
-type Text = ComponentProps<typeof AccessPanel>['d'] & Pick<Dict, 'uni' | 'short' | 'menu' | 'close' | 'search' | 'searchPh' | 'find' | 'news' | 'appeal' | 'appealNav' | 'bot' | 'hotline' | 'official'>;
+type Text = ComponentProps<typeof AccessPanel>['d'] & Pick<Dict, 'uni' | 'short' | 'menu' | 'close' | 'search' | 'searchPh' | 'find' | 'news' | 'appeal' | 'appealNav' | 'bot' | 'hotline'>;
 type Section = Site['menu'][number];
 
 /** Guruhga ajratilmagan sahifalar sarlavhasiz birinchi ustun bo'ladi */
@@ -94,8 +93,7 @@ export function Header({ l, d, menu, hotline }: { l: Locale; d: Text; menu: Site
       <div className="on-dark @container bg-pine-deep text-sm text-white">
         <div className="wrap flex min-h-11 items-center justify-between gap-2 sm:gap-4 lg:min-h-9">
           <div className="flex min-w-0 items-center gap-6">
-            <span className="flex min-w-0 items-center gap-2 text-xs leading-tight sm:text-sm sm:@min-[30rem]:whitespace-nowrap"><Flag className="h-3.5 w-7 shrink-0 rounded-[2px]" /><span className="@max-[21rem]:sr-only">{d.official}</span></span>
-            <a href={tel} className="hidden py-1 whitespace-nowrap transition-colors hover:text-mint @min-[48rem]:block">{d.hotline}: {hotline.phone}</a>
+            <a href={tel} className="flex min-h-11 items-center gap-2 whitespace-nowrap transition-colors hover:text-mint @max-[22rem]:hidden lg:min-h-9"><Phone size={15} aria-hidden className="shrink-0" /><span className="@max-[48rem]:sr-only">{d.hotline}:</span>{hotline.phone}</a>
             <a href={RECTOR_BOT} target="_blank" rel="noopener noreferrer" className="hidden items-center gap-1.5 py-1 whitespace-nowrap transition-colors hover:text-mint @min-[64rem]:flex"><Send size={15} aria-hidden />{d.bot}</a>
           </div>
           <div className="flex shrink-0 items-center">

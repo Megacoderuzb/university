@@ -11,11 +11,13 @@ export const read = (html: string, l: Locale, ...names: string[]) => prose(local
 export function Text({ doc, d, untranslated, short }: { doc: Doc; d: Dict; untranslated?: boolean; short?: boolean }) {
   const [head, rest] = short ? fold(doc.blocks) : [doc.blocks, []], lang = untranslated ? 'uz' : undefined;
   // HTML API tomonida oq ro'yxat bo'yicha tozalangan (common/text.ts → cleanHtml)
+  // Kirish xatboshisi kattaroq: uzun bo'lsa oddiy matn bo'lib qoladi
+  const first = head[0] ?? '', lead = head.length > 1 && first.startsWith('<p>') && plain(first).length > 70 && plain(first).length < 420 ? 'lead' : '';
   const part = (list: string[], className = '') => <div className={`prose ${className}`} lang={lang} dangerouslySetInnerHTML={{ __html: list.join('\n') }} />;
   return (
     <>
       {untranslated && doc.blocks.some(plain) && <p className="mb-6 max-w-[70ch] rounded-md bg-mist px-4 py-3 text-sm">{d.untranslated}</p>}
-      {part(head)}
+      {part(head, lead)}
       {rest.length > 0 && (
         <details className="unfold tail group">
           <summary className="btn-line no-print mt-6 w-fit list-none"><span className="group-open:hidden">{d.readMore}</span><span className="hidden group-open:inline">{d.readLess}</span><ChevronDown size={18} aria-hidden className="transition-transform duration-200 group-open:rotate-180" /></summary>
@@ -37,5 +39,5 @@ export const TocTop = ({ doc, d }: { doc: Doc; d: Dict }) => hasToc(doc) && (
   </details>
 );
 export const TocSide = ({ doc, d }: { doc: Doc; d: Dict }) => hasToc(doc) && (
-  <nav aria-label={d.onPage} className="no-print hidden max-h-[calc(100dvh-8rem)] overflow-y-auto overscroll-contain lg:sticky lg:top-26 lg:block"><h2 className="mb-3 font-sans leading-snug font-semibold">{d.onPage}</h2><Toc items={doc.toc} /></nav>
+  <nav aria-label={d.onPage} className="no-print hidden max-h-[calc(100dvh-8rem)] overflow-y-auto overscroll-contain rounded-2xl border border-line p-5 lg:sticky lg:top-26 lg:block"><h2 className="mb-3 font-sans leading-snug font-semibold">{d.onPage}</h2><Toc items={doc.toc} /></nav>
 );

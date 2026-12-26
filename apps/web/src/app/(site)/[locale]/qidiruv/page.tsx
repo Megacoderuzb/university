@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ChevronRight, Search } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { Often } from '@/components/often';
 import { Courses } from '@/components/programs';
-import { Band, PageHead, PersonRow } from '@/components/ui';
+import { Subpages } from '@/components/subpages';
+import { Band, PageHead, PEOPLE, PersonCard } from '@/components/ui';
 import { api, loc, str, type LP, type Member, type Post, type Program } from '@/lib/api';
 import { simple } from '@/lib/find';
 import { date, dict, href, plural, type Locale } from '@/lib/i18n';
@@ -27,15 +28,15 @@ export default async function SearchPage({ params, searchParams }: LP) {
           <input name="q" type="search" defaultValue={q} autoFocus={!q} aria-label={d.search} placeholder={d.searchPh} className="field h-15 rounded-full pr-32 pl-6 text-lg sm:pr-36" maxLength={100} />
           <button className="btn-main absolute top-2 right-2"><Search size={18} aria-hidden />{d.find}</button>
         </form>
-        {q.length === 1 && <p role="status" className="mt-4 text-muted">{d.minChars}</p>}
-        {groups.length > 1 && <nav aria-label={d.search} className="mt-6 flex flex-wrap gap-x-6 gap-y-1">{groups.map(([id, name, n]) => <a key={id} href={`#${id}`} className="tlink inline-flex min-h-11 items-center gap-1.5">{name}<span className="text-muted tabular-nums">{n}</span></a>)}</nav>}
+        {q.length === 1 && <p role="status" className="mt-4 text-white/80">{d.minChars}</p>}
+        {groups.length > 1 && <nav aria-label={d.search} className="mt-6 flex flex-wrap gap-2">{groups.map(([id, name, n]) => <a key={id} href={`#${id}`} className="btn border border-white/35 px-4 hover:border-mint hover:text-mint">{name}<span className="text-white/75 tabular-nums">{n}</span></a>)}</nav>}
       </PageHead>
       <div className="wrap space-y-12 pt-10 lg:pt-14">
         {r && !groups.length && <div role="status"><p className="text-2xl leading-snug font-display wrap-anywhere">{d.nothingFor.replace('{q}', q)}</p><p className="mt-2 text-muted">{d.tryThis}</p></div>}
         {!groups.length && <Often l={l} d={d} />}
         {r && r.units.length > 0 && (
           <Band id="bolinma" name={d.facultiesAll} n={r.units.length}>
-            <ul className="-mt-3 divide-y divide-line">{r.units.map((u) => <li key={u.href}><Link href={href(l, u.href)} className="row-link -mx-3 min-h-14 py-3"><span><span className="text-lg leading-snug font-medium">{u.name}</span>{u.of && <span className="mt-0.5 block text-sm text-muted">{u.of}</span>}</span><ChevronRight size={18} aria-hidden className="go" /></Link></li>)}</ul>
+            <Subpages d={d} compact list={r.units.map((u) => ({ title: u.name, to: href(l, u.href), inside: u.of, kind: 'people' }))} />
           </Band>
         )}
         {shown.length > 0 && (
@@ -51,7 +52,7 @@ export default async function SearchPage({ params, searchParams }: LP) {
         )}
         {r && r.people.length > 0 && (
           <Band id="xodim" name={d.people} n={r.people.length}>
-            <ul className="-mt-2 grid gap-x-10 gap-y-1 sm:grid-cols-2">{r.people.map((m) => <PersonRow key={m.id} m={m} l={l} />)}</ul>
+            <ul className={PEOPLE}>{r.people.map((m) => <PersonCard key={m.id} m={m} l={l} />)}</ul>
             {r.people.length === 12 && <Link href={`${href(l, '/staff')}?q=${encodeURIComponent(q)}`} className="btn-line mt-4">{d.staffT}</Link>}
           </Band>
         )}

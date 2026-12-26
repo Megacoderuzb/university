@@ -19,7 +19,8 @@ export function proxy(req: NextRequest) {
     "img-src 'self' data: https://uzswlu.uz https://hemis.uzswlu.uz",
     "font-src 'self'",
     `connect-src 'self'${dev ? ' ws:' : ''}`,
-    'frame-src https://www.youtube.com https://www.youtube-nocookie.com',
+    // uzswlu.uz: hujjatlar sahifaning o'zida o'qiladi (components/doc-shelf.tsx)
+    "frame-src 'self' https://uzswlu.uz https://www.youtube.com https://www.youtube-nocookie.com",
     "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'",
   ].join('; ');
   const headers = new Headers(req.headers);

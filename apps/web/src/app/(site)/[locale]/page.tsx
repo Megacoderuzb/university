@@ -61,12 +61,9 @@ export default async function Home({ params }: LP) {
   const facts = [[num(st.students), d.facts.students], [`${num(st.partners)}+`, d.facts.partners], [num(chairs), d.facts.chairs], [`${num(st.staff)}+`, d.facts.staff], ['201–250', `QS 2026, ${d.linguistics}`], ['301–350', `QS 2026, ${d.modernLangs}`]];
   return (
     <>
-      <section data-hello className="on-dark relative isolate flex min-h-[35rem] items-end overflow-hidden bg-pine-deep text-white md:min-h-[clamp(27rem,calc(100svh-13rem),44rem)]">
-        <picture>
-          <source media="(max-width: 47.99rem)" srcSet="/salom-tel.webp" />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/salom-1600.webp" srcSet="/salom-960.webp 960w, /salom-1600.webp 1600w, /salom-2400.webp 2400w" sizes="100vw" alt="" fetchPriority="high" className="absolute inset-x-0 top-0 -z-20 h-[76%] w-full object-cover object-top md:h-full md:object-[50%_24%]" />
-        </picture>
+      <section className="on-dark relative isolate flex min-h-[35rem] items-end overflow-hidden bg-pine-deep text-white md:min-h-[clamp(27rem,calc(100svh-13rem),44rem)]">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/campus-1200.webp" srcSet="/campus-640.webp 640w, /campus-1200.webp 1200w, /campus-2400.webp 2400w" sizes="max(100vw, 150vh)" alt="" fetchPriority="high" className="absolute inset-0 -z-20 size-full object-cover object-[50%_40%]" />
         <div className="absolute inset-0 -z-10 bg-linear-to-t from-pine-deep from-26% via-pine-deep/70 via-42% to-transparent to-66% md:from-4% md:via-pine-deep/80 md:via-26% md:to-68%" />
         <div className="wrap flex flex-wrap items-end justify-between gap-x-12 gap-y-6 pt-64 pb-8 lg:pb-11">
           <div>

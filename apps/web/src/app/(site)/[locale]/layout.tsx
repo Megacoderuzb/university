@@ -4,7 +4,6 @@ import { connection } from 'next/server';
 import type { ReactNode } from 'react';
 import '../../globals.css';
 import { AccessRestore } from '@/components/access';
-import { Cursor } from '@/components/cursor';
 import { Footer } from '@/components/footer';
 import { Header } from '@/components/header';
 import { Reader } from '@/components/reader';
@@ -33,12 +32,12 @@ export default async function Layout({ children, params }: P) {
       <body>
         <AccessRestore />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ '@context': 'https://schema.org', '@type': 'CollegeOrUniversity', name: d.uni, alternateName: d.short, url: process.env.SITE_URL, logo: `${process.env.SITE_URL ?? ''}/logo.webp`, foundingDate: '1949', telephone: s.settings.hotline.phone, email: s.settings.emails[0], address: s.settings.buildings[0]?.address[l] ?? s.settings.buildings[0]?.address.uz, sameAs: Object.values(s.settings.social) }).replace(/</g, '\\u003c') }} />
+        <svg width="0" height="0" aria-hidden className="absolute"><clipPath id="ravoq" clipPathUnits="objectBoundingBox"><path d="M0 1V.577C0 .3 .2526 .2 .5 .004 .7474 .2 1 .3 1 .577V1Z" /></clipPath></svg>
         <a href="#main" className="sr-only z-50 bg-mint p-3 text-pine-deep focus:not-sr-only focus:fixed focus:top-2 focus:left-2">{d.skip}</a>
         <Header l={l} d={d} menu={s.menu} hotline={s.settings.hotline} />
         <main id="main" tabIndex={-1} className="outline-none">{children}</main>
         <Footer l={l} d={d} s={s.settings} />
         <Reader d={d} />
-        <Cursor />
       </body>
     </html>
   );

@@ -1,0 +1,76 @@
+'use client';
+import { ArrowUpRight, RotateCcw, Search } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { simple } from '@/lib/find';
+import { plural, type Dict, type Locale } from '@/lib/i18n';
+import { FEE_YEAR, YEAR, type Seats, type Subject } from '@/lib/intake';
+import { fill, money, type PageText } from '@/lib/page-text';
+import type { Form, Track } from '@/lib/tracks';
+
+type D = Pick<Dict, 'bachelor' | 'master' | 'day' | 'evening' | 'external' | 'nothing' | 'tongue'>;
+type T = Pick<PageText, 'any' | 'clear' | 'showMore' | 'subject' | 'finder'>;
+const SIZE = 9;
+const sum = (s?: Seats) => (s ? s[0] + s[1] : 0);
+
+/** O'rinlar: o'zbek va rus guruhlari bitta chiziqda, uzunligi ulushiga teng */
+function Bar({ s, t }: { s: Seats; t: T['finder'] }) {
+  const all = sum(s);
+  return <span className="mt-1.5 flex h-1.5 overflow-hidden rounded-full bg-line" title={`${t.uzbek}: ${s[0]}, ${t.russian}: ${s[1]}`}><span className="bg-link" style={{ width: `${(s[0] / all) * 100}%` }} /></span>;
+}
+
+function Card({ x, t, d }: { x: Track; t: T; d: D }) {
+  const f = t.finder, i = x.intake, rows = i ? ([[d.day, i.day], [d.evening, i.evening], [f.angren, i.angren]] as const).filter((r): r is [string, Seats] => !!r[1]) : [];
+  const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+  return (
+    <li className="flex flex-col rounded-2xl border border-line bg-paper">
+      <div className="flex-1 p-5 sm:p-6">
+        <p className="flex items-baseline justify-between gap-4 text-sm text-muted"><span>{d[x.level]}</span><span className="tabular-nums">{x.code}</span></p>
+        <h3 className="mt-3 font-display text-[1.625rem] leading-[1.15] font-normal text-pretty">{x.part || x.field}</h3>
+        {x.part && <p className="mt-1.5 leading-snug text-muted">{x.field}</p>}
+        {!i && <p className="mt-4 flex flex-wrap gap-2">{x.forms.map((k) => <span key={k} className="rounded-full bg-leaf px-3 py-1 text-sm text-pine">{cap(d[k])}</span>)}</p>}
+        {i && (
+          <dl className="mt-5 space-y-4 border-t border-line pt-4 text-[0.9375rem]">
+            <div><dt className="text-sm text-muted">{f.exam}</dt><dd className="mt-1.5 space-y-1">{i.exam.map((s, n) => <span key={n} className="flex items-center gap-2.5"><span aria-hidden className="grid size-6 shrink-0 place-items-center rounded-full bg-leaf text-xs font-semibold text-pine">{n + 1}</span>{t.subject[s]}</span>)}</dd></div>
+            <div><dt className="text-sm text-muted">{f.quota}, {YEAR}</dt><dd className="mt-1.5 space-y-2.5">{rows.map(([name, s]) => <span key={name} className="block"><span className="flex justify-between gap-3"><span>{cap(name)}</span><span className="font-semibold tabular-nums">{money(sum(s))}</span></span><Bar s={s} t={f} /></span>)}</dd></div>
+            <div className="flex flex-wrap items-baseline justify-between gap-x-3"><dt className="text-sm text-muted">{f.fee}, {FEE_YEAR}</dt><dd className="font-semibold tabular-nums">{fill(f.from, { sum: money(i.fee.without) })}</dd></div>
+          </dl>
+        )}
+      </div>
+      {x.files.length > 0 && <p className="flex flex-wrap gap-x-5 border-t border-line px-5 py-2 sm:px-6">{x.files.map(([n, u]) => <a key={n} href={u} target="_blank" rel="noopener noreferrer" aria-label={`${n}: ${x.field} ${x.part}`} className="tlink inline-flex min-h-11 items-center gap-1 text-[0.9375rem]">{n}<ArrowUpRight size={16} aria-hidden /></a>)}</p>}
+    </li>
+  );
+}
+
+/** Dastur tanlash: til, bosqich, shakl va fan bo'yicha saralanadigan kartalar. `admission`: faqat shu yilgi qabul, fan bo'yicha ham saralanadi */
+export function Finder({ tracks, t, d, l, lang = '', admission }: { tracks: Track[]; t: T; d: D; l: Locale; lang?: string; admission?: boolean }) {
+  const start = { q: '', lang, form: '', level: '', subject: '' }, [on, setOn] = useState(start), [shown, setShown] = useState(SIZE);
+  const set = (x: Partial<typeof start>) => { setOn({ ...on, ...x }); setShown(SIZE); };
+  const langs = [...new Set(tracks.map((x) => x.lang).filter(Boolean))], other = tracks.some((x) => !x.lang);
+  const forms = (['day', 'evening', 'external'] as Form[]).filter((f) => tracks.some((x) => x.forms.includes(f))), subjects = [...new Set(tracks.flatMap((x) => x.intake?.exam ?? []))] as Subject[];
+  const list = useMemo(() => {
+    const words = simple(on.q).split(' ').filter(Boolean);
+    const has = (x: Track) => (admission && x.intake ? (on.form === 'evening' ? !!x.intake.evening : on.form !== 'external') : !on.form || x.forms.includes(on.form as Form));
+    return tracks.filter((x) => (!on.lang || x.lang === (on.lang === 'x' ? '' : on.lang)) && (!on.level || x.level === on.level) && has(x) && (!on.subject || x.intake?.exam.includes(on.subject as Subject)) && words.every((w) => simple(`${x.field} ${x.part} ${x.code}`).includes(w)));
+  }, [on, tracks, admission]);
+  const pick = (name: string, key: keyof typeof start, items: [string, string][]) => (
+    <label key={key}><span className="label">{name}</span><select value={on[key]} onChange={(e) => set({ [key]: e.target.value })} className="field"><option value="">{t.any}</option>{items.map(([v, n]) => <option key={v} value={v}>{n}</option>)}</select></label>
+  );
+  const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1), n = list.length;
+  return (
+    <div>
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,8.25rem),1fr))] items-end gap-4 rounded-2xl bg-mist p-4 sm:p-6">
+        <label className="max-lg:col-span-full"><span className="label">{t.finder.name}</span><span className="relative block"><input type="search" value={on.q} onChange={(e) => set({ q: e.target.value })} maxLength={80} className="field pr-11" /><Search size={19} aria-hidden className="pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 text-link" /></span></label>
+        {pick(t.finder.lang, 'lang', [...langs.map((x): [string, string] => [x, cap(d.tongue[x as keyof typeof d.tongue])]), ...(other ? [['x', t.finder.noLang] as [string, string]] : [])])}
+        {!admission && new Set(tracks.map((x) => x.level)).size > 1 && pick(t.finder.level, 'level', [['bachelor', d.bachelor], ['master', d.master]])}
+        {pick(t.finder.form, 'form', forms.filter((f) => !admission || f !== 'external').map((f) => [f, cap(d[f])]))}
+        {admission && pick(t.finder.subject, 'subject', subjects.map((s) => [s, t.subject[s]]))}
+      </div>
+      <div className="mt-6 flex min-h-11 flex-wrap items-center justify-between gap-x-6">
+        <p role="status" className="text-muted">{n ? `${n}${l === 'cn' ? '' : ' '}${plural(l, n, t.finder.found)}` : d.nothing}</p>
+        {Object.values(on).some(Boolean) && <button type="button" onClick={() => set({ q: '', lang: '', form: '', level: '', subject: '' })} className="tlink inline-flex min-h-11 items-center gap-2"><RotateCcw size={16} aria-hidden />{t.clear}</button>}
+      </div>
+      <ul className="mt-3 grid grid-cols-[repeat(auto-fill,minmax(min(100%,19rem),1fr))] gap-4 sm:gap-5">{list.slice(0, shown).map((x) => <Card key={x.id} x={x} t={t} d={d} />)}</ul>
+      {n > shown && <p className="mt-7 text-center"><button type="button" onClick={() => setShown(n)} className="btn-main">{t.showMore}: {n - shown}</button></p>}
+    </div>
+  );
+}

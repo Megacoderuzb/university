@@ -25,7 +25,7 @@ export default async function Reception({ params }: LP) {
   const tel = h.phone.replace(/[^+\d]/g, '');
   return (
     <>
-      <PageHead l={l} d={d} title={t.title} crumbs={[{ name: t.title }]} plain><p className="mt-4 max-w-[60ch] text-lg text-pretty text-muted">{t.intro}</p></PageHead>
+      <PageHead l={l} d={d} title={t.title} crumbs={[{ name: t.title }]} lead={t.intro} shot="hujjat" plain />
       <AppealDesk l={l} t={t} bot={d.bot} officials={people}>
         <section aria-labelledby="yol">
           <h2 id="yol" className="font-sans text-lg leading-snug font-semibold">{t.how}</h2>

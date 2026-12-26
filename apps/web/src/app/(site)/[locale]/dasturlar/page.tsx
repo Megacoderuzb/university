@@ -1,55 +1,43 @@
-import { ArrowRight } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { OpenAll } from '@/components/open-all';
-import { Courses, TongueTable } from '@/components/programs';
-import { PageHead } from '@/components/ui';
+import { finderWords } from '@/components/admission-data';
+import { Finder } from '@/components/finder';
+import { Subpages } from '@/components/subpages';
+import { Facts, PageHead } from '@/components/ui';
 import { api, loc, pickPages, str, tree, type Faculty, type LP, type Program } from '@/lib/api';
 import { dict, href, plural } from '@/lib/i18n';
-import { courses, TONGUES } from '@/lib/tongues';
+import { pageText } from '@/lib/page-text';
+import { TONGUES, units } from '@/lib/tongues';
+import { tracks } from '@/lib/tracks';
 
 export const generateMetadata = async ({ params }: LP): Promise<Metadata> => ({ title: dict(loc((await params).locale)).programs });
 
 const NEXT = ['qabul-20262027', 'qabul-kvotasi-intro', 'toelov-kontrakt-miqdori', 'talim-grantlar-soni'];
 
 export default async function Programs({ params, searchParams }: LP) {
-  const l = loc((await params).locale), d = dict(l), open = str((await searchParams).language);
+  const l = loc((await params).locale), d = dict(l), t = pageText(l), asked = str((await searchParams).language);
   const [programs, faculties, pages] = await Promise.all([api<Program[]>('/programs', l), api<Faculty[]>('/faculties', l), tree(l)]);
-  const all = courses(programs), known = new Set(TONGUES.map((t) => t.code)), other = all.filter((c) => !known.has(c.language ?? '')), next = pickPages(pages, NEXT);
-  const levels = (['bachelor', 'master'] as const).map((lv) => ({ lv, n: all.filter((c) => c.level === lv).length })).filter((x) => x.n);
+  const all = tracks(programs, l, d), langs = TONGUES.filter((x) => all.some((y) => y.lang === x.code)), next = pickPages(pages, NEXT), n = (lv: Program['level']) => all.filter((x) => x.level === lv).length;
+  const taught = langs.map((x) => ({ code: x.code, list: units(x, faculties) })).filter((x) => x.list.length);
+  const lang = langs.some((x) => x.code === asked) ? asked : '';
   return (
     <>
-      <PageHead l={l} d={d} title={d.programs} crumbs={[{ name: d.programs }]}>
-        <p className="mt-4 text-lg text-muted">{all.length}{l === 'cn' ? '' : ' '}{plural(l, all.length, d.count.programs)}{l === 'cn' ? '：' : ': '}{levels.map((x) => `${d[x.lv].toLowerCase()} ${x.n}`).join(l === 'cn' ? '，' : ', ')}</p>
+      <PageHead l={l} d={d} big title={d.programs} crumbs={[{ name: d.programs }]} shot="talim" lead={t.finder.allLead}>
+        {all.length > 0 && <Facts list={[[String(langs.length), plural(l, langs.length, d.count.langs)], [String(n('bachelor')), d.bachelor], [String(n('master')), d.master]]} />}
       </PageHead>
-      {all.length === 0 && <p className="wrap pt-12">{d.empty}</p>}
-      {all.length > other.length && (
-        <section className="wrap pt-12 lg:pt-18">
-          <div className="mb-7 flex flex-wrap items-end justify-between gap-x-10 gap-y-5 lg:mb-9">
-            <div className="max-w-[44rem]"><h2 className="h-sec text-balance">{d.byTongue}</h2><p className="mt-3 text-muted">{d.byTongueHint}</p></div>
-            <OpenAll d={d} list="tillar" />
-          </div>
-          <TongueTable id="tillar" l={l} d={d} programs={programs} faculties={faculties} open={open} />
-        </section>
-      )}
-      {other.length > 0 && (
-        <section className="wrap @container pt-18 lg:pt-26">
-          <div className="split">
-            <h2 className="h-sec">{d.otherFields}</h2>
-            <div className="space-y-9">
-              {levels.filter((x) => other.some((c) => c.level === x.lv)).map(({ lv }) => <div key={lv}><h3 className="border-b border-line pb-2 font-semibold text-link">{d[lv]}</h3><Courses d={d} list={other.filter((c) => c.level === lv)} /></div>)}
-            </div>
-          </div>
-        </section>
-      )}
-      {next.length > 0 && (
-        <section className="wrap @container pt-18 lg:pt-26">
-          <h2 className="h-sec mb-7">{d.onAdmission}</h2>
-          <ul className="grid gap-4 @min-[34rem]:grid-cols-2 @min-[64rem]:grid-cols-4">
-            {next.map((x) => <li key={x.to}><Link href={href(l, x.to)} className="card-link group flex h-full items-start justify-between gap-4 rounded-xl bg-mist p-5 text-lg leading-snug font-semibold text-pretty transition-colors duration-150 hover:bg-press sm:p-6">{x.title}<ArrowRight size={20} aria-hidden className="go mt-0.5" /></Link></li>)}
-          </ul>
-        </section>
-      )}
+      <div className="wrap space-y-18 pt-10 lg:space-y-24 lg:pt-14">
+        {/* Til havolasi bilan kirilsa, tanlov shu tilda ochiladi: kalit sahifa almashganda holatni yangilaydi */}
+        {all.length === 0 ? <p>{d.empty}</p> : <Finder key={lang} tracks={all} lang={lang} {...finderWords(l, d)} />}
+        {taught.length > 0 && (
+          <section>
+            <h2 className="h-sec mb-7">{d.taughtBy}</h2>
+            <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-4">
+              {taught.map((x) => <li key={x.code} className="rounded-2xl bg-mist p-5 sm:p-6"><h3 className="font-display text-2xl leading-tight font-normal first-letter:uppercase">{d.tongue[x.code]}</h3><ul className="mt-3">{x.list.map((u) => <li key={u.to}><Link href={href(l, u.to)} className="tlink block py-1.5 leading-snug">{u.name}</Link></li>)}</ul></li>)}
+            </ul>
+          </section>
+        )}
+        <Subpages d={d} title={d.onAdmission} list={next.map((x) => ({ title: x.title, to: href(l, x.to) }))} />
+      </div>
     </>
   );
 }

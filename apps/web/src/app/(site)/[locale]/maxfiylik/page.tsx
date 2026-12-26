@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import { Band, PageHead } from '@/components/ui';
+import { PageHead } from '@/components/ui';
+import { Cookie, FileText, Lock, Target, UserCheck } from 'lucide-react';
 import { loc, type LP } from '@/lib/api';
 import { dict, type Locale } from '@/lib/i18n';
 
@@ -37,6 +38,7 @@ const TEXT: Record<Locale, [string, string][]> = {
   ],
 };
 
+const ICONS = [FileText, Target, Lock, Cookie, UserCheck];
 /** Matndagi pochta manzili bosiladigan bo'ladi */
 const linkMail = (t: string) => t.split(/([\w.]+@[\w.]+\w)/).map((x, i) => (i % 2 ? <a key={i} href={`mailto:${x}`}>{x}</a> : x));
 
@@ -44,8 +46,10 @@ export default async function Privacy({ params }: LP) {
   const l = loc((await params).locale), d = dict(l);
   return (
     <>
-      <PageHead l={l} d={d} title={d.privacy} crumbs={[{ name: d.privacy }]} />
-      <div className="wrap space-y-10 pt-10 lg:pt-14">{TEXT[l].map(([h, p], i) => <Band key={h} id={`q${i + 1}`} name={h}><div className="prose"><p>{linkMail(p)}</p></div></Band>)}</div>
+      <PageHead l={l} d={d} title={d.privacy} crumbs={[{ name: d.privacy }]} shot="hujjat" />
+      <div className="wrap grid gap-5 pt-10 md:grid-cols-2 lg:pt-14">
+        {TEXT[l].map(([h, p], i) => { const Icon = ICONS[i]!; return <section key={h} className="rounded-2xl bg-mist p-6 first:md:col-span-2 sm:p-8"><span aria-hidden className="grid size-12 place-items-center rounded-xl bg-leaf text-pine"><Icon size={22} strokeWidth={1.75} /></span><h2 className="mt-5 text-2xl leading-tight">{h}</h2><div className="prose mt-3"><p>{linkMail(p)}</p></div></section>; })}
+      </div>
     </>
   );
 }

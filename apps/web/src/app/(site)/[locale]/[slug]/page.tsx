@@ -1,19 +1,23 @@
+import { ArrowRight, ChevronDown } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 import { notFound, permanentRedirect, redirect } from 'next/navigation';
 import { AdmissionHelp } from '@/components/admission';
-import { goalOf, GoalStrip } from '@/components/goal';
+import { GoalArch, goalOf, GoalStrip } from '@/components/goal';
 import { DocList } from '@/components/docs';
-import { Filter } from '@/components/filter';
-import { Fields } from '@/components/programs';
+import { SideNav } from '@/components/side';
+import { special } from '@/components/special';
 import { childRow, Steps, Subpages, type Row } from '@/components/subpages';
-import { Directory, Lead, Team } from '@/components/team';
+import { Directory, Lead, People, Team } from '@/components/team';
 import { hasToc, read, Text, TocSide, TocTop } from '@/components/text';
-import { PageHead, Photo } from '@/components/ui';
-import { api, loc, pickPages, site, tree, type LP, type Page, type Program } from '@/lib/api';
-import { date, dict, href, type Dict, type Locale } from '@/lib/i18n';
+import { Facts, PageHead } from '@/components/ui';
+import { api, loc, pickPages, site, tree, type LP, type Page } from '@/lib/api';
+import { date, dict, href, plural, type Dict, type Locale } from '@/lib/i18n';
+import { pageText } from '@/lib/page-text';
 import { links } from '@/lib/prose';
-import { PROGRAM_PAGES, ROUTES } from '@/lib/routes';
+import { ROUTES } from '@/lib/routes';
+import { shotOf } from '@/lib/shots';
 
 type P = LP<{ slug: string }>;
 const load = async (params: P['params']) => {
@@ -51,76 +55,76 @@ async function sorted(refs: { title: string; url: string }[], l: Locale) {
   return { rows, files: refs.filter((x) => !inner.includes(x)) };
 }
 
-/** Xodimlar soniga qarab: telefon daftari, rahbar va jamoasi yoki qidiruvli ro'yxat */
-function People({ p, l, d }: { p: Page; l: Locale; d: Dict }) {
+/** Xodimlar soniga qarab: bo'limlar kartalari, rahbar va jamoasi yoki qidiruvli ro'yxat. Jamoa katta bo'lsa, `late` matndan keyin chiqadi */
+function staff(p: Page, l: Locale, d: Dict): { top?: ReactNode; late?: ReactNode } {
   const [first, ...rest] = p.staff;
-  if (!first) return null;
-  if (isDirectory(p)) return <Directory list={p.staff} l={l} d={d} />;
-  if (p.staff.length > 40) {
-    return (
-      <Filter label={d.findName} none={d.nothing}>
-        <ul className="grid gap-x-8 gap-y-1 sm:cols-3">
-          {p.staff.map((s, i) => (
-            <li key={i} className="relative -mx-2 flex items-center gap-3.5 rounded-md p-2 transition-colors duration-150 has-[a]:hover:bg-tint">
-              <Photo src={s.photo} />
-              <div className="min-w-0 leading-snug">{s.href ? <Link href={href(l, s.href)} className="font-medium after:absolute after:inset-0 hover:text-link">{s.name}</Link> : <span className="font-medium">{s.name}</span>}{s.role && <p className="text-sm text-muted">{s.role}</p>}</div>
-            </li>
-          ))}
-        </ul>
-      </Filter>
-    );
-  }
+  if (!first) return {};
+  if (isDirectory(p)) return { top: <Directory list={p.staff} l={l} d={d} /> };
+  if (p.staff.length > 40) return { top: <People list={p.staff} l={l} d={d} /> };
   const own = (s: Page['staff'][number]) => ({ ...s, href: s.href === `/${p.slug}` ? null : s.href });
-  return <div className="space-y-10"><Lead m={own(first)} l={l} d={d} big={p.slug === 'rektorat'} />{rest.length > 0 && <Team list={rest.map(own)} l={l} d={d} />}</div>;
+  const lead = <Lead m={own(first)} l={l} d={d} big={p.slug === 'rektorat'} />, team = rest.length > 0 && <Team list={rest.map(own)} l={l} d={d} />;
+  return rest.length > 4 && p.body ? { top: lead, late: <section><h2 className="h-sec mb-6">{d.people}</h2>{team}</section> } : { top: <div className="space-y-5">{lead}{team}</div> };
 }
 /** Kartalari boshqa bo'limlarga olib boradigan sahifa: «Bölimlar» */
 const isDirectory = (p: Page) => p.staff.filter((s) => s.unit).length > Math.max(5, p.staff.length / 2);
 
 export default async function ContentPage({ params }: P) {
   const { l, p } = await load(params);
-  const d = dict(l), { menu, settings } = await site(l), section = menu.find((m) => [m, ...m.groups].some((g) => g.key === p.sectionKey));
+  const d = dict(l), t = pageText(l), { menu, settings } = await site(l), section = menu.find((m) => [m, ...m.groups].some((g) => g.key === p.sectionKey));
   // Yon ro'yxat: ichki sahifada qo'shni sahifalar, menyudagi sahifada shu guruhning o'zi
   const up = p.trail.at(-1), group = section && [section, ...section.groups].find((g) => g.key === p.sectionKey);
   const side = up ? { title: up.title, to: `/${up.slug}`, items: p.siblings } : group && { title: group.title, to: '', items: group.items };
-  const goal = section?.key === 'sdg' ? goalOf(p.title) : null;
-  const near = !goal && side && side.items.length > 1 ? side : null, { list: refs, doc } = links(read(p.body, l, p.title)), help = section?.key === 'applicants' && settings.admission, aside = near || help || hasToc(doc);
-  const level = PROGRAM_PAGES[p.slug];
-  const [route, extra, programs] = await Promise.all([steps(p, l, d), sorted(refs, l), level ? api<Program[]>('/programs', l) : []]);
-  // Telefon daftarida yoki bosqichlarda bor sahifalar pastda takrorlanmaydi
+  const goal = section?.key === 'sdg' ? goalOf(p.title) : null, near = !goal && side && side.items.length > 1 ? side : null;
+  const { list: refs, doc } = links(read(p.body, l, p.title)), help = section?.key === 'applicants' && settings.admission;
+  const [route, extra, own] = await Promise.all([steps(p, l, d), sorted(refs, l), special({ p, l, d, doc, settings })]);
+  const people = staff(p, l, d), words = own.text === 'hide' ? null : doc, toc = words && own.text !== 'fold' && hasToc(words) ? words : null, aside = near || help || toc;
+  // Bo'limlar kartalarida yoki bosqichlarda bor sahifalar pastda takrorlanmaydi
   const directory = isDirectory(p), listed = new Set([...(directory ? p.staff.map((s) => s.href && href(l, s.href)) : []), ...(route ?? []).flatMap((s) => s.rows.map((r) => r.to))]);
   const kids = p.children.map((c) => childRow(c, l, d)), more = [...kids, ...extra.rows.filter((r) => !kids.some((k) => k.to === r.to))].filter((r) => !listed.has(r.to));
-  const text = doc.blocks.length > 0 && <div><TocTop doc={doc} d={d} /><Text doc={doc} d={d} untranslated={p.untranslated} /></div>;
-  const empty = !p.body && !p.documents.length && !p.staff.length && !p.children.length && !programs.length;
+  const text = words && words.blocks.length > 0 && <div>{toc && <TocTop doc={toc} d={d} />}<Text doc={words} d={d} untranslated={p.untranslated} short={own.text === 'short'} /></div>;
+  const files = [...extra.files, ...p.documents], bare = !text && !own.main && !more.length && !p.staff.length && !route;
+  const empty = bare && !files.length && !own.wide;
+  // Sarlavha ostida: sahifada nechta hujjat va ichki sahifa borligi
+  const n = (k: 'docs' | 'pages', x: number) => (x > 1 ? [`${x}${l === 'cn' ? '' : ' '}${plural(l, x, d.inside[k])}`] : []), sums = [...n('pages', p.children.length), ...n('docs', files.filter((x) => /\.(?:pdf|docx?|xlsx?|pptx?)(?:[?#]|$)/i.test(x.url)).length)].join(l === 'cn' ? '，' : ', ');
+  // Asosiy mazmuni keng ko'rinishning o'zi bo'lsa, u tepada turadi
+  const top = !!own.wide && (!text || own.text === 'fold') && !own.main && !route && !p.staff.length, wide = own.wide && <div className={`wrap space-y-18 lg:space-y-24 ${top ? 'pt-10 lg:pt-14' : 'pt-18 lg:pt-24'}`}>{own.wide}</div>;
+  const at = near ? near.items.findIndex((i) => i.slug === p.slug) : -1, next = near && at >= 0 ? near.items[at + 1] : undefined;
   return (
     <>
-      <PageHead l={l} d={d} title={goal?.name ?? p.title} crumbs={[...(section?.key === 'sdg' ? [{ name: d.sdg, to: '/brm' }] : section && !section.hidden ? [{ name: section.title }] : []), ...p.trail.map((x) => ({ name: x.title, to: `/${x.slug}` })), { name: p.title }]}>{goal && <GoalStrip items={group!.items} now={p.slug} l={l} d={d} />}</PageHead>
-      <div className={`wrap grid gap-x-14 gap-y-14 pt-10 lg:pt-14 ${aside ? 'lg:grid-cols-[minmax(0,1fr)_min(18.5rem,30%)]' : ''}`}>
-        <div className="min-w-0 space-y-12">
+      <PageHead l={l} d={d} title={goal?.name ?? p.title} lead={own.facts || goal ? undefined : sums} shot={goal ? undefined : shotOf(p.slug, section?.key)} big={!up && !goal} art={goal && <GoalArch g={goal} />}
+        crumbs={[...(section?.key === 'sdg' ? [{ name: d.sdg, to: '/brm' }] : section && !section.hidden ? [{ name: section.title }] : []), ...p.trail.map((x) => ({ name: x.title, to: `/${x.slug}` })), { name: p.title }]}>
+        {own.facts && <Facts list={own.facts} />}
+        {own.actions && <div className="mt-8 flex flex-wrap gap-3">{own.actions}</div>}
+        {goal && <GoalStrip items={group!.items} now={p.slug} l={l} d={d} />}
+      </PageHead>
+      {top && wide}
+      <div className={`wrap grid gap-x-14 gap-y-14 pt-10 lg:pt-14 ${aside ? 'lg:grid-cols-[minmax(0,1fr)_min(20rem,31%)]' : ''}`}>
+        <div className="min-w-0 space-y-14">
           {empty && <p className="text-muted">{d.empty}</p>}
-          <People p={p} l={l} d={d} />
-          {route ? <>{text}<Steps list={route} d={d} /><Subpages list={more} d={d} title={d.otherPages} /></> : (
+          {people.top}
+          {own.main}
+          {route ? <>{text && <div className="rounded-2xl bg-leaf px-5 py-4 sm:px-7 sm:py-6">{text}</div>}<Steps list={route} d={d} /><Subpages list={more} d={d} title={d.otherPages} /></> : (
             <>
-              {level && <Fields programs={programs.filter((x) => x.level === level)} l={l} d={d} />}
-              <Subpages list={more} d={d} title={directory ? d.otherUnits : programs.length > 0 ? d.otherPages : undefined} />
-              {text}
+              <Subpages list={more} d={d} title={directory ? d.otherUnits : own.main || own.wide ? d.otherPages : undefined} />
+              {text && (own.text === 'fold' ? <details className="unfold group rounded-2xl bg-mist"><summary className="flex min-h-14 list-none items-center justify-between gap-4 px-5 py-3 font-semibold sm:px-6">{p.title}<ChevronDown size={20} aria-hidden className="shrink-0 text-link transition-transform duration-200 group-open:rotate-180" /></summary><div className="px-5 pb-6 sm:px-6">{text}</div></details> : text)}
             </>
           )}
-          <DocList docs={[...extra.files, ...p.documents]} d={d} />
-          <p className="text-sm text-muted">{d.updated}: {date(l, p.updatedAt)}</p>
+          {people.late}
+          <DocList docs={files} d={d} l={l} alone={bare && !own.wide} />
+          <p className="flex flex-wrap items-center justify-between gap-x-10 gap-y-4 border-t border-line pt-5">
+            <span className="text-sm text-muted">{d.updated}: {date(l, p.updatedAt)}</span>
+            {next && <Link href={href(l, next.url ?? `/${next.slug}`)} className="tlink group inline-flex min-h-11 items-center gap-2 text-right"><span><span className="block text-sm text-muted">{t.nextUp}</span><span className="font-semibold">{next.title}</span></span><ArrowRight size={18} aria-hidden className="go" /></Link>}
+          </p>
         </div>
         {aside && (
-          <div className="flex flex-col gap-y-10">
-            {near && (
-              <nav aria-label={near.title} className="no-print">
-                <h2 className="mb-3 font-sans leading-snug font-semibold">{near.to ? <Link href={href(l, near.to)} className="qlink hover:text-link">{near.title}</Link> : near.title}</h2>
-                <ul className="border-l border-line text-[0.95rem]">{near.items.map((i) => <li key={i.slug}><Link href={href(l, i.url ?? `/${i.slug}`)} aria-current={i.slug === p.slug ? 'page' : undefined} className="side-link">{i.title}</Link></li>)}</ul>
-              </nav>
-            )}
+          <div className="flex flex-col gap-y-6">
             {help && <div className="max-lg:order-first"><AdmissionHelp a={help} l={l} d={d} /></div>}
-            <TocSide doc={doc} d={d} />
+            {near && <SideNav title={near.title} to={near.to && href(l, near.to)} items={near.items.map((i) => ({ title: i.title, to: href(l, i.url ?? `/${i.slug}`), on: i.slug === p.slug }))} />}
+            {toc && <TocSide doc={toc} d={d} />}
           </div>
         )}
       </div>
+      {!top && wide}
     </>
   );
 }

@@ -97,7 +97,7 @@ export function Team({ list, l, d }: { list: Mate[]; l: Locale; d: Dict }) {
 /** Uzun ro'yxat: qidiruvli kartalar */
 export function People({ list, l, d }: { list: Mate[]; l: Locale; d: Dict }) {
   return (
-    <Filter label={d.findName} none={d.nothing}>
+    <Filter label={d.findName} none={d.nothing} more={list.length > 24 ? `${d.all} (${list.length})` : undefined}>
       <ul className={PEOPLE}>
         {list.map((s, i) => (
           <li key={i} className={`relative flex items-center gap-4 p-3 leading-snug ${s.href ? 'card-link rounded-2xl' : 'rounded-2xl border border-line'}`}>

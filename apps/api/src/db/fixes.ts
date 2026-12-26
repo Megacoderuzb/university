@@ -4,7 +4,7 @@ import { CN_CHAIRS, CN_FACULTIES, CN_PAGES } from './cn-names.js';
 import type { connect } from './connect.js';
 import { docTitle } from './doc-titles.js';
 import { redesign } from './redesign.js';
-import { chairs, faculties, pages, settings, type I18n } from './schema.js';
+import { chairs, faculties, pages, posts, settings, type I18n } from './schema.js';
 import { latin, tidy } from './tidy.js';
 
 /** Eski saytda ham matni bo'lmagan menyu sahifalari. O'chirilmaydi, qoralamaga olinadi: matn kelsa, admin panelda qayta yoqiladi. */
@@ -75,12 +75,34 @@ async function docNames(tx: Tx) {
   }
 }
 
+/** Boshqa saytlardagi o'lik havolalar: manzili ko'chganlari yangisiga ulanadi, ochilmaydiganlari oddiy matn bo'ladi */
+export const alive = (html: string) => html
+  .replace(/https:\/\/anjumanlar\.uz\/conference\/\d+/g, 'https://anjumanlar.uz/conferences')
+  .replace(/https?:\/\/ish3\.mehnat\.uz\//g, 'https://ish.mehnat.uz/')
+  .replace(/http:\/\/<\/strong>(?=<a href="http:\/\/www\.daraja\.)/g, '</strong>')
+  .replace(/(?:http:\/\/)?www\.daraja\.ilmiy\.uz/g, (x) => (x.startsWith('http') ? 'https://' : '') + 'daraja.ilmiy.uz')
+  .replace(/(?:<a [^>]*>)?https:\/\/OTT\.mehnat\.uz(?:<\/a>)?/g, 'OTT.mehnat.uz')
+  .replace(/ *<u>C<\/u><a href="http:\/\/admin\.uzswlu\.uz\/[^>]*>.*?<\/a>/g, '');
+
+const STATEMENT: I18n = { ru: 'Официальное заявление', en: 'Official statement', cn: '官方声明' };
+async function links(tx: Tx) {
+  for (const p of await tx.select({ id: pages.id, body: pages.body }).from(pages)) {
+    const body: I18n = Object.fromEntries(Object.entries(p.body).map(([l, t]) => [l, alive(t)]));
+    if (!same(body, p.body)) await tx.update(pages).set({ body, updatedAt: sql`${pages.updatedAt}` }).where(eq(pages.id, p.id));
+  }
+  for (const p of await tx.select({ id: posts.id, title: posts.title, body: posts.body }).from(posts)) {
+    const title = { ...STATEMENT, ...p.title };
+    if (p.title.uz === 'Rasmiy munosabat' && !same(title, p.title)) await tx.update(posts).set({ title, search: searchText(title, p.body), updatedAt: sql`${posts.updatedAt}` }).where(eq(posts.id, p.id));
+  }
+}
+
 const STEPS: [key: string, note: string, run: (tx: Tx) => Promise<void>][] = [
   ['_fix_1', 'bo‘sh sahifalar yashirildi, xitoycha nomlar yozildi', names],
   ['_fix_2', 'menyu guruhlandi, sarlavhalar tuzatildi, tadbir suratlari qo‘shildi', redesign],
   ['_fix_3', 'ism va sarlavhalar oddiy yozuvga o‘tdi, bo‘sh sahifalar yashirildi', tidy],
   ['_fix_4', 'lotincha so‘zlardagi kirill harflari tuzatildi', letters],
   ['_fix_5', 'hujjat nomlari o‘zbekchalashtirildi va xatolari tuzatildi', docNames],
+  ['_fix_6', 'boshqa saytlardagi o‘lik havolalar tuzatildi', links],
 ];
 
 /** Bir martalik tuzatishlar. Bazada belgisi qoladi: qayta ishga tushganda admin paneldagi keyingi o'zgarishlarga tegmaydi. Bajarilganlari qaytadi. */

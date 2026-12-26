@@ -288,7 +288,7 @@ test('bir martalik tuzatish: bo‘sh sahifa yashiriladi, soxta xitoycha nom alma
   await db.insert(s.pages).values([
     { slug: 'psixologik-xizmat', title: t('Psixologik xizmat'), body: { uz: '<p><a href="https://buxdu.uz/19/99-otm/" target="_blank"><strong>Xizmat turlari:</strong></a></p>' }, documents: [pdf({ uz: 'ИТИЛ' }), pdf({ uz: 'Fubol', en: 'Football' })] },
   ]);
-  assert.equal((await applyFixes(db)).length, 5);
+  assert.equal((await applyFixes(db)).length, 6);
   const office = (await db.select().from(s.settings)).find((x) => x.key === 'admission');
   assert.equal((office!.value as { lines: { ext: string }[] }).lines[0]!.ext, '1029, 1030');
   const got = Object.fromEntries((await db.select().from(s.pages)).map((p) => [p.slug, p]));

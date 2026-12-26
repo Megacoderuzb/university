@@ -12,10 +12,15 @@ type T = Pick<PageText, 'any' | 'clear' | 'showMore' | 'subject' | 'finder'>;
 const SIZE = 9;
 const sum = (s?: Seats) => (s ? s[0] + s[1] : 0);
 
-/** O'rinlar: o'zbek va rus guruhlari bitta chiziqda, uzunligi ulushiga teng */
+/** O'rinlar o'zbek va rus guruhlariga bo'lingan: chiziq ulushini, ostidagi yozuv sonini ko'rsatadi */
 function Bar({ s, t }: { s: Seats; t: T['finder'] }) {
-  const all = sum(s);
-  return <span className="mt-1.5 flex h-1.5 overflow-hidden rounded-full bg-line" title={`${t.uzbek}: ${s[0]}, ${t.russian}: ${s[1]}`}><span className="bg-link" style={{ width: `${(s[0] / all) * 100}%` }} /></span>;
+  const parts = ([[t.uzbek, s[0], 'bg-link'], [t.russian, s[1], 'bg-mint']] as const).filter(([, n]) => n);
+  return (
+    <>
+      <span aria-hidden className="mt-1.5 flex h-1.5 gap-0.5 overflow-hidden rounded-full">{parts.map(([name, n, c]) => <span key={name} className={c} style={{ width: `${(n / sum(s)) * 100}%` }} />)}</span>
+      <span className="mt-1.5 flex flex-wrap gap-x-4 text-sm text-muted">{parts.map(([name, n, c]) => <span key={name} className="inline-flex items-center gap-1.5"><span aria-hidden className={`size-2 rounded-full ${c}`} />{name}{parts.length > 1 && <span className="tabular-nums">{money(n)}</span>}</span>)}</span>
+    </>
+  );
 }
 
 function Card({ x, t, d }: { x: Track; t: T; d: D }) {

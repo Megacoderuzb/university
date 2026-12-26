@@ -148,7 +148,7 @@ export function PersonCard({ m, l }: { m: Member & { unit?: string }; l: Locale 
         <Link href={href(l, `/teacher/${m.id}`)} className="block font-semibold text-pretty after:absolute after:inset-0 after:rounded-2xl">{m.name}</Link>
         {post && <p className="mt-1 text-sm text-muted">{post}</p>}
         {m.unit && <p className="mt-0.5 line-clamp-2 text-sm text-muted">{m.unit}</p>}
-        {m.email && <a href={`mailto:${m.email}`} className="qlink relative mt-0.5 block truncate py-0.5 text-sm text-link">{m.email}</a>}
+        {m.email && <a href={`mailto:${m.email}`} className="qlink relative mt-0.5 block py-0.5 text-sm leading-snug text-link wrap-anywhere"><Email>{m.email}</Email></a>}
       </div>
     </li>
   );
@@ -166,3 +166,6 @@ export function Pager({ page, total, size, d, make }: { page: number; total: num
     </nav>
   );
 }
+
+/** Uzun manzil sig'masa, harf o'rtasidan emas, @ oldidan bo'linadi */
+export const Email = ({ children }: { children: string }) => { const at = children.indexOf('@'); return at < 1 ? children : <>{children.slice(0, at)}<wbr />{children.slice(at)}</>; };

@@ -45,13 +45,13 @@ export function GoalTiles({ items, l }: { items: MenuItem[]; l: Locale }) {
 export const GoalArch = ({ g }: { g: NonNullable<ReturnType<typeof goalOf>> }) => <div aria-hidden style={g.style} className="arch mx-auto grid aspect-[380/300] w-80 place-items-center pt-10 font-display text-[9.5rem] leading-none tabular-nums">{g.n}</div>;
 
 /** Maqsad sahifasining tepasida: qo'shni maqsadlarga o'tish */
-export function GoalStrip({ items, now, l, d }: { items: MenuItem[]; now: string; l: Locale; d: Dict }) {
+export function GoalStrip({ items, now, here, l, d }: { items: MenuItem[]; now: number; here: string; l: Locale; d: Dict }) {
   return (
     <nav aria-label={d.sdg} className="no-print mt-8">
       <ul className="grid grid-cols-9 items-end gap-1 sm:grid-cols-[repeat(17,minmax(0,1fr))]">
         {items.map((i) => {
-          const g = goalOf(i.title), on = i.slug === now;
-          return g && <li key={i.slug}><Link href={href(l, i.url ?? `/${i.slug}`)} title={g.name} aria-label={`${g.n}. ${g.name}`} aria-current={on ? 'page' : undefined} style={g.style} className={`grid place-items-center rounded-[5px] tabular-nums transition-[height] duration-200 ${on ? 'h-14 font-display text-2xl' : 'h-10 text-sm font-semibold hover:h-12'}`}>{g.n}</Link></li>;
+          const g = goalOf(i.title), on = g?.n === now;
+          return g && <li key={i.slug}><Link href={href(l, i.url ?? `/${i.slug}`)} title={g.name} aria-label={`${g.n}. ${g.name}`} aria-current={on ? (i.slug === here ? 'page' : 'true') : undefined} style={g.style} className={`grid place-items-center rounded-[5px] tabular-nums transition-[height] duration-200 ${on ? 'h-14 font-display text-2xl' : 'h-10 text-sm font-semibold hover:h-12'}`}>{g.n}</Link></li>;
         })}
       </ul>
     </nav>

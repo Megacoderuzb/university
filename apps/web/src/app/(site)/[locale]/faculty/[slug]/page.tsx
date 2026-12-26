@@ -9,6 +9,7 @@ import { Face, PageHead } from '@/components/ui';
 import { api, loc, site, type FacultyFull, type LP, type Program } from '@/lib/api';
 import { dict, href, plural } from '@/lib/i18n';
 import { intro } from '@/lib/intro';
+import { without } from '@/lib/prose';
 import { facultyShot } from '@/lib/shots';
 import { courses, taughtAt } from '@/lib/tongues';
 
@@ -17,7 +18,7 @@ const load = async (params: P['params']) => { const { locale, slug } = await par
 export const generateMetadata = async ({ params }: P): Promise<Metadata> => ({ title: (await load(params)).f.name });
 
 export default async function FacultyPage({ params }: P) {
-  const { l, f } = await load(params), d = dict(l), text = read(f.body, l, f.name), { card, doc } = f.named ? intro(text) : { card: null, doc: text }, aside = f.staff.length > 0 || hasToc(doc);
+  const { l, f } = await load(params), d = dict(l), text = without(read(f.body, l, f.name), f.chairs.map((c) => c.name)), { card, doc } = f.named ? intro(text) : { card: null, doc: text }, aside = f.staff.length > 0 || hasToc(doc);
   // Sirtqi va keçki fakultetning kafedrasi yo'q: u shu shakldagi dasturlarni yuritadi
   const programs = /^sirtqi-/.test(f.slug) ? courses((await api<Program[]>('/programs', l)).filter((p) => p.form !== 'day')) : [];
   const { shot, building } = facultyShot(f.slug), src = building === undefined ? undefined : (await site(l)).settings.buildings[building]?.photo;

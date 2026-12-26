@@ -77,7 +77,9 @@ const level = (b: string) => Number(/^<h([2-4])\b/.exec(b)?.[1] ?? 0);
 const wordy = (t: string) => (t.match(/\p{L}/gu)?.length ?? 0) >= 3;
 /** Butunlay qalin yozilgan qisqa xatboshi, tartib raqami («1. ») oddiy yozilgan bo'lishi mumkin. Nuqta bilan tugagani gap, sarlavha emas */
 const bold = (b: string) => b.startsWith('<p>') && !/<(img|iframe|br)\b/.test(b) && /^(?:(?:\d+|[IVX]+)[.)])?$/.test(plain(b.replace(/<strong>[\s\S]*?<\/strong>/g, '')));
-const title = (b: string) => { const t = plain(b); return bold(b) && t.length <= 110 && wordy(t) && !/[.;,]$|@/.test(t); };
+/** Faqat havoladan iborat qator sarlavha emas, bosiladigan joy */
+const LINK = /^<p>\s*(?:<strong>\s*)?<a\b[^>]*>[^<]*<\/a>\s*(?:<\/strong>\s*)?<\/p>$/;
+const title = (b: string) => { const t = plain(b); return bold(b) && !LINK.test(b) && t.length <= 110 && wordy(t) && !/[.;,]$|@|__/.test(t); };
 const NOISE = /^(the|of|an?|at|and|no|about|general|information|va|haqida|umumiy|qisqaça|malumot|и|об?|общая|информация)$/;
 const words = (t: string) => [...new Set(t.toLowerCase().replace(/[’‘ʻʼ'`]/g, '').match(/[\p{L}\d]+/gu))].filter((w) => !NOISE.test(w));
 /** Sarlavha nomning takrorimi: «Ingliz tili birinçi fakulteti» va «Ingliz tili №1 fakulteti». Yangi gap qo'shilgani («… bölimi vazifalari») takror emas. */
@@ -96,6 +98,29 @@ const split = (b: string) => {
 
 const DASH = /^\s*(?:&nbsp;)?\s*[–—•▪·-]\s*(?=\S)/, COUNT = /^\s*(\d{1,2})[.)]\s+(?=\S)/;
 const even = (s: string) => [...s.matchAll(/<(\/?)(strong|em|u|a|span|sub|sup)\b/g)].reduce((n, m) => n + (m[1] ? -1 : 1), 0) === 0;
+/** Gap oxiri: «A. Navoiy», «prof. Karimov» kabi qisqartmalar gap oxiri emas */
+const SENTENCE = /(?<=[\p{Ll}\d)»”’"]{2}[.!?…]["»”)]?)(?<!(?<!\p{L})(?:prof|dots|akad|kand|filol|ped|dr|mr|mrs|st|vol|str|проф|доц|акад|канд|докт|филол|пед|им|ул|стр)\.)\s+(?=["«“(]?\p{Lu})/iu;
+const BR = /\s*<br\s*\/?>\s*/;
+/** Yaxlit uzun matn: <br> bilan ajratilgan qismlar alohida xatboshi bo'ladi, juda uzun xatboshi gaplar orasidan bo'linadi */
+function airy(b: string): string[] {
+  if (!b.startsWith('<p>') || /<(img|iframe)\b/.test(b)) return [b];
+  // Bir nechta qatorni qamragan qalin yozuv har bir qatorda o'zi yopiladi
+  const rows = b.slice(3, -4).replace(/<(strong|em)>([^<]*(?:<br\s*\/?>[^<]*)+)<\/\1>/g, (_, t: string, x: string) => x.split(BR).map((y) => (y.trim() ? `<${t}>${y}</${t}>` : '')).join('<br>')).split(BR).filter((x) => plain(x));
+  const parts = rows.length > 1 && rows.some((x) => plain(x).length > 200) && rows.every(even) ? rows : [b.slice(3, -4)];
+  return parts.flatMap((x) => {
+    const out: string[] = [];
+    if (plain(x).length > 900) for (const s of x.split(SENTENCE)) { const last = out.at(-1); if (last && (plain(last).length < 420 || !even(last))) out[out.length - 1] = `${last} ${s}`; else out.push(s); }
+    if (out.length > 1 && plain(out.at(-1)!).length < 160) out.splice(-2, 2, out.slice(-2).join(' '));
+    return out.length > 1 && out.every(even) ? out : [x];
+  }).map((x) => `<p>${x}</p>`);
+}
+/** Nuqtali vergul bilan tugagan ketma-ket qisqa xatboshilar: ro'yxat bandlari */
+const item = (b: string | undefined, end: RegExp) => !!b?.startsWith('<p>') && !/<(img|iframe|br)\b/.test(b) && plain(b).length < 400 && end.test(plain(b)) && !/^\p{L}\)/u.test(plain(b));
+/** Bandlar «34.», «35.» deb boshlansa, tartib raqami saqlanadi */
+const listed = (list: string[]) => {
+  const items = list.map((b) => b.slice(3, -4).replace(/^\s*[*–—•▪·-]\s*(?=\S)/, '')), nums = items.map((x) => Number(/^\s*(\d{1,3})\.\s*(?=\D)/.exec(x)?.[1])), run = nums.every((n, i) => n === nums[0]! + i);
+  return run ? `<ol${nums[0] === 1 ? '' : ` start="${nums[0]}" style="counter-reset:band ${nums[0]! - 1}"`}>${items.map((x) => `<li>${x.replace(/^\s*\d{1,3}\.\s*/, '')}</li>`).join('')}</ol>` : `<ul>${items.map((x) => `<li>${x}</li>`).join('')}</ul>`;
+};
 /** Tire yoki raqam bilan boshlangan ketma-ket qatorlar haqiqiy ro'yxatga aylanadi, bitta xatboshida <br> bilan yozilganlari ham */
 function lists(list: string[]): string[] {
   const lines = list.flatMap((b) => {
@@ -108,6 +133,14 @@ function lists(list: string[]): string[] {
     const run = (ok: (b: string, n: number) => boolean) => { let n = 0; while (i + n < lines.length && lines[i + n]!.startsWith('<p>') && ok(lines[i + n]!.slice(3), n)) n++; return n; };
     const dash = run((x) => DASH.test(x)), nums = run((x, n) => Number(COUNT.exec(x)?.[1]) === n + 1);
     const n = Math.max(dash, nums), re = dash >= nums ? DASH : COUNT;
+    let semi = 0;
+    while (item(lines[i + semi], /;$/)) semi++;
+    if (n < 2 && semi > 1) {
+      if (item(lines[i + semi], /[^:;]$/) && !title(lines[i + semi]!)) semi++;
+      out.push(listed(lines.slice(i, i + semi)));
+      i += semi;
+      continue;
+    }
     if (n < 2 || (re === COUNT && n < 3)) { out.push(lines[i++]!); continue; }
     const tag = re === DASH ? 'ul' : 'ol';
     out.push(`<${tag}>${lines.slice(i, i + n).map((b) => `<li>${b.slice(3, -4).replace(re, '')}</li>`).join('')}</${tag}>`);
@@ -145,11 +178,14 @@ function frames(list: string[], name: string): string[] {
 
 /** `names`: sahifa va universitet nomi. Matn shu nomlar bilan boshlansa, takrori chiqmaydi */
 export function prose(html: string, ...names: string[]): Doc {
-  let list = lists(frames(blocks(html).flatMap(table).flatMap(split), names[0] ?? '')).map(terms).map(flow);
+  // Manzilsiz havola va tagiga chizilgan yozuv bosiladigan joydek ko'rinadi; qavs ichidagi ortiqcha bo'shliq ham olinadi
+  const clean = html.replace(/<a\b(?![^>]*\shref=)[^>]*>([\s\S]*?)<\/a>/g, '$1').replace(/<\/?u>/g, '').replace(/\((?:\s|&nbsp;)+(?=\S)/g, '(').replace(/(?<=\S)(?:\s|&nbsp;)+\)/g, ')');
+  let list = lists(frames(blocks(clean).flatMap(table).flatMap(split).flatMap(airy), names[0] ?? '')).map(terms).map(flow);
   while (list[1] && (level(list[0]!) || title(list[0]!)) && repeats(plain(list[0]!), names)) list = list.slice(1);
   // Butun matn qalin bo'lsa, bu sarlavha emas, muallifning uslubi
-  const text = list.filter((b) => b.startsWith('<p>')), heads = text.filter(title).length;
-  const convert = heads > 0 && text.filter(bold).length <= text.length * 0.6;
+  const text = list.filter((b) => b.startsWith('<p>')), heads = text.filter(title).length, size = (all: string[]) => all.reduce((n, b) => n + plain(b).length, 0), loud = size(text.filter(bold)) > size(list) * 0.6;
+  const convert = heads > 0 && !loud;
+  if (loud && text.length > 3) list = list.map((b) => (bold(b) ? b.replace(/<\/?strong>/g, '') : b));
   const real = list.map(level).filter(Boolean);
   // Sarlavha qilib qo'yilgan butun xatboshi oddiy matnga qaytadi
   list = list.map((b) => { const t = plain(b); return level(b) && (t.length > 140 || (t.length > 90 && t.endsWith('.'))) ? `<p>${inner(b).replace(/<\/?strong>/g, '')}</p>` : b; });
@@ -167,6 +203,15 @@ export function prose(html: string, ...names: string[]): Doc {
     return `<h2 id="${id}">${body}</h2>`;
   });
   return { blocks: out, toc };
+}
+
+/** Matndagi ro'yxat `names`ni qaytarsa (masalan, kafedralar kartalar bo'lib chiqqan sahifada), sarlavhasi bilan tushib qoladi */
+export function without(doc: Doc, names: string[]): Doc {
+  const at = doc.blocks.findIndex((b) => { const items = /^<[uo]l\b/.test(b) ? b.split(/<li\b[^>]*>/).slice(1).map(plain) : []; return items.length > 1 && items.every((x) => x.length < 120 && names.some((n) => repeats(x, [n]))); });
+  if (at < 0) return doc;
+  const before = doc.blocks[at - 1] ?? '', next = doc.blocks[at + 1], lead = (level(before) && (!next || level(next))) || (before.startsWith('<p>') && /:$/.test(plain(before)) && plain(before).length < 160);
+  const from = lead ? at - 1 : at, id = lead && /^<h2 id="([^"]+)"/.exec(before)?.[1];
+  return { blocks: doc.blocks.filter((_, i) => i < from || i > at), toc: doc.toc.filter((h) => h.id !== id) };
 }
 
 /** Matnda havola va videodan boshqa hech narsa bo'lmasa, havolalar ajraladi: ular ro'yxat bo'lib chiqadi, matnda videolar qoladi */

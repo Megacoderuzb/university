@@ -4,7 +4,7 @@ import type { Locale } from './i18n';
 /** Ichki sahifalardagi maxsus qismlar matni: dastur tanlash, ball hisoblash, to'lov, tuzilma, hamkorlar */
 const uz = {
   view: 'Köriş', download: 'Yuklab oliş', newTab: 'Alohida oynada oçiş', loading: 'Hujjat yuklanmoqda', nextUp: 'Keyingi sahifa',
-  file: 'Fayl', site: 'Sayt', showAll: 'Hammasini körsatiş', showMore: 'Yana körsatiş', clear: 'Filtrni tozalaş', any: 'Hammasi',
+  indicator: 'Körsatkiç', file: 'Fayl', site: 'Sayt', showAll: 'Hammasini körsatiş', showMore: 'Yana körsatiş', clear: 'Filtrni tozalaş', any: 'Hammasi',
   finder: {
     title: 'Yönaliş tanlang', lead: 'Til, ta’lim şakli yoki imtihon fani böyiça saralang. Kvota va fanlar {year} qabuliga tegişli.', allLead: 'Til, bosqiç yoki ta’lim şakli böyiça saralang.',
     name: 'Yönaliş yoki kod', lang: 'Qaysi til', noLang: 'Til yönalişi emas', form: 'Ta’lim şakli', subject: 'Imtihon fani', level: 'Bosqiç', found: ['ta yönaliş'], angren: 'Angren fakulteti',
@@ -35,7 +35,7 @@ export type PageText = typeof uz;
 
 const ru: PageText = {
   view: 'Смотреть', download: 'Скачать', newTab: 'Открыть в новой вкладке', loading: 'Документ загружается', nextUp: 'Следующая страница',
-  file: 'Файл', site: 'Сайт', showAll: 'Показать все', showMore: 'Показать ещё', clear: 'Сбросить фильтр', any: 'Все',
+  indicator: 'Показатель', file: 'Файл', site: 'Сайт', showAll: 'Показать все', showMore: 'Показать ещё', clear: 'Сбросить фильтр', any: 'Все',
   finder: {
     title: 'Выберите направление', lead: 'Отберите по языку, форме обучения или предмету экзамена. Квоты и предметы относятся к приёму {year}.', allLead: 'Отберите по языку, ступени или форме обучения.',
     name: 'Направление или код', lang: 'Какой язык', noLang: 'Не языковое направление', form: 'Форма обучения', subject: 'Предмет экзамена', level: 'Ступень', found: ['направление', 'направления', 'направлений'], angren: 'Ангренский факультет',
@@ -64,7 +64,7 @@ const ru: PageText = {
 };
 const en: PageText = {
   view: 'View', download: 'Download', newTab: 'Open in a new tab', loading: 'Loading the document', nextUp: 'Next page',
-  file: 'File', site: 'Website', showAll: 'Show all', showMore: 'Show more', clear: 'Clear filters', any: 'All',
+  indicator: 'Indicator', file: 'File', site: 'Website', showAll: 'Show all', showMore: 'Show more', clear: 'Clear filters', any: 'All',
   finder: {
     title: 'Find your program', lead: 'Filter by language, study mode or exam subject. Quotas and subjects are for {year} admission.', allLead: 'Filter by language, level or study mode.',
     name: 'Program or code', lang: 'Language', noLang: 'Not a language program', form: 'Study mode', subject: 'Exam subject', level: 'Level', found: ['program', 'programs'], angren: 'Angren faculty',
@@ -93,7 +93,7 @@ const en: PageText = {
 };
 const cn: PageText = {
   view: '查看', download: '下载', newTab: '在新窗口打开', loading: '文件加载中', nextUp: '下一页',
-  file: '文件', site: '网站', showAll: '显示全部', showMore: '显示更多', clear: '清除筛选', any: '全部',
+  indicator: '指标', file: '文件', site: '网站', showAll: '显示全部', showMore: '显示更多', clear: '清除筛选', any: '全部',
   finder: {
     title: '选择专业', lead: '可按语种、学习形式或考试科目筛选。名额与科目适用于 {year} 学年招生。', allLead: '可按语种、层次或学习形式筛选。',
     name: '专业或代码', lang: '语种', noLang: '非语言类专业', form: '学习形式', subject: '考试科目', level: '层次', found: ['个专业'], angren: '安格连学院',

@@ -41,7 +41,7 @@ export default async function Article({ params }: P) {
               </dl>
             )}
             <Text doc={doc} d={d} untranslated={p.untranslated} />
-            {sheet.map((src) => <Img key={src} src={src} alt={p.title} sizes="(min-width: 1024px) 820px, 100vw" className="mb-6 h-auto max-w-full rounded-xl" />)}
+            {sheet.map((src) => <Img key={src} src={src} alt={p.title} sizes="(min-width: 1024px) 820px, 100vw" className="mb-6 h-auto w-full rounded-xl" />)}
             {pics.length > 0 && <Gallery shots={pics} name={p.title} d={{ photos: d.photos, close: d.close, prev: d.prev, next: d.next }} />}
             <Share d={{ share: d.share, copyLink: d.copyLink, copied: d.copied, print: d.print }} url={url} title={p.title} />
           </div>
@@ -54,7 +54,7 @@ export default async function Article({ params }: P) {
                   {p.more.map((m) => (
                     <li key={m.slug} className="group relative flex gap-4 py-4">
                       {m.kind === 'news' && m.cover && <Img src={m.cover} alt="" sizes="96px" className="h-16 w-24 shrink-0 rounded-md bg-mist object-cover" />}
-                      <div className="min-w-0"><Link href={href(l, `/news/${m.slug}`)} className="qlink line-clamp-3 text-[0.9375rem] leading-snug font-medium break-words after:absolute after:inset-0">{m.title}</Link><time dateTime={m.eventAt ?? m.publishedAt} className="mt-1 block text-sm text-muted">{date(l, m.eventAt ?? m.publishedAt)}</time></div>
+                      <div className="min-w-0"><Link href={href(l, `/news/${m.slug}`)} className="qlink line-clamp-3 text-[0.9375rem] leading-snug font-medium break-words after:absolute after:inset-0">{m.title}</Link>{m.excerpt && p.more.some((x) => x !== m && x.title === m.title) && <p className="mt-1 line-clamp-2 text-sm text-muted">{m.excerpt}</p>}<time dateTime={m.eventAt ?? m.publishedAt} className="mt-1 block text-sm text-muted">{date(l, m.eventAt ?? m.publishedAt)}</time></div>
                     </li>
                   ))}
                 </ul>

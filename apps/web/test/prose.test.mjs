@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { blocks, fold, linkify, links, plain, prose, story } from '../src/lib/prose.ts';
+import { blocks, fold, linkify, links, plain, prose, story, without } from '../src/lib/prose.ts';
 
 test('qalin qator sarlavhaga aylanadi, mundarija yig‘iladi', () => {
   const d = prose('<p>Kafedra 1994-yilda ochilgan.</p><p><strong>Kafedra tarixi:</strong></p><p>Matn. Yana matn.</p><p><strong>Telefon orqali murojaat qiling.</strong></p><p>Oxiri</p><p>Yana</p>');
@@ -84,4 +84,27 @@ test('yangilik matnidan suratlar ajraladi, gaplar alohida xatboshi bo‘ladi', (
   // Teg ichidagi surat teglarni buzmaydi
   assert.equal(story('<p><strong>Bir <img src="/a.webp"> ikki</strong></p>').html, '<p><strong>Bir  ikki</strong></p>');
   assert.deepEqual(story('<p><img src="/a.webp"></p>'), { html: '', shots: ['/a.webp'] });
+});
+test('manzilsiz havola va tagiga chizilgan yozuv oddiy matn bo‘ladi, haqiqiy havola qoladi', () => {
+  assert.deepEqual(prose('<p><a name="x">Matn</a> va <u>yozuv</u> <a href="/a">havola</a></p>').blocks, ['<p>Matn va yozuv <a href="/a">havola</a></p>']);
+  assert.equal(prose('<p>a</p><p><strong><a href="/a">Ariza topshirish</a></strong></p><p>b</p>').toc.length, 0);
+});
+test('yaxlit uzun matn xatboshilarga bo‘linadi, qisqartmalar gap oxiri emas, matn yo‘qolmaydi', () => {
+  const line = 'Kafedra 1999-yilda prof. Karimov va A. Navoiy nomidagi jamg‘arma yordamida tashkil etilgan bo‘lib, hozir unda o‘ttizta o‘qituvchi ishlaydi. ', long = `<p>${line.repeat(10).trim()}</p>`;
+  const { blocks: out } = prose(long);
+  assert.ok(out.length > 1 && out.every((b) => plain(b).length < 900 && b.endsWith('ishlaydi.</p>')));
+  assert.equal(out.map(plain).join(' '), plain(long));
+  const br = prose(`<p><strong>Kafedra mudiri:<br>Tarixi</strong><br />${line.repeat(3)}<br>Oxirgi qator</p><p>x</p>`).blocks;
+  assert.deepEqual([br[0], br[1], br.at(-2)], ['<h2 id="b1">Kafedra mudiri</h2>', '<h2 id="b2">Tarixi</h2>', '<p>Oxirgi qator</p>']);
+  assert.equal(prose('<p>Manzil: Toshkent<br>Tel: 1</p>').blocks.length, 1);
+});
+test('nuqtali vergul bilan tugagan qatorlar ro‘yxat bo‘ladi, tartib raqami saqlanadi', () => {
+  assert.deepEqual(prose('<p>Vazifalari:</p><p>- dars jadvali;</p><p>ariza qabuli;</p><p>ma’lumotnoma berish.</p>').blocks, ['<p>Vazifalari:</p>', '<ul><li>dars jadvali;</li><li>ariza qabuli;</li><li>ma’lumotnoma berish.</li></ul>']);
+  assert.deepEqual(prose('<p>34. Ariza;</p><p>35. Shartnoma;</p>').blocks, ['<ol start="34" style="counter-reset:band 33"><li>Ariza;</li><li>Shartnoma;</li></ol>']);
+  assert.equal(prose('<p>a) birinchi;</p><p>b) ikkinchi;</p>').blocks.length, 2);
+});
+test('kartalarni takrorlagan kafedralar ro‘yxati sarlavhasi bilan tushib qoladi', () => {
+  const doc = prose('<h2>Tarix</h2><p>a</p><h2>Fakultet kafedralari</h2><ul><li>Rus tili kafedrasi</li><li>Koreys tili kafedrasi</li></ul><h2>Hamkorlik</h2><p>b</p>');
+  assert.deepEqual(without(doc, ['Rus tili kafedrasi', 'Koreys tili kafedrasi']).toc.map((h) => h.text), ['Tarix', 'Hamkorlik']);
+  assert.equal(without(doc, ['Rus tili kafedrasi']), doc);
 });

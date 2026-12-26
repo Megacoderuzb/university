@@ -6,7 +6,7 @@ import type { Member } from '@/lib/api';
 import { href, position, type Dict, type Locale } from '@/lib/i18n';
 import { Filter } from './filter';
 import { Badge } from './subpages';
-import { Face, PEOPLE } from './ui';
+import { Email, Face, PEOPLE } from './ui';
 
 export type Mate = { name: string; role: string; photo: string | null; href?: string | null; note?: string; email?: string | null; contact?: Contact };
 
@@ -60,7 +60,7 @@ export function Leaders({ list, l, d, hours }: { list: Member[]; l: Locale; d: D
       <p className="text-sm font-semibold text-link">{position(d, m.position)}</p>
       <h3 className={`mt-0.5 font-sans font-semibold ${main ? 'text-xl leading-snug' : ''}`}><Link href={href(l, `/teacher/${m.id}`)} className="qlink hover:text-link">{m.name}</Link></h3>
       {main && hours && <p className="mt-1.5 flex gap-2 text-[0.9375rem]"><Clock size={16} aria-hidden className="mt-[0.2em] shrink-0 text-link" />{hours}</p>}
-      {m.email && <a href={`mailto:${m.email}`} className="qlink mt-0.5 inline-block py-1 text-sm text-muted wrap-anywhere hover:text-link">{m.email}</a>}
+      {m.email && <a href={`mailto:${m.email}`} className="qlink mt-0.5 inline-block py-1 text-sm text-muted wrap-anywhere hover:text-link"><Email>{m.email}</Email></a>}
     </div>
   );
   return (

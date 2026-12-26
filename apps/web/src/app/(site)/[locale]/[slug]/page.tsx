@@ -73,7 +73,7 @@ export default async function ContentPage({ params }: P) {
   const d = dict(l), t = pageText(l), { menu, settings } = await site(l), section = menu.find((m) => [m, ...m.groups].some((g) => g.key === p.sectionKey));
   // Yon ro'yxat: ichki sahifada qo'shni sahifalar, menyudagi sahifada shu guruhning o'zi
   const up = p.trail.at(-1), group = section && [section, ...section.groups].find((g) => g.key === p.sectionKey);
-  const side = up ? { title: up.title, to: `/${up.slug}`, items: p.siblings } : group && { title: group.title, to: '', items: group.items };
+  const side = up ? { title: up.title, to: `/${up.slug}`, items: p.siblings } : group && { title: group.title, to: section?.key === 'sdg' ? '/brm' : '', items: group.items };
   const goal = section?.key === 'sdg' ? goalOf(p.title) : null, near = !goal && side && side.items.length > 1 ? side : null;
   const { list: refs, doc } = links(read(p.body, l, p.title)), help = section?.key === 'applicants' && settings.admission;
   const [route, extra, own] = await Promise.all([steps(p, l, d), sorted(refs, l), special({ p, l, d, doc, settings })]);
@@ -95,7 +95,7 @@ export default async function ContentPage({ params }: P) {
         crumbs={[...(section?.key === 'sdg' ? [{ name: d.sdg, to: '/brm' }] : section && !section.hidden ? [{ name: section.title }] : []), ...p.trail.map((x) => ({ name: x.title, to: `/${x.slug}` })), { name: p.title }]}>
         {own.facts && <Facts list={own.facts} />}
         {own.actions && <div className="mt-8 flex flex-wrap gap-3">{own.actions}</div>}
-        {goal && <GoalStrip items={group!.items} now={p.slug} l={l} d={d} />}
+        {goal && <GoalStrip items={group!.items} now={goal.n} here={p.slug} l={l} d={d} />}
       </PageHead>
       {top && wide}
       <div className={`wrap grid gap-x-14 gap-y-14 pt-10 lg:pt-14 ${aside ? 'lg:grid-cols-[minmax(0,1fr)_min(20rem,31%)]' : ''}`}>
@@ -110,7 +110,7 @@ export default async function ContentPage({ params }: P) {
             </>
           )}
           {people.late}
-          <DocList docs={files} d={d} l={l} alone={bare && !own.wide} />
+          <DocList docs={files} d={d} l={l} alone={bare && !own.wide} page={p.title} />
           <p className="flex flex-wrap items-center justify-between gap-x-10 gap-y-4 border-t border-line pt-5">
             <span className="text-sm text-muted">{d.updated}: {date(l, p.updatedAt)}</span>
             {next && <Link href={href(l, next.url ?? `/${next.slug}`)} className="tlink group inline-flex min-h-11 items-center gap-2 text-right"><span><span className="block text-sm text-muted">{t.nextUp}</span><span className="font-semibold">{next.title}</span></span><ArrowRight size={18} aria-hidden className="go" /></Link>}
@@ -119,7 +119,7 @@ export default async function ContentPage({ params }: P) {
         {aside && (
           <div className="flex flex-col gap-y-6">
             {help && <div className="max-lg:order-first"><AdmissionHelp a={help} l={l} d={d} /></div>}
-            {near && <SideNav title={near.title} to={near.to && href(l, near.to)} items={near.items.map((i) => ({ title: i.title, to: href(l, i.url ?? `/${i.slug}`), on: i.slug === p.slug }))} />}
+            {near && <SideNav title={near.title} to={near.to && href(l, near.to)} items={near.items.map((i) => ({ title: i.title, to: href(l, i.url ?? `/${i.slug}`), on: i.slug === p.slug }))} more={d.all} />}
             {toc && <TocSide doc={toc} d={d} />}
           </div>
         )}

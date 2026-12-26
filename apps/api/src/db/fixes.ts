@@ -2,6 +2,7 @@ import { and, eq, inArray, isNull, sql } from 'drizzle-orm';
 import { searchText } from '../common/text.js';
 import { CN_CHAIRS, CN_FACULTIES, CN_PAGES } from './cn-names.js';
 import type { connect } from './connect.js';
+import { docTitle } from './doc-titles.js';
 import { redesign } from './redesign.js';
 import { chairs, faculties, pages, settings, type I18n } from './schema.js';
 import { latin, tidy } from './tidy.js';
@@ -59,11 +60,27 @@ async function letters(tx: Tx) {
   for (const c of await tx.select({ id: chairs.id, body: chairs.body }).from(chairs)) if (c.body.uz && mixed(c.body.uz) !== c.body.uz) await tx.update(chairs).set({ body: { ...c.body, uz: mixed(c.body.uz) } }).where(eq(chairs.id, c.id));
 }
 
+/** Boshqa universitet saytidan matn bilan birga ko'chib qolgan havola: matni qoladi */
+const FOREIGN = /<a [^>]*href="https:\/\/buxdu\.uz\/[^>]*>([\s\S]*?)<\/a>/g;
+/** Eski saytda havolasi yo'qolgan yagona band: nizomning o'ziga ulanadi */
+const STATUTE = /^<ul><li>([^<]+)<\/li><\/ul>$/;
+
+async function docNames(tx: Tx) {
+  const all = await tx.select({ id: pages.id, slug: pages.slug, url: pages.externalUrl, body: pages.body, documents: pages.documents }).from(pages), statute = all.find((p) => p.slug === 'universitet-nizomi')?.url;
+  for (const p of all) {
+    const involved = statute && /^(?:staff|student)-involvement-in-research-and-community-service$/.test(p.slug);
+    const body: I18n = Object.fromEntries(Object.entries(p.body).map(([l, t]) => { const x = t.replace(FOREIGN, '$1'); return [l, involved ? x.trim().replace(STATUTE, `<ul><li><a href="${statute}" target="_blank" rel="noopener noreferrer">$1</a></li></ul>`) : x]; }));
+    const documents = p.documents.map((d) => ({ ...d, title: docTitle(d.title) }));
+    if (!same([body, documents], [p.body, p.documents])) await tx.update(pages).set({ body, documents, updatedAt: sql`${pages.updatedAt}` }).where(eq(pages.id, p.id));
+  }
+}
+
 const STEPS: [key: string, note: string, run: (tx: Tx) => Promise<void>][] = [
   ['_fix_1', 'bo‘sh sahifalar yashirildi, xitoycha nomlar yozildi', names],
   ['_fix_2', 'menyu guruhlandi, sarlavhalar tuzatildi, tadbir suratlari qo‘shildi', redesign],
   ['_fix_3', 'ism va sarlavhalar oddiy yozuvga o‘tdi, bo‘sh sahifalar yashirildi', tidy],
   ['_fix_4', 'lotincha so‘zlardagi kirill harflari tuzatildi', letters],
+  ['_fix_5', 'hujjat nomlari o‘zbekchalashtirildi va xatolari tuzatildi', docNames],
 ];
 
 /** Bir martalik tuzatishlar. Bazada belgisi qoladi: qayta ishga tushganda admin paneldagi keyingi o'zgarishlarga tegmaydi. Bajarilganlari qaytadi. */

@@ -50,7 +50,7 @@ export default async function ChairPage({ params }: P) {
         {aside && (
           <div className="space-y-6">
             {c.faculty && c.near.length > 1 && (
-              <SideNav title={c.faculty.name} to={href(l, `/faculty/${c.faculty.slug}`)} items={c.near.map((x) => ({ title: x.name, to: href(l, `/chair/${x.slug}`), on: x.slug === c.slug }))} />
+              <SideNav title={c.faculty.name} to={href(l, `/faculty/${c.faculty.slug}`)} items={c.near.map((x) => ({ title: x.name, to: href(l, `/chair/${x.slug}`), on: x.slug === c.slug }))} more={d.all} />
             )}
             <TocSide doc={doc} d={d} />
           </div>

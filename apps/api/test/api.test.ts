@@ -284,7 +284,11 @@ test('bir martalik tuzatish: bo‘sh sahifa yashiriladi, soxta xitoycha nom alma
     { slug: 'bakalavriat', title: t('Bakalavriat'), body: { uz: '<table><tbody><tr><td>60110900</td></tr></tbody></table>', ru: '<p>60110900</p>' } }, { slug: 'magistratura', title: t('Magistratura'), body: { uz: '<p>Admin yozgan matn</p>' } },
     { slug: 'viza', title: t('Viza'), body: { uz: '<p>Bir</p>\n<p>Ikki</p>\n<p>Bir</p>\n<p>Ikki</p>' } },
   ]);
-  assert.equal((await applyFixes(db)).length, 4);
+  const pdf = (title: Record<string, string>) => ({ title, url: 'https://uzswlu.uz/a.pdf' });
+  await db.insert(s.pages).values([
+    { slug: 'psixologik-xizmat', title: t('Psixologik xizmat'), body: { uz: '<p><a href="https://buxdu.uz/19/99-otm/" target="_blank"><strong>Xizmat turlari:</strong></a></p>' }, documents: [pdf({ uz: 'ИТИЛ' }), pdf({ uz: 'Fubol', en: 'Football' })] },
+  ]);
+  assert.equal((await applyFixes(db)).length, 5);
   const office = (await db.select().from(s.settings)).find((x) => x.key === 'admission');
   assert.equal((office!.value as { lines: { ext: string }[] }).lines[0]!.ext, '1029, 1030');
   const got = Object.fromEntries((await db.select().from(s.pages)).map((p) => [p.slug, p]));
@@ -313,6 +317,10 @@ test('bir martalik tuzatish: bo‘sh sahifa yashiriladi, soxta xitoycha nom alma
   assert.equal(got['yerostisuvlari']!.status, 'draft');
   assert.equal(got['ishonch']!.title.uz, 'Admin yozgan nom');
   assert.deepEqual(got['ishonch']!.body, { uz: '<h2>Öquv jarayoni</h2><p>Dars boşlandi. Ular keldi, <strong>Özbekiston</strong> PhD</p>', cn: '<p>学习</p>' });
+
+  // Begona havola olinadi, matni qoladi; hujjat nomlari o'zbekcha va xatosiz
+  assert.equal(got['psixologik-xizmat']!.body.uz, '<p><strong>Xizmat turlari:</strong></p>');
+  assert.deepEqual(got['psixologik-xizmat']!.documents.map((d) => d.title.uz), ['Ixtisosliklar böyiça tadqiqotçilar ilmiy laboratoriyasi', 'Futbol']);
 
   // Dasturlar jadvali o'rniga dasturlar ro'yxati chiqadi, qo'lda yozilgan matn qoladi; ikki marta yopishtirilgan matn bitta bo'ladi
   assert.deepEqual([got['bakalavriat']!.body, got['magistratura']!.body.uz, got['viza']!.body.uz], [{}, '<p>Admin yozgan matn</p>', '<p>Bir</p>\n<p>Ikki</p>']);

@@ -31,6 +31,12 @@ Kod `/opt/uzswlu-web` ga tushadi va `start.sh` o‘zi: kalit va parollarni yarat
 - Baza nusxasi har kuni `backups/` ga tushadi, 14 kun saqlanadi. Har yangilashdan oldin ham nusxa olinadi (`backups/db-…-yangilashdan-oldin.sql.gz`). Qaytarish: `gunzip -c backups/FAYL | docker compose exec -T db psql -q -U uzswlu uzswlu`. `uploads` hajmi va `.env` dagi `APPEALS_KEY` ni alohida zaxiralang: kalit yo‘qolsa, murojaatlarni o‘qib bo‘lmaydi.
 - Birinchi kirishdan keyin admin hisobida ikki bosqichli kirishni yoqing va `.env` dagi `ADMIN_PASSWORD` ni bo‘shating.
 
+## Uchta dizayn
+
+Bitta sayt, bitta kontent, uch xil ko‘rinish: asosiy manzilda **Koshin**, `/v2` da **Saroy**, `/v3` da **Ovoz**. Til undan keyin yoziladi: `/v2/ru/rektorat`. Havolalar tashrifchi turgan ko‘rinishda qoladi. Google faqat asosiy manzilni oladi (`/v2` va `/v3` da `noindex`).
+
+Asosiysini almashtirish yoki ortiqchasini olib tashlash: `apps/web/src/lib/look.ts` va `apps/web/src/proxy.ts`. Rang, shrift va shakllar: `apps/web/src/app/looks/`.
+
 ## Dasturchi uchun: Docker’siz ishga tushirish
 
 Kerak: Node.js 22+, PostgreSQL 16+.

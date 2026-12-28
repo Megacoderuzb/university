@@ -65,13 +65,13 @@ export function Finder({ tracks, t, d, l, lang = '', admission }: { tracks: Trac
     return tracks.filter((x) => (!on.lang || x.lang === (on.lang === 'x' ? '' : on.lang)) && (!on.level || x.level === on.level) && has(x) && (!on.subject || x.intake?.exam.includes(on.subject as Subject)) && words.every((w) => simple(`${x.field} ${x.part} ${x.code}`).includes(w)));
   }, [on, tracks, admission]);
   const pick = (name: string, key: keyof typeof start, items: [string, string][]) => (
-    <label key={key}><span className="label">{name}</span><select value={on[key]} onChange={(e) => set({ [key]: e.target.value })} className="field border-paper!"><option value="">{t.any}</option>{items.map(([v, n]) => <option key={v} value={v}>{n}</option>)}</select></label>
+    <label key={key} className="min-w-0 flex-1 basis-33"><span className="label">{name}</span><select value={on[key]} onChange={(e) => set({ [key]: e.target.value })} className="field border-paper!"><option value="">{t.any}</option>{items.map(([v, n]) => <option key={v} value={v}>{n}</option>)}</select></label>
   );
   const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1), n = list.length;
   return (
     <div>
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,8.25rem),1fr))] on-dark items-end gap-4 r-panel bg-pine p-5 text-white sm:p-7">
-        <label className="max-lg:col-span-full"><span className="label">{t.finder.name}</span><span className="relative block"><input type="search" value={on.q} onChange={(e) => set({ q: e.target.value })} maxLength={80} className="field border-paper! pr-11" /><Search size={19} aria-hidden className="pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 text-link" /></span></label>
+      <div className="on-dark flex flex-wrap items-end gap-4 r-panel bg-pine p-5 text-white sm:p-7">
+        <label className="min-w-0 flex-1 basis-33 max-lg:basis-full"><span className="label">{t.finder.name}</span><span className="relative block"><input type="search" value={on.q} onChange={(e) => set({ q: e.target.value })} maxLength={80} className="field border-paper! pr-11" /><Search size={19} aria-hidden className="pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 text-link" /></span></label>
         {pick(t.finder.lang, 'lang', [...langs.map((x): [string, string] => [x, cap(d.tongue[x as keyof typeof d.tongue])]), ...(other ? [['x', t.finder.noLang] as [string, string]] : [])])}
         {!admission && new Set(tracks.map((x) => x.level)).size > 1 && pick(t.finder.level, 'level', [['bachelor', d.bachelor], ['master', d.master]])}
         {pick(t.finder.form, 'form', forms.filter((f) => !admission || f !== 'external').map((f) => [f, cap(d[f])]))}

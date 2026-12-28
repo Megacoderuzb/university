@@ -52,7 +52,7 @@ export default async function SiteMap({ params }: LP) {
         <Filter label={d.findPage} none={d.nothing}>
           <ul className="mt-10 space-y-12">
             {parts.map((m) => (
-              <li key={m.key} className="grid gap-x-12 gap-y-5 border-t-[3px] border-ink pt-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,3fr)]">
+              <li key={m.key} className="grid gap-x-12 gap-y-5 rule-t pt-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,3fr)]">
                 <h2 className="h-sec self-start lg:sticky lg:top-28">{m.title}</h2>
                 <ul className="min-w-0 space-y-7 lg:-mt-1.5">{m.blocks.map((g) => <li key={g.key}>{g.title && <h3 className="mb-1 text-xl font-bold text-link">{g.title}</h3>}<Branch items={g.items} l={l} d={d} forms={m.forms} /></li>)}</ul>
               </li>

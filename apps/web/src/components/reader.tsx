@@ -115,7 +115,7 @@ export function Reader({ d }: { d: Text }) {
   const s = useReader(), path = usePathname(), playing = s.status === 'playing', Icon = playing ? Pause : Play;
   useEffect(() => stop, [path]);
   useEffect(() => { addEventListener('pagehide', stop); return () => removeEventListener('pagehide', stop); }, []);
-  const btn = 'grid size-13 place-items-center transition-colors duration-150 hover:bg-mint hover:text-ink active:bg-mint active:text-ink';
+  const btn = 'grid size-13 place-items-center transition-colors duration-150 hover:bg-hover hover:text-onhover active:bg-hover active:text-onhover';
   return (
     <>
       <p role="status" className="sr-only">{s.note && d[s.note]}</p>

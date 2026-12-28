@@ -1,3 +1,5 @@
+import { look, LOOKS, type Look } from './look.ts';
+
 export const LOCALES = ['uz', 'ru', 'en', 'cn'] as const;
 export type Locale = (typeof LOCALES)[number];
 export const isLocale = (s: string): s is Locale => (LOCALES as readonly string[]).includes(s);
@@ -8,9 +10,10 @@ export const LOCALE_NAME: Record<Locale, string> = { uz: 'Özbekça', ru: 'Ру�
 export const RECTOR_BOT = 'https://t.me/rektorga_xabar_bot';
 
 /** Ichki havolaga til prefiksini qo'shadi (uz — prefikssiz) */
-export function href(l: Locale, path: string): string {
-  if (!path.startsWith('/') || path.startsWith('/uploads/') || l === 'uz') return path;
-  return path === '/' ? `/${l}` : `/${l}${path}`;
+/** Shu til va shu ko'rinishdagi manzil. Brauzer komponentlarida `useHref()` (components/look.tsx) */
+export function href(l: Locale, path: string, view: Look = look()): string {
+  if (!path.startsWith('/') || path.startsWith('/uploads/')) return path;
+  return `${LOOKS[view]}${l === 'uz' ? '' : `/${l}`}${path === '/' ? '' : path}` || '/';
 }
 
 const UZ_MONTHS = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'];

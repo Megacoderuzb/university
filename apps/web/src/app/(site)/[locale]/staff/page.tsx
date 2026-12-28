@@ -20,7 +20,7 @@ export default async function Staff({ params, searchParams }: LP) {
         </form>
       </PageHead>
       <div className="wrap pt-10 lg:pt-14">
-        <p role="status" className="mb-5 text-xl font-bold tracking-[-0.02em]">{r.total ? `${r.total}${l === 'cn' ? '' : ' '}${plural(l, r.total, d.inside.people)}` : d.nothing}</p>
+        <p role="status" className="mb-5 text-xl title">{r.total ? `${r.total}${l === 'cn' ? '' : ' '}${plural(l, r.total, d.inside.people)}` : d.nothing}</p>
         <ul className={PEOPLE}>{r.items.map((m) => <PersonCard key={m.id} m={m} l={l} />)}</ul>
         <Pager page={page} total={r.total} size={r.size} d={d} make={(p) => href(l, `/staff?${new URLSearchParams({ ...(q && { q }), ...(faculty && { faculty }), page: String(p) })}`)} />
       </div>

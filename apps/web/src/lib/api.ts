@@ -1,7 +1,8 @@
 import 'server-only';
 import { notFound } from 'next/navigation';
-import { isLocale, type Locale } from './i18n';
+import type { Locale } from './i18n';
 import { keeper } from './keep';
+import { place, setLook } from './look';
 
 const API = process.env.API_URL ?? 'http://localhost:4000';
 
@@ -59,7 +60,8 @@ export async function api<T>(path: string, locale: Locale, params: Record<string
 }
 
 export type LP<P = object> = { params: Promise<{ locale: string } & P>; searchParams: Promise<Record<string, string | string[] | undefined>> };
-export function loc(s: string): Locale { if (!isLocale(s)) notFound(); return s; }
+/** Manzildagi til. Ko'rinishini ham shu yerda eslab qoladi: har sahifa ishni shundan boshlaydi */
+export function loc(s: string): Locale { const at = place(s); if (!at) notFound(); setLook(at.look); return at.l; }
 export const str = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? '';
 export const pageNo = (v: string | string[] | undefined) => Math.min(10_000, Math.max(1, Number.parseInt(str(v), 10) || 1));
 export const site = (l: Locale) => api<Site>('/site', l);

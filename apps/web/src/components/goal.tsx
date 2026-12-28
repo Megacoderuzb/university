@@ -36,7 +36,7 @@ export function GoalTiles({ items, l }: { items: MenuItem[]; l: Locale }) {
           </li>
         );
       })}
-      {rest.length > 0 && <li className="on-dark flex min-w-0 flex-col justify-end gap-1 bg-pine p-3 text-white">{rest.map((i) => <Link key={i.slug} href={href(l, i.url ?? `/${i.slug}`)} className="flex min-h-11 items-center justify-between gap-2 px-3 py-2 text-lg leading-snug font-bold wrap-anywhere hyphens-auto transition-colors duration-150 hover:bg-mint hover:text-ink">{i.title}<ChevronRight size={18} aria-hidden className="shrink-0" /></Link>)}</li>}
+      {rest.length > 0 && <li className="on-dark flex min-w-0 flex-col justify-end gap-1 bg-pine p-3 text-white">{rest.map((i) => <Link key={i.slug} href={href(l, i.url ?? `/${i.slug}`)} className="flex min-h-11 items-center justify-between gap-2 px-3 py-2 text-lg leading-snug font-bold wrap-anywhere hyphens-auto transition-colors duration-150 hover:bg-hover hover:text-onhover">{i.title}<ChevronRight size={18} aria-hidden className="shrink-0" /></Link>)}</li>}
     </ul>
   );
 }

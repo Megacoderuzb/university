@@ -1,10 +1,11 @@
 import { ChevronDown } from 'lucide-react';
 import { dict, href, type Dict, type Locale } from '@/lib/i18n';
+import { bare } from '@/lib/look';
 import { fold, plain, prose, type Doc } from '@/lib/prose';
 import { Toc } from './toc';
 
-/** Matn ichidagi tilsiz ichki havola ("/rektorat") o'quvchini joriy tilda qoldirsin */
-const localize = (html: string, l: Locale) => (l === 'uz' ? html : html.replace(/(<a\b[^>]*?\shref=")(\/(?!\/|uploads\/|(?:uz|ru|en|cn)(?:[/"?#]))[^"]*)/g, (_, a: string, to: string) => a + href(l, to)));
+/** Matn ichidagi tilsiz ichki havola ("/rektorat") o'quvchini joriy tilda va ko'rinishda qoldirsin */
+const localize = (html: string, l: Locale) => (href(l, '/') === '/' ? html : html.replace(/(<a\b[^>]*?\shref=")(\/(?!\/|uploads\/)[^"]*)/g, (_, a: string, to: string) => { const own = /^\/(uz|ru|en|cn)(?=[/?#]|$)/.exec(to)?.[1] as Locale | undefined; return a + href(own ?? l, own ? bare(to) : to); }));
 export const read = (html: string, l: Locale, ...names: string[]) => prose(localize(html, l), ...names, dict(l).uni);
 
 /** `short`: uzun matnning faqat boshi ko'rinadi, davomi tugma bilan ochiladi */
@@ -39,5 +40,5 @@ export const TocTop = ({ doc, d }: { doc: Doc; d: Dict }) => hasToc(doc) && (
   </details>
 );
 export const TocSide = ({ doc, d }: { doc: Doc; d: Dict }) => hasToc(doc) && (
-  <nav aria-label={d.onPage} className="no-print hidden max-h-[calc(100dvh-8rem)] overflow-y-auto overscroll-contain border-t-[3px] border-ink lg:sticky lg:top-26 lg:block"><h2 className="pt-4 pb-3 text-xl leading-tight font-bold! tracking-[-0.02em]!">{d.onPage}</h2><Toc items={doc.toc} /></nav>
+  <nav aria-label={d.onPage} className="no-print hidden max-h-[calc(100dvh-8rem)] overflow-y-auto overscroll-contain rule-t lg:sticky lg:top-26 lg:block"><h2 className="pt-4 pb-3 text-xl leading-tight title">{d.onPage}</h2><Toc items={doc.toc} /></nav>
 );

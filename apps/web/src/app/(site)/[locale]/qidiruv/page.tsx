@@ -28,11 +28,11 @@ export default async function SearchPage({ params, searchParams }: LP) {
           <input name="q" type="search" defaultValue={q} autoFocus={!q} aria-label={d.search} placeholder={d.searchPh} className="field min-h-15 w-auto! min-w-0 flex-1 border-paper! text-lg" maxLength={100} />
           <button className="btn-mint min-h-15 shrink-0 text-lg max-sm:px-5 sm:px-8"><Search size={20} aria-hidden /><span className="max-sm:sr-only">{d.find}</span></button>
         </form>
-        {q.length === 1 && <p role="status" className="mt-4 text-white/80">{d.minChars}</p>}
+        {q.length === 1 && <p role="status" className="mt-4 text-onsoft">{d.minChars}</p>}
         {groups.length > 1 && <nav aria-label={d.search} className="mt-6 flex flex-wrap gap-2">{groups.map(([id, name, n]) => <a key={id} href={`#${id}`} className="btn-ghost px-4">{name}<span className="tabular-nums opacity-80">{n}</span></a>)}</nav>}
       </PageHead>
       <div className="wrap space-y-12 pt-10 lg:pt-14">
-        {r && !groups.length && <div role="status"><p className="h-sec font-extrabold tracking-[-0.035em] wrap-anywhere">{d.nothingFor.replace('{q}', q)}</p><p className="mt-2 text-muted">{d.tryThis}</p></div>}
+        {r && !groups.length && <div role="status"><p className="h-sec disp wrap-anywhere">{d.nothingFor.replace('{q}', q)}</p><p className="mt-2 text-muted">{d.tryThis}</p></div>}
         {!groups.length && <Often l={l} d={d} />}
         {r && r.units.length > 0 && (
           <Band id="bolinma" name={d.facultiesAll} n={r.units.length}>
@@ -41,7 +41,7 @@ export default async function SearchPage({ params, searchParams }: LP) {
         )}
         {shown.length > 0 && (
           <Band id="dastur" name={d.programs} n={list.length}>
-            {(['bachelor', 'master'] as const).map((k) => { const own = shown.filter((c) => c.level === k); return own.length > 0 && <div key={k} className="not-first:mt-6"><h3 className="mb-3 text-xl font-bold tracking-[-0.02em]">{d[k]}</h3><Courses list={own} d={d} /></div>; })}
+            {(['bachelor', 'master'] as const).map((k) => { const own = shown.filter((c) => c.level === k); return own.length > 0 && <div key={k} className="not-first:mt-6"><h3 className="mb-3 text-xl title">{d[k]}</h3><Courses list={own} d={d} /></div>; })}
             {list.length > shown.length && <Link href={href(l, '/dasturlar')} className="btn-line mt-4">{d.allPrograms}: {list.length}</Link>}
           </Band>
         )}

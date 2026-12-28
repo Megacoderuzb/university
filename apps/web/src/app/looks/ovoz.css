@@ -1,0 +1,55 @@
+/*
+ * Ovoz (/v3). Qoida bitta: hamma shakl dumaloq; bosiladigan karta rangli, ustiga kelganda yorqin yalpiz bo'lib, burchagi yanada yumaloqlanadi;
+ * bosilmaydigan bo'lak och kulrang.
+ */
+[data-look='ovoz'] {
+  & :is(.h-page, .h-fit) { line-height: 1.08; }
+  & .h-fit { font-size: min(clamp(min(1.95rem, 9vw), var(--top, 5vw), var(--cap, 5.25rem) * var(--text-scale, 1)), 100cqw / (var(--word) * 0.62)); }
+  & .h-big { font-size: clamp(min(2rem, 9.4vw), 4vw, 4.125rem); line-height: 1.12; }
+  & .h-sec { font-size: clamp(min(1.65rem, 8vw), 2.6vw, 2.625rem); line-height: 1.16; }
+
+  /* Och fonli sahifa boshi: undagi tugma, yozuv va raqamlar to'q bo'ladi */
+  & .head-light { --color-onsoft: color-mix(in srgb, var(--color-ink) 80%, transparent); --color-onhi: var(--color-link);
+    & .btn-mint { background: var(--color-pine); color: #fff; &:hover, &:active { background: var(--color-mint); color: var(--color-ink); } }
+    & .btn-ghost { background: var(--color-paper); border-color: transparent; &:hover, &:active { background: var(--color-mint); } }
+    & .field { border-color: transparent; }
+  }
+
+  & .wall > * { border-radius: var(--r-card); overflow: clip; }
+  & .wall :focus-visible { outline-offset: -3px; }
+  & .card-link { border-radius: var(--r-card); overflow: clip; }
+  @media (hover: hover) { & .card-link:hover { border-radius: calc(var(--r-card) + 1rem); } & .wall > :has(> .card-link:hover), & .wall > .card-link:hover { border-radius: calc(var(--r-card) + 1rem); } }
+  & .row-link { border-radius: 1.5rem; padding-inline: 1rem; }
+
+  & .btn { padding-inline: 1.75rem; font-weight: 700; }
+  & .btn-line { border-color: transparent; background: var(--color-leaf); &:hover, &:active { background: var(--color-mint); } }
+  & .field { border-color: color-mix(in srgb, var(--color-pine) 38%, transparent); padding-inline: 1.25rem; }
+  & select.field { padding-right: 2.75rem; }
+  & .field.pl-11 { padding-left: 2.875rem; }
+
+  & .tabbar { background: none; padding-top: 1rem; }
+  & .tabs { background: none; gap: 0.5rem; padding-block: 1.25rem 0; padding-inline: var(--gut); }
+  & .tabbar .tabs { padding-block: 0.25rem; }
+  & .tab { border-radius: 99rem; min-height: 3.25rem; background: var(--color-mist); padding-inline: 1.5rem; font-weight: 700; font-size: 1rem;
+    &:is([aria-selected='true'], [aria-pressed='true'], [aria-current]) { background: var(--color-pine); color: #fff; box-shadow: none; }
+    @media (hover: hover) { &:not([aria-selected='true'], [aria-pressed='true'], [aria-current]):hover { background: var(--color-mint); } }
+  }
+  & .side-link { border-left: 0; border-radius: 1.25rem; padding-inline: 1rem; &[aria-current] { background: var(--color-leaf); } }
+  & .near { margin-inline: 0.5rem; border-radius: 1.25rem; }
+
+  & .prose {
+    & ul > li::before { rotate: none; border-radius: 99rem; width: 0.65rem; height: 0.65rem; top: 0.55em; }
+    & ol > li::before { border-radius: 99rem; font-weight: 800; }
+    & .table { border-top: 0; border-radius: var(--r-pic); background: var(--color-mist); }
+    & tbody tr:nth-child(even) { background: color-mix(in srgb, var(--color-line) 45%, transparent); }
+    & blockquote { border-radius: var(--r-card); }
+    & h2 { font-size: clamp(1.4rem, 2.2vw, 2rem); line-height: 1.18; }
+  }
+  /* Bosh sahifadagi salomlashuv: sahifa ochilganda bir marta suriladi va to'xtaydi */
+  & .hello { animation: hello 5s cubic-bezier(0.16, 0.6, 0.2, 1) both; }
+  @media (prefers-reduced-motion: reduce) { & .hello { animation: none; } }
+  & .reader-box { border-radius: 2rem; }
+  & .chip { border-radius: 99rem; aspect-ratio: 1; align-self: center; }
+}
+html[data-look='ovoz'][data-contrast] :is(.wall > *, .card-link, .head-light, .tab, .btn-line) { box-shadow: inset 0 0 0 2px #000; }
+@keyframes hello { from { transform: translateX(6%); } to { transform: translateX(-14%); } }

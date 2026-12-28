@@ -7,7 +7,7 @@ type T = { view: string; download: string; newTab: string; loading: string; open
 
 const TONE: Record<string, string> = { PDF: 'bg-sand', DOC: 'bg-sky', XLS: 'bg-leaf', PPT: 'bg-mint', WEB: 'bg-line' };
 /** Fayl turi yozilgan rangli koshin */
-const Sheet = ({ type, big }: { type: string; big?: boolean }) => <span aria-hidden className={`grid shrink-0 place-items-center font-extrabold tracking-[-0.02em] text-ink ${TONE[type] ?? 'bg-leaf'} ${big ? 'size-24 text-2xl sm:size-30 sm:text-3xl' : 'w-19 text-lg'}`}>{type}</span>;
+const Sheet = ({ type, big }: { type: string; big?: boolean }) => <span aria-hidden className={`grid shrink-0 place-items-center disp text-ink ${TONE[type] ?? 'bg-leaf'} ${big ? 'size-24 text-2xl sm:size-30 sm:text-3xl' : 'w-19 text-lg'}`}>{type}</span>;
 /** Brauzer PDF'ni sahifa ichida ko'rsata oladimi: telefon brauzerlarida bunday emas, ularda hujjat o'z oynasida ochiladi */
 const canShow = () => navigator.pdfViewerEnabled && matchMedia('(min-width: 60rem) and (pointer: fine)').matches;
 const own = (url: string) => url.startsWith('/uploads/') || url.startsWith('https://uzswlu.uz/');
@@ -32,7 +32,7 @@ export function DocShelf({ docs, t, inline }: { docs: Doc[]; t: T; inline?: bool
       <div className="bg-mist">
         <div className="flex flex-wrap items-center gap-x-6 gap-y-4 pr-5">
           <Sheet type={only.type} big />
-          <p className="min-w-[10rem] flex-1 text-xl leading-snug font-bold tracking-[-0.015em] text-pretty">{only.title}</p>
+          <p className="min-w-[10rem] flex-1 text-xl leading-snug title text-pretty">{only.title}</p>
           <a href={only.url} target="_blank" rel="noopener noreferrer" className={show && readable(only) ? 'btn-line' : 'btn-main max-sm:mb-5 max-sm:ml-5 max-sm:w-full'}>{show && readable(only) ? t.newTab : only.type === 'PDF' || only.type === 'WEB' ? t.open : t.download}<ArrowUpRight size={18} aria-hidden /></a>
         </div>
         {show && readable(only) && <Frame doc={only} t={t} className="h-[min(80vh,60rem)] border-t border-line" />}
@@ -58,7 +58,7 @@ export function DocShelf({ docs, t, inline }: { docs: Doc[]; t: T; inline?: bool
       <dialog ref={box} aria-label={now?.title} onClose={() => setAt(-1)} onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close(); }} className="reader-box m-auto h-[92dvh] max-h-none w-[min(72rem,94vw)] max-w-none overflow-hidden bg-paper p-0 text-ink">
         {now && (
           <div className="flex h-full flex-col">
-            <div className="flex items-center gap-3 border-b-[3px] border-ink py-2.5 pr-3 pl-5">
+            <div className="flex items-center gap-3 rule-b py-2.5 pr-3 pl-5">
               <p className="line-clamp-2 min-w-0 flex-1 leading-snug font-semibold">{now.title}</p>
               {list.length > 1 && <span className="flex items-center text-sm text-muted tabular-nums"><button type="button" aria-label={t.prev} disabled={at === 0} onClick={() => setAt(at - 1)} className="icon-btn disabled:opacity-30"><ChevronLeft aria-hidden /></button>{at + 1} / {list.length}<button type="button" aria-label={t.next} disabled={at === list.length - 1} onClick={() => setAt(at + 1)} className="icon-btn disabled:opacity-30"><ChevronRight aria-hidden /></button></span>}
               <a href={now.url} target="_blank" rel="noopener noreferrer" className="btn-line shrink-0">{t.newTab}<ArrowUpRight size={17} aria-hidden /></a>

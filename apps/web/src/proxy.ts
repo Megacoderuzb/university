@@ -1,13 +1,15 @@
 import { NextResponse, type NextRequest } from 'next/server';
 
-const PREFIXED = /^\/(ru|en|cn)(?=\/|$)/;
+/** Manzil boshi: ko'rinish (/v2, /v3) va til (/ru, /en, /cn), ikkalasi ham bo'lmasligi mumkin */
+const HEAD = /^(?:\/(v[123])(?=\/|$))?(?:\/(uz|ru|en|cn)(?=\/|$))?/;
 
-/** O'zbekcha sahifalar eski saytdagidek prefikssiz ochiladi: /universitet-haqida → ichkarida /uz/universitet-haqida */
+/** O'zbekcha sahifalar eski saytdagidek prefikssiz ochiladi: /universitet-haqida → ichkarida /uz/universitet-haqida, /v2/ru/rektorat → /ru-v2/rektorat */
 export function proxy(req: NextRequest) {
-  const { pathname } = req.nextUrl;
-  if (/^\/uz(\/|$)/.test(pathname)) {
+  const { pathname } = req.nextUrl, [head, view, lang] = HEAD.exec(pathname)!, path = pathname.slice(head.length).replace(/^\/+/, '/') || '/';
+  // Asosiy ko'rinish va o'zbek tili manzilda yozilmaydi
+  if (view === 'v1' || lang === 'uz') {
     const u = req.nextUrl.clone();
-    u.pathname = pathname.slice(3) || '/';
+    u.pathname = `${view && view !== 'v1' ? `/${view}` : ''}${lang && lang !== 'uz' ? `/${lang}` : ''}${path === '/' ? '' : path}` || '/';
     return NextResponse.redirect(u, 308);
   }
   const nonce = btoa(crypto.randomUUID());
@@ -25,13 +27,12 @@ export function proxy(req: NextRequest) {
   ].join('; ');
   const headers = new Headers(req.headers);
   headers.set('x-nonce', nonce);
-  headers.set('x-path', pathname.replace(PREFIXED, '') || '/');
+  headers.set('x-path', path);
   headers.set('content-security-policy', csp);
 
-  const bare = PREFIXED.test(pathname) || /^\/admin(\/|$)/.test(pathname);
-  const u = req.nextUrl.clone();
-  if (!bare) u.pathname = '/uz' + (pathname === '/' ? '' : pathname);
-  const res = bare ? NextResponse.next({ request: { headers } }) : NextResponse.rewrite(u, { request: { headers } });
+  const own = (!view && lang) || /^\/admin(\/|$)/.test(pathname), u = req.nextUrl.clone();
+  if (!own) u.pathname = `/${lang ?? 'uz'}${view ? `-${view}` : ''}${path === '/' ? '' : path}`;
+  const res = own ? NextResponse.next({ request: { headers } }) : NextResponse.rewrite(u, { request: { headers } });
   res.headers.set('content-security-policy', csp);
   return res;
 }

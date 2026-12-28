@@ -1,13 +1,12 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
 import { Courses } from '@/components/programs';
 import { Leaders } from '@/components/team';
 import { hasToc, read, Text, TocSide, TocTop } from '@/components/text';
 import { TongueLinks } from '@/components/tongues';
-import { Face, PageHead, Tabs } from '@/components/ui';
+import { PageHead, Tabs } from '@/components/ui';
+import { ChairCards } from '@/components/units';
 import { api, loc, site, type FacultyFull, type LP, type Program } from '@/lib/api';
-import { dict, href, plural } from '@/lib/i18n';
+import { dict } from '@/lib/i18n';
 import { intro } from '@/lib/intro';
 import { without } from '@/lib/prose';
 import { facultyShot } from '@/lib/shots';
@@ -33,26 +32,14 @@ export default async function FacultyPage({ params }: P) {
       {f.chairs.length > 0 && (
         <section id="kafedralar" className="wrap scroll-mt-20 py-14 lg:py-20">
           <h2 className="h-big mb-8 lg:mb-12">{d.chairs}</h2>
-          <ul className="wall hues sm:grid-cols-2 xl:grid-cols-3">
-            {f.chairs.map((c) => (
-              <li key={c.slug}>
-                <Link href={href(l, `/chair/${c.slug}`)} className="card-link group flex h-full min-h-64 flex-col justify-between gap-8">
-                  <span className="flex items-start justify-between gap-5 p-6 text-[1.6rem] leading-[1.08] font-bold tracking-[-0.03em] text-pretty wrap-anywhere hyphens-auto lg:p-7">{c.name}<ArrowRight size={24} aria-hidden className="go mt-1 text-ink!" /></span>
-                  <span className="flex items-stretch leading-snug">
-                    {c.head && <Face src={c.head.photo} name={c.head.name} sizes="112px" className="size-24" />}
-                    <span className="min-w-0 self-end px-5 pb-4 wrap-anywhere">{c.head && <span className="block font-bold">{c.head.name}</span>}{c.people > 0 && <span className="block text-[0.9375rem] text-ink/75">{c.people}{l === 'cn' ? '' : ' '}{plural(l, c.people, d.inside.people)}</span>}</span>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <ChairCards list={f.chairs} l={l} d={d} />
         </section>
       )}
       <Leaders list={f.staff} l={l} d={d} hours={card?.hours} />
       <div className={`wrap grid gap-x-16 gap-y-14 pt-14 lg:pt-20 ${hasToc(doc) ? 'lg:grid-cols-[minmax(0,1fr)_min(20rem,30%)]' : ''}`}>
         {doc.blocks.length > 0 && <section id="haqida" className="min-w-0 scroll-mt-24">{f.chairs.length > 0 && <h2 className="h-big mb-8 lg:mb-10">{d.aboutFaculty}</h2>}<TocTop doc={doc} d={d} /><Text doc={doc} d={d} untranslated={f.untranslated} short={f.chairs.length > 0} /></section>}
         <TocSide doc={doc} d={d} />
-        {levels.length > 0 && <section id="dasturlar" className="col-span-full scroll-mt-24 space-y-9"><h2 className="h-big">{d.programs}</h2>{levels.map((x) => <div key={x.lv}><h3 className="mb-4 border-t-[3px] border-ink pt-3 text-2xl font-bold tracking-[-0.025em]">{d[x.lv]}</h3><Courses d={d} list={x.list} /></div>)}</section>}
+        {levels.length > 0 && <section id="dasturlar" className="col-span-full scroll-mt-24 space-y-9"><h2 className="h-big">{d.programs}</h2>{levels.map((x) => <div key={x.lv}><h3 className="mb-4 rule-t pt-3 text-2xl title">{d[x.lv]}</h3><Courses d={d} list={x.list} /></div>)}</section>}
         {!f.chairs.length && !doc.blocks.length && !levels.length && !f.staff.length && <p className="text-muted">{d.empty}</p>}
       </div>
     </>

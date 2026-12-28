@@ -40,7 +40,7 @@ export default async function ChairPage({ params }: P) {
               <div className="space-y-10">
                 {groups.map((g) => (
                   <div key={g.title}>
-                    <h3 className="mb-4 flex items-baseline justify-between gap-3 border-t-[3px] border-ink pt-3 text-2xl font-bold tracking-[-0.025em]">{g.title}<span className="tabular-nums">{g.list.length}</span></h3>
+                    <h3 className="mb-4 flex items-baseline justify-between gap-3 rule-t pt-3 text-2xl title">{g.title}<span className="tabular-nums">{g.list.length}</span></h3>
                     <ul className={PEOPLE}>{g.list.map((m) => <PersonCard key={m.id} m={m} l={l} />)}</ul>
                   </div>
                 ))}

@@ -20,7 +20,7 @@ export default async function News({ params, searchParams }: LP) {
   return (
     <>
       <PageHead l={l} d={d} title={kinds[kind]} crumbs={[{ name: d.news }]} plain />
-      <div className="flex flex-wrap items-stretch justify-between bg-mist">
+      <div className="tabbar flex flex-wrap items-center justify-between">
         <nav aria-label={d.news} className="tabs">{Object.entries(kinds).map(([k, n]) => <Link key={k} href={make(k)} aria-current={k === kind ? 'page' : undefined} className="tab">{n}</Link>)}</nav>
         <form action={href(l, '/yangiliklar')} role="search" className="relative flex w-full items-center px-[var(--gut)] pb-4 sm:w-96 sm:pb-0 sm:pl-0">
           <input type="hidden" name="kind" value={kind} />
@@ -31,7 +31,7 @@ export default async function News({ params, searchParams }: LP) {
       <div className="wrap pt-10 lg:pt-14">
         {!r.items.length ? <p className="text-muted">{q ? d.nothing : d.noPosts}</p>
           : kind === 'news' ? <div className="wall sm:grid-cols-2 lg:grid-cols-3">{r.items.map((p, i) => <PostCard key={p.slug} p={p} l={l} big={!i && page === 1 && !q && r.items.length > 2} />)}</div>
-          : <ul className="border-t-[3px] border-ink">{r.items.map((p) => <PostRow key={p.slug} p={p} l={l} d={d} />)}</ul>}
+          : <ul className="koshin:rule-t saroy:rule-t">{r.items.map((p) => <PostRow key={p.slug} p={p} l={l} d={d} />)}</ul>}
         <Pager page={page} total={r.total} size={r.size} d={d} make={(p) => make(kind, p)} />
       </div>
     </>

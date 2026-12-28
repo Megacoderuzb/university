@@ -14,6 +14,7 @@ import { hasToc, read, Text, TocSide, TocTop } from '@/components/text';
 import { Facts, PageHead } from '@/components/ui';
 import { api, loc, pickPages, site, tree, type LP, type Page } from '@/lib/api';
 import { date, dict, href, plural, type Dict, type Locale } from '@/lib/i18n';
+import { bare } from '@/lib/look';
 import { pageText } from '@/lib/page-text';
 import { links } from '@/lib/prose';
 import { ROUTES } from '@/lib/routes';
@@ -53,7 +54,7 @@ async function steps(p: Page, l: Locale, d: Dict) {
 /** Faqat havolalardan iborat matn: ichki sahifalar o'z nomi bilan qatorlarga, tashqi manzillar hujjatlarga qo'shiladi */
 async function sorted(refs: { title: string; url: string }[], l: Locale) {
   const inner = refs.filter((x) => /^\/(?!uploads\/)/.test(x.url)), all = inner.length ? await tree(l) : [];
-  const rows = inner.map((x) => { const slug = x.url.replace(/^\/(?:ru|en|cn)(?=\/)/, '').slice(1), n = all.find((y) => y.slug === slug); return { title: n?.title ?? x.title, to: n?.url ? href(l, n.url) : x.url }; });
+  const rows = inner.map((x) => { const slug = bare(x.url).slice(1), n = all.find((y) => y.slug === slug); return { title: n?.title ?? x.title, to: n?.url ? href(l, n.url) : x.url }; });
   return { rows, files: refs.filter((x) => !inner.includes(x)) };
 }
 
@@ -113,7 +114,7 @@ export default async function ContentPage({ params }: P) {
           )}
           {people.late}
           <DocList docs={files} d={d} l={l} alone={bare && !own.wide} page={p.title} />
-          <p className="flex flex-wrap items-center justify-between gap-x-10 gap-y-4 border-t-[3px] border-ink pt-5">
+          <p className="flex flex-wrap items-center justify-between gap-x-10 gap-y-4 rule-t pt-5">
             <span className="text-sm text-muted">{d.updated}: {date(l, p.updatedAt)}</span>
             {next && <Link href={href(l, next.url ?? `/${next.slug}`)} className="tlink group inline-flex min-h-11 items-center gap-2 text-right"><span><span className="block text-sm text-muted">{t.nextUp}</span><span className="font-semibold">{next.title}</span></span><ArrowRight size={18} aria-hidden className="go" /></Link>}
           </p>

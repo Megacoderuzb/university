@@ -5,7 +5,7 @@ import type { Dict } from '@/lib/i18n';
 
 export function Share({ d, url, title }: { d: Pick<Dict, 'share' | 'copyLink' | 'copied' | 'print'>; url: string; title: string }) {
   const [done, setDone] = useState(false);
-  const u = encodeURIComponent(url), b = 'inline-flex min-h-11 items-center gap-2 px-3 font-semibold transition-colors duration-150 hover:bg-mint active:bg-mint';
+  const u = encodeURIComponent(url), b = 'inline-flex min-h-11 items-center gap-2 px-3 font-semibold transition-colors duration-150 hover:bg-hover active:bg-hover';
   const copy = async () => { try { await navigator.clipboard.writeText(url); setDone(true); setTimeout(() => setDone(false), 2500); } catch { /* ruxsat berilmagan */ } };
   return (
     <div className="no-print mt-10 flex max-w-[70ch] flex-wrap items-center gap-x-1 bg-mist px-4 py-1.5 text-[0.9375rem]">

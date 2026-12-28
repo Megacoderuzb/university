@@ -1,0 +1,48 @@
+/*
+ * Saroy (/v2). Qoida bitta: bosiladigan karta oq, ingichka hoshiyali va ustiga kelganda yalpizlanadi;
+ * bosilmaydigan bo'lak och kulrang, hoshiyasiz. Sarlavha va yirik raqam nafis (serif), qolgan yozuv oddiy.
+ */
+[data-look='saroy'] {
+  & :is(.h-page, .h-fit) { line-height: 1.05; }
+  & .h-big { font-size: clamp(min(2.3rem, 11vw), 4.4vw, 4.5rem); line-height: 1.08; }
+  & .h-sec { font-size: clamp(min(1.95rem, 9.5vw), 3vw, 3rem); line-height: 1.12; }
+  & h3 { letter-spacing: -0.01em; }
+
+  & .wall > * { border-radius: var(--r-card); overflow: clip; }
+  & .wall :focus-visible { outline-offset: -3px; }
+  & .hues > * { --hue: var(--color-mist); }
+  & .card-link { --hue: var(--color-paper); border: 1px solid color-mix(in srgb, var(--color-pine) 18%, transparent); border-radius: var(--r-card); overflow: clip; }
+  @media (hover: hover) { & .card-link:hover { border-color: var(--color-link); } }
+  & .row-link { border-radius: 0.75rem; }
+  /* To'q fonda yalpizning o'zi ko'rinadi */
+  & .on-dark { --color-hover: var(--color-mint); }
+  & .off-dark { --color-hover: var(--color-leaf); }
+
+  & .btn { padding-inline: 1.75rem; }
+  & :is(.btn-line, .btn-ghost) { border-width: 1px; }
+  & .btn-line { border-color: color-mix(in srgb, var(--color-pine) 45%, transparent); }
+  & .field { border-width: 1px; }
+
+  & .tabbar { background: var(--color-paper); border-bottom: 1px solid var(--color-line); }
+  & .tabs { background: none; gap: 0.25rem; }
+  & nav.tabs { border-bottom: 1px solid var(--color-line); }
+  & .tabbar nav.tabs { border-bottom: 0; }
+  & .tab { min-height: 4rem; font-weight: 500; font-size: 1.0625rem; padding-inline: 1.25rem; color: var(--color-muted);
+    &:hover { background: none; color: var(--color-ink); box-shadow: inset 0 -3px var(--color-line); }
+    &:is([aria-selected='true'], [aria-pressed='true'], [aria-current]) { background: none; color: var(--color-ink); box-shadow: inset 0 -3px var(--color-link); }
+  }
+  & .side-link { border-left-width: 2px; border-color: var(--color-line); &[aria-current] { border-color: var(--color-link); background: var(--color-leaf); border-radius: 0 0.75rem 0.75rem 0; } }
+  & .near { margin-inline: 0.5rem; border-radius: 0.75rem; padding-inline: 0.875rem; }
+
+  & .prose {
+    & ul > li::before { left: 0.2rem; top: 0.45em; width: 0.55rem; height: 0.8rem; rotate: none; border-radius: 1rem 1rem 0 0; background: var(--color-link); }
+    & ol > li::before { background: none; color: var(--color-link); font-family: var(--font-display); font-size: 1.65rem; font-weight: 600; justify-items: start; top: -0.1em; }
+    & .table { border-top: 0; border: 1px solid var(--color-line); border-radius: var(--r-pic); }
+    & blockquote { background: none; border-radius: 0; border-left: 1px solid var(--color-link); font-family: var(--font-display); font-weight: 500; font-size: clamp(1.5rem, 2.2vw, 2rem); line-height: 1.25; }
+    &.lead > :first-child { font-weight: 400; }
+  }
+  & .reader-box { border-radius: 1.5rem; }
+  /* Karta ichidagi harf: ravoq ichida */
+  & .chip { border-radius: 50vw 50vw 0 0; align-self: flex-end; background: var(--color-leaf); color: var(--color-pine); }
+}
+html[data-look='saroy'][data-contrast] :is(.wall > *, .card-link) { border: 1px solid #000; }

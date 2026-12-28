@@ -34,3 +34,5 @@ export function units(t: (typeof TONGUES)[number], faculties: (Ref & { chairs: R
 export const taughtAt = (faculty: string | null, chairs: string[]) => TONGUES.filter((t) => (faculty && t.faculty?.test(faculty)) || chairs.some((c) => t.chair?.test(c)));
 /** Ruscha "Английский язык" ro'yxatda va koshinda qisqa: "Английский" */
 export const brief = (name: string) => name.replace(/ язык$/, '');
+/** Tilning o'z tilidagi nomi */
+export const NATIVE: Record<Tongue, string> = { en: 'English', ru: 'Русский', de: 'Deutsch', fr: 'Français', ar: 'العربية', zh: '中文', es: 'Español', ja: '日本語', ko: '한국어', it: 'Italiano', tr: 'Türkçe' };

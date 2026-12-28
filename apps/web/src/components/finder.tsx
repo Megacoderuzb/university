@@ -33,7 +33,7 @@ function Card({ x, t, d }: { x: Track; t: T; d: D }) {
       <div className={`flex min-h-44 items-stretch justify-between gap-3 ${TONE[(x.lang && HUE[x.lang]) || 'pine']}`}>
         <div className="flex min-w-0 flex-1 flex-col justify-between gap-6 p-5 sm:p-6">
           <p className="text-[0.9375rem] leading-snug font-semibold">{d[x.level]}<span className="block font-normal tabular-nums">{x.code}</span></p>
-          <div><h3 className="text-[1.75rem] leading-[1.04] font-extrabold tracking-[-0.035em] text-pretty">{x.part || x.field}</h3>{x.part && <p className="mt-1.5 leading-snug">{x.field}</p>}</div>
+          <div><h3 className="text-[1.75rem] leading-[1.04] disp text-pretty">{x.part || x.field}</h3>{x.part && <p className="mt-1.5 leading-snug">{x.field}</p>}</div>
         </div>
         {x.lang && <span className="tile w-22 shrink-0"><Letter c={letterOf(x.lang as Tongue)} /></span>}
       </div>
@@ -77,7 +77,7 @@ export function Finder({ tracks, t, d, l, lang = '', admission }: { tracks: Trac
         {admission && pick(t.finder.subject, 'subject', subjects.map((s) => [s, t.subject[s]]))}
       </div>
       <div className="mt-6 flex min-h-11 flex-wrap items-center justify-between gap-x-6">
-        <p role="status" className="text-xl font-bold tracking-[-0.02em]">{n ? `${n}${l === 'cn' ? '' : ' '}${plural(l, n, t.finder.found)}` : d.nothing}</p>
+        <p role="status" className="text-xl title">{n ? `${n}${l === 'cn' ? '' : ' '}${plural(l, n, t.finder.found)}` : d.nothing}</p>
         {Object.values(on).some(Boolean) && <button type="button" onClick={() => set({ q: '', lang: '', form: '', level: '', subject: '' })} className="tlink inline-flex min-h-11 items-center gap-2"><RotateCcw size={16} aria-hidden />{t.clear}</button>}
       </div>
       <ul className="wall mt-4 grid-cols-[repeat(auto-fill,minmax(min(100%,20rem),1fr))]">{list.slice(0, shown).map((x) => <Card key={x.id} x={x} t={t} d={d} />)}</ul>

@@ -3,7 +3,8 @@ import { Check, CheckCircle2, Copy, Send } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
 import type { AppealText } from '@/lib/appeal-text';
-import { date, href, RECTOR_BOT, type Locale } from '@/lib/i18n';
+import { date, RECTOR_BOT, type Locale } from '@/lib/i18n';
+import { useHref } from './look';
 import { Img } from './ui';
 
 export type Official = { key: keyof AppealText['tos']; name: string; role: string; photo: string | null };
@@ -26,7 +27,7 @@ export function AppealDesk({ l, t, bot, officials, children }: Common & { bot: s
   const keys = (e: KeyboardEvent) => { if (!/^Arrow(Left|Right)$/.test(e.key)) return; const k = tab === 'send' ? 'track' : 'send'; open(k); document.getElementById(`tab-${k}`)?.focus(); };
   return (
     <>
-      <div className="bg-mist">
+      <div className="tabbar">
         <div role="tablist" aria-label={t.title} onKeyDown={keys} className="tabs">
           {TABS.map((k) => <button key={k} id={`tab-${k}`} type="button" role="tab" aria-selected={tab === k} aria-controls={k} tabIndex={tab === k ? 0 : -1} onClick={() => open(k)} className="tab">{t[k]}</button>)}
         </div>
@@ -51,13 +52,13 @@ const OK: Record<Field, (v: string) => boolean> = {
   fullName: (v) => v.length >= 5 && /\S\s+\S/.test(v), phone: (v) => /^\+?[\d\s()-]{7,20}$/.test(v), email: (v) => !v || /^\S+@\S+\.\S{2,}$/.test(v),
 };
 const MAX = 10_000;
-const Num = ({ n }: { n: number }) => <span aria-hidden className="grid size-14 place-items-center bg-mint text-3xl font-extrabold sm:size-20 sm:text-5xl">{n}</span>;
+const Num = ({ n }: { n: number }) => <span aria-hidden className="grid size-14 place-items-center bg-mint text-3xl disp sm:size-20 sm:text-5xl">{n}</span>;
 const RADIO = 'size-5 shrink-0 scroll-mt-40 accent-[#0b3d36]';
 const CARD = 'flex cursor-pointer bg-mist transition-colors duration-150 hover:bg-leaf has-checked:bg-mint has-checked:[&_.text-muted]:text-ink has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-link';
 
 function SendForm({ l, t, bot, officials, onTrack }: Common & { bot: string; officials: Official[]; onTrack: (x: Ticket) => void }) {
   const [busy, setBusy] = useState(false), [error, setError] = useState(''), [bad, setBad] = useState<Field[]>([]), [size, setSize] = useState(0), [done, setDone] = useState<Done | null>(null);
-  const form = useRef<HTMLFormElement>(null);
+  const form = useRef<HTMLFormElement>(null), href = useHref();
   const mark = (names: Field[]) => { setBad(names); setError(t.fix); form.current?.querySelector<HTMLElement>(`[name="${names[0]}"]`)?.focus(); };
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -103,7 +104,7 @@ function SendForm({ l, t, bot, officials, onTrack }: Common & { bot: string; off
                   <span className="min-w-0 self-center p-4 leading-snug wrap-anywhere">{o.name && <span className="block font-bold">{o.name}</span>}<span className={`block text-pretty ${o.name ? 'text-sm text-muted' : ''}`}>{o.role}</span></span>
                 </label>
               ))}
-              <a href={RECTOR_BOT} target="_blank" rel="noopener noreferrer" className="flex min-h-20 items-center gap-4 bg-pine p-5 text-lg font-bold text-white transition-colors duration-150 hover:bg-mint hover:text-ink active:bg-mint active:text-ink"><Send size={22} aria-hidden className="shrink-0" />{bot}</a>
+              <a href={RECTOR_BOT} target="_blank" rel="noopener noreferrer" className="flex min-h-20 items-center gap-4 bg-pine p-5 text-lg font-bold text-white transition-colors duration-150 hover:bg-hover hover:text-onhover active:bg-hover active:text-onhover"><Send size={22} aria-hidden className="shrink-0" />{bot}</a>
             </div>
             {err('addressee')}
           </fieldset>
@@ -192,7 +193,7 @@ function Progress({ l, t, r }: Common & { r: Status }) {
     { name: r.status === 'rejected' ? t.states.rejected : t.states.answered, text: r.answeredAt ? date(l, r.answeredAt) : '' },
   ];
   return (
-    <div role="status" className="mt-10 border-t-[3px] border-ink pt-8">
+    <div role="status" className="mt-10 rule-t pt-8">
       <ol className="grid gap-y-0 @min-[36rem]:grid-cols-3">
         {steps.map((s, i) => (
           <li key={i} aria-current={i === now ? 'step' : undefined} className={`relative pb-7 pl-10 last:pb-0 @min-[36rem]:pt-11 @min-[36rem]:pr-5 @min-[36rem]:pb-0 @min-[36rem]:pl-0 ${i > now ? 'text-muted' : ''}`}>

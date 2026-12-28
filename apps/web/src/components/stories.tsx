@@ -30,10 +30,10 @@ export function Stories({ list, l, d, lang }: { list: Story[]; l: Locale; d: Dic
         {list.map((s, i) => (
           <li key={i} className="has-[>details[open]]:col-span-full">
             <details className="group overflow-hidden bg-mist">
-              <summary className="grid cursor-pointer list-none transition-colors duration-150 hover:bg-mint active:bg-mint @max-[34rem]:group-not-open:grid-cols-[8rem_minmax(0,1fr)] @min-[40rem]:group-open:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] [&::-webkit-details-marker]:hidden">
+              <summary className="grid cursor-pointer list-none transition-colors duration-150 hover:bg-hover active:bg-hover @max-[34rem]:group-not-open:grid-cols-[8rem_minmax(0,1fr)] @min-[40rem]:group-open:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] [&::-webkit-details-marker]:hidden">
                 <span className="block aspect-[3/2] overflow-hidden bg-pine @max-[34rem]:group-not-open:aspect-auto @max-[34rem]:group-not-open:h-full @max-[34rem]:group-not-open:min-h-28">{s.shots[0] ? <Img src={s.shots[0]} alt="" sizes="(min-width: 640px) 420px, 100vw" className="size-full object-cover" /> : <span aria-hidden className="grid size-full place-items-center"><Logo className="size-16 opacity-80" /></span>}</span>
                 <span className="flex flex-col justify-between gap-3 p-4 @min-[34rem]:gap-5 @min-[34rem]:p-5 group-open:justify-center sm:group-open:p-8">
-                  <span className="text-lg leading-[1.2] font-bold tracking-[-0.015em] text-pretty group-open:text-[clamp(1.6rem,3.4cqw,2.75rem)] group-open:leading-[1.05] group-open:font-extrabold">{s.title}</span>
+                  <span className="text-lg leading-[1.2] title text-pretty group-open:text-[clamp(1.6rem,3.4cqw,2.75rem)] group-open:leading-[1.05] group-open:disp">{s.title}</span>
                   <span className="inline-flex items-center gap-1.5 text-[0.9375rem] font-semibold"><span className="group-open:hidden">{pageText(l).learnMore}</span><span className="hidden group-open:inline">{d.readLess}</span><ChevronDown size={17} aria-hidden className="transition-transform duration-200 group-open:rotate-180" /></span>
                 </span>
               </summary>

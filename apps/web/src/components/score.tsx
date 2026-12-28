@@ -9,7 +9,7 @@ type Pick2 = { id: string; name: string; exam: [Subject, Subject] };
 const MAX = EXAM.first.n * EXAM.first.ball + EXAM.second.n * EXAM.second.ball + 3 * EXAM.common.n * EXAM.common.ball;
 /** Bitta fan: javoblar soni surgich yoki tugma bilan kiritiladi */
 function Row({ name, hint, small, n, ball, value, set, t, comma }: { name: string; hint?: string; small?: boolean; n: number; ball: number; value: number; set: (v: number) => void; t: T['score']; comma: (x: number) => string }) {
-  const step = (x: number) => set(Math.min(n, Math.max(0, value + x))), round = 'grid size-11 shrink-0 place-items-center bg-paper transition-colors hover:bg-mint active:bg-mint disabled:opacity-40';
+  const step = (x: number) => set(Math.min(n, Math.max(0, value + x))), round = 'grid size-11 shrink-0 place-items-center bg-paper transition-colors hover:bg-hover active:bg-hover disabled:opacity-40';
   return (
     <div className={`grid items-center gap-x-6 gap-y-2 py-4 ${small ? '@max-[40rem]:grid-cols-[minmax(0,1fr)_auto]' : 'grid-cols-[minmax(0,1fr)_auto]'}`}>
       <div className="leading-snug">{hint && <p className="text-sm text-muted">{hint}</p>}<p className="font-semibold">{name}</p></div>

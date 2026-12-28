@@ -163,5 +163,8 @@ export function Pager({ page, total, size, d, make }: { page: number; total: num
   );
 }
 
+/** "G9-A", "Zakovat-4" kabi raqamlar chiziqchasidan ikkiga bo'linmaydi */
+export const whole = (text = '') => text.split(/(\S+-\S+)/).map((x, i) => (i % 2 ? <span key={i} className="whitespace-nowrap">{x}</span> : x));
+
 /** Uzun manzil sig'masa, harf o'rtasidan emas, @ oldidan bo'linadi */
 export const Email = ({ children }: { children: string }) => { const at = children.indexOf('@'); return at < 1 ? children : <>{children.slice(0, at)}<wbr />{children.slice(at)}</>; };

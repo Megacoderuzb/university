@@ -32,7 +32,7 @@ export default async function ChairPage({ params }: P) {
       <Tabs name={c.name} list={[...(head ? [['mudir', position(d, HEAD)] as [string, string]] : []), ...(doc.blocks.length ? [['haqida', d.aboutChair] as [string, string]] : []), ...(groups.length ? [['xodimlar', d.people] as [string, string]] : [])]} />
       <div className={`wrap grid gap-x-14 gap-y-14 pt-10 lg:pt-14 ${aside ? 'lg:grid-cols-[minmax(0,1fr)_min(20rem,31%)]' : ''}`}>
         <div className="min-w-0 space-y-14">
-          {head && <div id="mudir" className="scroll-mt-24"><Lead m={{ ...head, role: position(d, HEAD), contact: card ?? undefined }} l={l} d={d} /></div>}
+          {head && <div id="mudir" className="scroll-mt-24"><Lead m={{ ...head, role: position(d, HEAD), contact: card ?? undefined }} l={l} d={d} small /></div>}
           {doc.blocks.length > 0 && <section id="haqida" className="scroll-mt-24">{!/^<h/.test(doc.blocks[0]!) && <h2 className="h-sec mb-6">{d.aboutChair}</h2>}<TocTop doc={doc} d={d} /><Text doc={doc} d={d} untranslated={c.untranslated} short={groups.length > 0} /></section>}
           {groups.length > 0 && (
             <section id="xodimlar" className="scroll-mt-24">

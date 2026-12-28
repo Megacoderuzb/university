@@ -100,7 +100,7 @@ function SendForm({ l, t, bot, officials, onTrack }: Common & { bot: string; off
                 <label key={o.key} className={`${CARD} items-stretch pl-5`}>
                   <input type="radio" name="addressee" value={o.key} className={`${RADIO} self-center`} />
                   {o.photo && <Img src={o.photo} alt="" sizes="88px" className="ml-4 min-h-24 w-20 shrink-0 bg-leaf object-cover object-top" />}
-                  <span className="self-center p-4 leading-snug">{o.name && <span className="block font-bold">{o.name}</span>}<span className={`block text-pretty ${o.name ? 'text-sm text-muted' : ''}`}>{o.role}</span></span>
+                  <span className="min-w-0 self-center p-4 leading-snug wrap-anywhere">{o.name && <span className="block font-bold">{o.name}</span>}<span className={`block text-pretty ${o.name ? 'text-sm text-muted' : ''}`}>{o.role}</span></span>
                 </label>
               ))}
               <a href={RECTOR_BOT} target="_blank" rel="noopener noreferrer" className="flex min-h-20 items-center gap-4 bg-pine p-5 text-lg font-bold text-white transition-colors duration-150 hover:bg-mint hover:text-ink active:bg-mint active:text-ink"><Send size={22} aria-hidden className="shrink-0" />{bot}</a>

@@ -37,10 +37,10 @@ export default async function FacultyPage({ params }: P) {
             {f.chairs.map((c) => (
               <li key={c.slug}>
                 <Link href={href(l, `/chair/${c.slug}`)} className="card-link group flex h-full min-h-64 flex-col justify-between gap-8">
-                  <span className="flex items-start justify-between gap-5 p-6 text-[1.6rem] leading-[1.08] font-bold tracking-[-0.03em] text-pretty lg:p-7">{c.name}<ArrowRight size={24} aria-hidden className="go mt-1 text-ink!" /></span>
+                  <span className="flex items-start justify-between gap-5 p-6 text-[1.6rem] leading-[1.08] font-bold tracking-[-0.03em] text-pretty wrap-anywhere hyphens-auto lg:p-7">{c.name}<ArrowRight size={24} aria-hidden className="go mt-1 text-ink!" /></span>
                   <span className="flex items-stretch leading-snug">
                     {c.head && <Face src={c.head.photo} name={c.head.name} sizes="112px" className="size-24" />}
-                    <span className="self-end px-5 pb-4">{c.head && <span className="block font-bold">{c.head.name}</span>}{c.people > 0 && <span className="block text-[0.9375rem] text-ink/75">{c.people}{l === 'cn' ? '' : ' '}{plural(l, c.people, d.inside.people)}</span>}</span>
+                    <span className="min-w-0 self-end px-5 pb-4 wrap-anywhere">{c.head && <span className="block font-bold">{c.head.name}</span>}{c.people > 0 && <span className="block text-[0.9375rem] text-ink/75">{c.people}{l === 'cn' ? '' : ' '}{plural(l, c.people, d.inside.people)}</span>}</span>
                   </span>
                 </Link>
               </li>

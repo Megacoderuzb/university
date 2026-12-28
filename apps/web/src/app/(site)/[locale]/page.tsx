@@ -9,7 +9,7 @@ import { Img } from '@/components/ui';
 import { api, loc, site, type LP, type Page, type Post, type PostList, type Program } from '@/lib/api';
 import { contacts } from '@/lib/contacts';
 import { date, dayTime, dict, href, plural, RECTOR_BOT, shortDate, type Dict, type Locale } from '@/lib/i18n';
-import { courses, TONGUES, type Tongue } from '@/lib/tongues';
+import { brief, courses, TONGUES, type Tongue } from '@/lib/tongues';
 
 /** Son va so'z: xitoychada orasi ochilmaydi */
 const count = (l: Locale, n: number, forms: string[]) => `${num(n)}${l === 'cn' ? '' : ' '}${plural(l, n, forms)}`;
@@ -24,7 +24,7 @@ function TongueTile({ t, tone, l, d, className = '' }: { t: Tongue; tone: Tone; 
   return (
     <Link href={href(l, `/dasturlar?language=${t}`)} className={`tile transition-colors duration-150 hover:bg-ink hover:text-white active:bg-ink active:text-white ${TONE[tone]} ${className}`}>
       <Letter c={letterOf(t)} className="-translate-y-[8%]" />
-      <span className="absolute inset-x-[7cqw] bottom-[6cqh] truncate text-[clamp(0.75rem,9cqw,1.0625rem)] leading-tight font-semibold first-letter:uppercase">{d.tongue[t]}</span>
+      <span className="absolute inset-x-[7cqw] bottom-[6cqh] line-clamp-2 text-[clamp(0.75rem,9cqw,1.0625rem)] leading-[1.1] font-semibold first-letter:uppercase">{brief(d.tongue[t])}</span>
     </Link>
   );
 }
@@ -92,18 +92,18 @@ export default async function Home({ params }: LP) {
         </div>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <div className="tile col-span-full row-span-2 bg-pine-deep md:col-span-3"><img src="/campus-1200.webp" srcSet="/campus-640.webp 640w, /campus-1200.webp 1200w, /campus-2400.webp 2400w" sizes="(min-width: 768px) 60vw, 100vw" alt="" fetchPriority="high" className="object-[50%_52%]" /></div>
-        <TongueTile t="zh" tone="mint" {...tile} className="md:max-lg:hidden" />
+        <TongueTile t="zh" tone="mint" {...tile} />
         <TongueTile t="de" tone="sky" {...tile} className="md:max-lg:hidden" />
         <TongueTile t="ru" tone="sand" {...tile} />
         <TongueTile t="ar" tone="link" {...tile} />
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <div className="tile col-span-2 row-span-2 bg-pine-deep"><img src="/surat/milliy-1400.webp" srcSet="/surat/milliy-700.webp 700w, /surat/milliy-1400.webp 1400w" sizes="(min-width: 768px) 40vw, 80vw" alt="" className="object-[60%_30%]" /></div>
+        <div className="tile col-span-2 row-span-2 bg-pine-deep md:max-lg:row-span-1"><img src="/surat/milliy-1400.webp" srcSet="/surat/milliy-700.webp 700w, /surat/milliy-1400.webp 1400w" sizes="(min-width: 768px) 40vw, 80vw" alt="" className="object-[60%_30%]" /></div>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <div className="tile col-span-2 bg-pine-deep max-md:hidden"><img src="/surat/qabul-1400.webp" srcSet="/surat/qabul-700.webp 700w, /surat/qabul-1400.webp 1400w" sizes="40vw" alt="" className="object-[45%_55%]" /></div>
         <TongueTile t="ko" tone="leaf" {...tile} />
         <StarTile id="bosh" />
         <TongueTile t="es" tone="sky" {...tile} />
-        <TongueTile t="ja" tone="mint" {...tile} className="md:max-lg:hidden" />
+        <TongueTile t="ja" tone="mint" {...tile} />
       </section>
 
       <nav aria-label={d.useful} className="@container border-b-[3px] border-ink">

@@ -72,7 +72,7 @@
 @utility near { @apply block px-4 py-3 leading-snug transition-colors duration-150 hover:bg-mint hover:text-ink active:bg-mint aria-[current]:bg-pine aria-[current]:font-semibold aria-[current]:text-white; }
 @utility icon-btn { @apply grid size-11 place-items-center transition-colors duration-150 hover:bg-mint hover:text-ink active:bg-mint; }
 
-@utility btn { @apply inline-flex min-h-12 items-center justify-center gap-2.5 px-6 py-3 leading-tight font-semibold transition-colors duration-150 disabled:opacity-60; .admin & { @apply min-h-11 px-5 py-2.5; } }
+@utility btn { @apply inline-flex min-h-12 max-w-full items-center justify-center gap-2.5 px-6 py-3 leading-tight font-semibold transition-colors duration-150 disabled:opacity-60; .admin & { @apply min-h-11 px-5 py-2.5; } }
 @utility tlink { @apply font-medium text-link underline decoration-mint decoration-2 underline-offset-4 transition-colors duration-150 hover:bg-mint hover:text-ink active:bg-mint; }
 
 @layer components {
@@ -92,7 +92,7 @@
   .letter { font-size: calc(62cqmin * var(--letter, 1)); line-height: 1; font-weight: 800; letter-spacing: -0.04em; }
   .letter-svg { height: 54cqmin; width: 70cqmin; }
   /* Koshin devor: oralig'ida faqat ingichka chok */
-  .wall { @apply grid gap-1; }
+  .wall { display: grid; gap: 0.25rem; grid-template-columns: minmax(0, 1fr); & > *, & > li > * { min-width: 0; } }
   .hues > * { --hue: var(--color-leaf); }
   .hues > :nth-child(4n + 2) { --hue: var(--color-sky); }
   .hues > :nth-child(4n + 3) { --hue: var(--color-sand); }
@@ -197,6 +197,9 @@ html:has(dialog[open]) { overflow: hidden; }
 .fold { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 0.22s ease, visibility 0s 0.22s; }
 .fold[data-open] { grid-template-rows: 1fr; visibility: visible; transition-delay: 0s; }
 .fold > * { min-height: 0; overflow: hidden; }
+
+/* Yuqori kontrastda och koshinlar oqaradi: chegarasi chiziq bilan ko'rinadi */
+[data-contrast] :is(.wall > *, .mosaic > .tile) { outline: 2px solid var(--color-ink); outline-offset: -2px; }
 
 /* Ochiladigan qator (details). Brauzer bilmasa, shunchaki darrov ochiladi */
 .unfold { interpolate-size: allow-keywords; }

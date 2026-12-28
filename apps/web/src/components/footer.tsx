@@ -4,6 +4,7 @@ import { Send } from 'lucide-react';
 import { href, RECTOR_BOT, type Dict, type Locale } from '@/lib/i18n';
 import { Star } from './koshin';
 import { Logo } from './logo';
+import { whole } from './ui';
 
 type Links = [name: string, url: string][];
 
@@ -28,7 +29,7 @@ export function Footer({ l, d, s }: { l: Locale; d: Dict; s: Site['settings'] })
       <div className="wrap grid gap-x-10 gap-y-10 pt-16 pb-14 lg:pt-24 @min-[60rem]:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <p className="h-big font-extrabold tracking-[-0.035em] text-balance [:lang(zh)_&]:tracking-normal">{d.motto}</p>
         <address className="text-lg not-italic @min-[60rem]:justify-self-end">
-          <p className="max-w-[34ch] text-pretty text-white/85">{main.address[l] ?? main.address.uz}</p>
+          <p className="max-w-[34ch] text-pretty text-white/85">{whole(main.address[l] ?? main.address.uz)}</p>
           <p className="mt-3 text-white/85">{d.hotline}</p>
           <p><a className="qlink inline-block py-0.5 text-[clamp(1.5rem,2.4vw,2.125rem)] font-extrabold tracking-[-0.03em] whitespace-nowrap hover:text-mint" href={`tel:${s.hotline.phone.replace(/\s/g, '')}`}>{s.hotline.phone}</a></p>
           <p><a className="qlink inline-block py-1.5 hover:text-mint" href={`mailto:${s.emails[0]}`}>{s.emails[0]}</a></p>

@@ -23,7 +23,7 @@ export function Partners({ lands, t, none }: { lands: Land[]; t: Pick<PageText['
       <div className="mt-9 space-y-10">
         {shown.map((x) => (
           <section key={x.code} aria-label={x.name}>
-            <h3 className="mb-4 flex items-baseline justify-between gap-3 border-t-[3px] border-ink pt-3 text-[clamp(1.75rem,3vw,2.75rem)] leading-tight font-extrabold tracking-[-0.035em]">{x.name}<span className="tabular-nums">{x.list.length}</span></h3>
+            <h3 className="mb-4 flex items-baseline justify-between gap-3 border-t-[3px] border-ink pt-3 text-[clamp(1.75rem,3vw,2.75rem)] leading-tight font-extrabold tracking-[-0.035em]"><span className="min-w-0 wrap-anywhere">{x.name}</span><span className="tabular-nums">{x.list.length}</span></h3>
             <ul className="wall grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))]">
               {x.list.map(([n, site]) => <li key={n}><a href={`https://${site}`} target="_blank" rel="noopener noreferrer" className="card-link group flex h-full items-start min-h-28 justify-between gap-3 p-5"><span className="min-w-0 leading-snug"><span className="block text-lg leading-[1.2] font-bold tracking-[-0.01em] text-pretty">{n}</span><span className="mt-1 block truncate text-sm text-muted">{site.replace(/^www\.|\/.*$/g, '')}</span></span><ArrowUpRight size={18} aria-hidden className="shrink-0 text-link" /></a></li>)}
             </ul>

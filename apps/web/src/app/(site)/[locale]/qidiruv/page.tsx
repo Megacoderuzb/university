@@ -24,9 +24,9 @@ export default async function SearchPage({ params, searchParams }: LP) {
   return (
     <>
       <PageHead l={l} d={d} title={d.search} crumbs={[{ name: d.search }]} plain>
-        <form action={href(l, '/qidiruv')} role="search" className="mt-6 flex max-w-4xl flex-wrap">
-          <input name="q" type="search" defaultValue={q} autoFocus={!q} aria-label={d.search} placeholder={d.searchPh} className="field min-h-15 w-auto! min-w-0 flex-[1_1_16rem] border-paper! text-lg" maxLength={100} />
-          <button className="btn-mint min-h-15 px-8 text-lg"><Search size={18} aria-hidden />{d.find}</button>
+        <form action={href(l, '/qidiruv')} role="search" className="mt-6 flex max-w-4xl">
+          <input name="q" type="search" defaultValue={q} autoFocus={!q} aria-label={d.search} placeholder={d.searchPh} className="field min-h-15 w-auto! min-w-0 flex-1 border-paper! text-lg" maxLength={100} />
+          <button className="btn-mint min-h-15 shrink-0 text-lg max-sm:px-5 sm:px-8"><Search size={20} aria-hidden /><span className="max-sm:sr-only">{d.find}</span></button>
         </form>
         {q.length === 1 && <p role="status" className="mt-4 text-white/80">{d.minChars}</p>}
         {groups.length > 1 && <nav aria-label={d.search} className="mt-6 flex flex-wrap gap-2">{groups.map(([id, name, n]) => <a key={id} href={`#${id}`} className="btn-ghost px-4">{name}<span className="tabular-nums opacity-80">{n}</span></a>)}</nav>}

@@ -20,7 +20,7 @@ type Man = Page['staff'][number];
 function Units({ list, l }: { list: Node[]; l: Locale }) {
   return <ul className="mt-1">{list.map((u) => <li key={u.slug}><Link href={href(l, u.url ?? `/${u.slug}`)} className="row-link -mx-3 min-h-11 py-2 leading-snug font-medium">{u.title}<ArrowRight size={16} aria-hidden className="go" /></Link></li>)}</ul>;
 }
-const Head = ({ m }: { m: Man }) => <div className="flex min-h-36 items-stretch"><Face src={m.photo} name={m.name} sizes="140px" className="w-30" /><div className="self-center p-4 leading-snug"><p className="text-lg leading-[1.15] font-bold tracking-[-0.015em]">{m.name}</p><p className="mt-1.5 text-sm text-ink/75">{m.role}</p></div></div>;
+const Head = ({ m }: { m: Man }) => <div className="flex min-h-36 items-stretch"><Face src={m.photo} name={m.name} sizes="140px" className="w-30" /><div className="min-w-0 self-center p-4 leading-snug"><p className="text-lg leading-[1.15] font-bold tracking-[-0.015em]">{m.name}</p><p className="mt-1.5 text-sm text-ink/75">{m.role}</p></div></div>;
 
 /** Universitet tuzilmasi: rektor, prorektorlar va bo'limlari, pastda fakultetlar */
 export async function Org({ l, d }: { l: Locale; d: Dict }) {

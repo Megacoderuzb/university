@@ -86,6 +86,8 @@ export function Header({ l, d, menu, hotline }: { l: Locale; d: Text; menu: Site
     <button type="button" onMouseDown={keepSelection} onClick={toggleAccess} aria-expanded={access} aria-controls="access" aria-label={d.a11y} title={d.a11y} className={`icon-btn aria-expanded:bg-mint aria-expanded:text-ink ${cls}`}><Eye size={22} aria-hidden /></button>
   );
 
+  // Ruscha va inglizcha nomlar uzunroq: kichik kompyuterda oralig'i torayadi
+  const top = `nav-top ${l === 'ru' ? '@max-[96rem]:px-2.5' : l === 'en' ? '@max-[88rem]:px-3' : ''}`;
   const langs = (cls: string, own: string, rest: string) => LOCALES.map((x) => (
     <li key={x} className="contents"><Link href={href(x, bare)} hrefLang={HTML_LANG[x]} lang={HTML_LANG[x]} title={LOCALE_NAME[x]} aria-label={x === 'cn' ? LOCALE_NAME[x] : `${x.toUpperCase()}, ${LOCALE_NAME[x]}`} aria-current={x === l ? 'true' : undefined} prefetch={false}
       className={`grid place-items-center font-semibold uppercase transition-colors duration-150 ${cls} ${x === l ? own : rest}`}>{x === 'cn' ? '中文' : x}</Link></li>
@@ -105,16 +107,16 @@ export function Header({ l, d, menu, hotline }: { l: Locale; d: Text; menu: Site
         <Link href={href(l, '/')} className="flex min-w-0 items-center gap-3 py-2">
           <Logo className="size-11 shrink-0 @min-[80rem]:size-12" />
           {/* To'liq nom sig'magan joyda qisqasi ko'rinadi: juda tor telefon, ruscha kompyuter menyusi */}
-          <span className="max-w-[16.5rem] text-[0.875rem] leading-[1.18] font-bold tracking-[-0.01em] text-pretty @min-[34rem]:text-[0.9375rem]">
-            <span className={l === 'ru' ? '@max-[24rem]:sr-only @min-[80rem]:@max-[108rem]:sr-only' : '@max-[21rem]:sr-only @min-[80rem]:@max-[88rem]:sr-only'}>{d.uni}</span>
-            <span aria-hidden className={`hidden text-xl font-extrabold tracking-[-0.03em] ${l === 'ru' ? '@max-[24rem]:inline @min-[80rem]:@max-[108rem]:inline' : '@max-[21rem]:inline @min-[80rem]:@max-[88rem]:inline'} @max-[15rem]:hidden`}>{d.short}</span>
+          <span className="max-w-[16.5rem] text-[0.875rem] leading-[1.18] font-bold tracking-[-0.015em] text-pretty @min-[34rem]:text-[0.9375rem]">
+            <span className={l === 'ru' ? '@max-[27rem]:sr-only @min-[80rem]:@max-[108rem]:sr-only' : '@max-[21rem]:sr-only @min-[80rem]:@max-[88rem]:sr-only'}>{d.uni}</span>
+            <span aria-hidden className={`hidden text-xl font-extrabold tracking-[-0.03em] ${l === 'ru' ? '@max-[27rem]:inline @min-[80rem]:@max-[108rem]:inline' : '@max-[21rem]:inline @min-[80rem]:@max-[88rem]:inline'} @max-[18rem]:hidden`}>{d.short}</span>
           </span>
         </Link>
         <nav aria-label={d.menu} className="ml-auto hidden @min-[80rem]:block">
           <ul className="flex h-full">
             {sections.map((s) => (
               <li key={s.key} data-zone={s.key} className="flex">
-                <button type="button" aria-expanded={open === s.key} aria-controls={`menu-${s.key}`} aria-current={current === s.key ? 'true' : undefined} onClick={() => toggle(s.key)} className="nav-top"
+                <button type="button" aria-expanded={open === s.key} aria-controls={`menu-${s.key}`} aria-current={current === s.key ? 'true' : undefined} onClick={() => toggle(s.key)} className={top}
                   onKeyDown={(e) => { if (e.key === 'ArrowDown') { e.preventDefault(); pinned.current = true; setOpen(s.key); requestAnimationFrame(() => requestAnimationFrame(() => document.querySelector<HTMLElement>(`#menu-${s.key} a`)?.focus())); } }}>
                   {s.title}<ChevronDown size={17} strokeWidth={2.4} aria-hidden className={`transition-transform duration-200 ${open === s.key ? 'rotate-180' : ''}`} />
                 </button>
@@ -133,11 +135,11 @@ export function Header({ l, d, menu, hotline }: { l: Locale; d: Text; menu: Site
                 </div>
               </li>
             ))}
-            <li className="flex"><Link href={news.to} aria-current={news.on} className="nav-top">{d.news}</Link></li>
+            <li className="flex"><Link href={news.to} aria-current={news.on} className={top}>{d.news}</Link></li>
           </ul>
         </nav>
         <div className="flex shrink-0 items-stretch">
-          <ul className="hidden items-center pr-1 @min-[80rem]:flex">{langs('min-h-11 min-w-10 text-[0.9375rem]', 'bg-pine text-white', 'hover:bg-mint')}</ul>
+          <ul className="hidden items-center pr-1 @min-[80rem]:flex">{langs('min-h-11 min-w-9 text-[0.9375rem] @min-[88rem]:min-w-10', 'bg-pine text-white', 'hover:bg-mint')}</ul>
           <div className="flex items-center">
             {eye('hidden @min-[80rem]:grid')}
             <Link href={href(l, '/qidiruv')} aria-label={d.search} title={d.search} className="icon-btn @max-[80rem]:mr-1"><Search size={22} aria-hidden /></Link>
@@ -168,14 +170,14 @@ export function Header({ l, d, menu, hotline }: { l: Locale; d: Text; menu: Site
                 {s.title}<ChevronDown size={24} strokeWidth={2.2} aria-hidden className={`shrink-0 transition-transform duration-200 ${fold === s.key ? 'rotate-180' : ''}`} />
               </button>
               <div id={`fold-${s.key}`} className="fold" data-open={fold === s.key ? '' : undefined}>
-                <div className="space-y-3 bg-mist px-1 py-3">
+                <div className="bg-mist"><div className="space-y-3 px-1 py-3">
                   {columns(s).map((g) => (
                     <div key={g.key}>
                       {g.title && <p id={`f-${g.key}`} className="px-3 pt-1.5 pb-1 text-[0.9375rem] font-bold text-link">{g.title}</p>}
                       <ul aria-labelledby={g.title ? `f-${g.key}` : undefined}>{g.items.map((i) => <li key={i.slug}>{item(s, i)}</li>)}</ul>
                     </div>
                   ))}
-                </div>
+                </div></div>
               </div>
             </div>
           ))}

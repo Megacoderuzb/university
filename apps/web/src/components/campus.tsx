@@ -4,7 +4,7 @@ import { CAMPUS } from '@/lib/campus';
 import { dial } from '@/lib/contacts';
 import { plural, type Dict, type Locale } from '@/lib/i18n';
 import { fill, pageText } from '@/lib/page-text';
-import { Img } from './ui';
+import { Img, whole } from './ui';
 
 type Building = Site['settings']['buildings'][number];
 /** Google havolasida koordinata bo'lsa, xuddi shu joy Yandex xaritasida ham ochiladi */
@@ -24,7 +24,7 @@ export function Campuses({ list, l, d }: { list: Building[]; l: Locale; d: Dict 
             <div className={`relative min-h-72 bg-pine lg:min-h-[32rem] ${i % 2 ? 'md:order-last' : ''}`}>{b.photo && <Img src={b.photo} alt={name} eager={!i} sizes="(min-width: 768px) 600px, 100vw" className="absolute inset-0 size-full object-cover" />}</div>
             <div className="self-center p-6 sm:p-10 lg:p-14">
               <h2 className="h-sec">{name}</h2>
-              <address className="mt-3 space-y-1 text-lg not-italic"><p>{b.address[l] ?? b.address.uz}</p><p><a href={dial(b.phone.replace(/[^+\d]/g, ''))} className="tlink inline-flex min-h-11 items-center gap-2 font-medium"><Phone size={17} aria-hidden />{b.phone}</a></p></address>
+              <address className="mt-3 space-y-1 text-lg not-italic"><p>{whole(b.address[l] ?? b.address.uz)}</p><p><a href={dial(b.phone.replace(/[^+\d]/g, ''))} className="tlink inline-flex min-h-11 items-center gap-2 font-medium"><Phone size={17} aria-hidden />{b.phone}</a></p></address>
               {c && (
                 <>
                   <ul className="mt-4 flex flex-wrap gap-1">

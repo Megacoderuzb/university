@@ -19,11 +19,11 @@ export function Lines({ c, d, dark, className = '' }: { c: Contact; d: Dict; dar
       {c.hours && <li className={row}><Clock {...icon} /><span><span className="sr-only">{d.hours}: </span>{c.hours}</span></li>}
       {(c.phones.length > 0 || c.ext) && (
         <li className={row}><Phone {...icon} /><span>
-          {c.phones.map((p, i) => <span key={p.tel}>{i > 0 && ', '}<a href={dial(p.tel, c.ext)} className={`qlink whitespace-nowrap ${on}`}>{p.text}</a></span>)}
+          {c.phones.map((p, i) => <span key={p.tel}>{i > 0 && ', '}<a href={dial(p.tel, c.ext)} className={`qlink inline-block ${on}`}>{p.text}</a></span>)}
           {c.ext && <span className={soft}>{c.phones.length > 0 && ', '}{d.ext} {c.ext}</span>}
         </span></li>
       )}
-      {c.emails.map((e) => <li key={e} className={row}><Mail {...icon} /><a href={`mailto:${e}`} className={`qlink wrap-anywhere ${on}`}>{e}</a></li>)}
+      {c.emails.map((e) => <li key={e} className={row}><Mail {...icon} /><a href={`mailto:${e}`} className={`qlink wrap-anywhere ${on}`}><Email>{e}</Email></a></li>)}
       {c.place && <li className={row}><MapPin {...icon} /><span><span className="sr-only">{d.address}: </span>{c.place}</span></li>}
     </ul>
   );
@@ -33,15 +33,15 @@ const card = (m: Mate) => { const c = m.contact ?? contacts(m.note ?? ''); retur
 const Name = ({ m, l, className }: { m: Mate; l: Locale; className: string }) => (m.href ? <Link href={href(l, m.href)} className={`${className} hover:text-link`}>{m.name}</Link> : m.name);
 
 /** Rahbar: jamoadoshlaridan kattaroq, birinchi. `big`: surati katta o'lchamda bor */
-export function Lead({ m, l, d, big, children }: { m: Mate; l: Locale; d: Dict; big?: boolean; children?: ReactNode }) {
-  const c = card(m), size = big ? 'aspect-square w-full @min-[44rem]:aspect-auto @min-[44rem]:h-full' : 'aspect-[4/3] w-full @min-[36rem]:aspect-auto @min-[36rem]:h-full @min-[36rem]:min-h-64';
+export function Lead({ m, l, d, big, small, children }: { m: Mate; l: Locale; d: Dict; big?: boolean; small?: boolean; children?: ReactNode }) {
+  const c = card(m), size = small ? 'aspect-square w-28 self-start @min-[30rem]:w-44' : big ? 'aspect-square w-full @min-[44rem]:aspect-auto @min-[44rem]:h-full' : 'aspect-[4/3] w-full @min-[36rem]:aspect-auto @min-[36rem]:h-full @min-[36rem]:min-h-64';
   return (
     <div className="@container">
-      <article className={`grid items-stretch bg-leaf ${big ? '@min-[44rem]:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]' : '@min-[36rem]:grid-cols-[minmax(0,15rem)_minmax(0,1fr)]'}`}>
+      <article className={`grid items-stretch bg-leaf ${small ? 'grid-cols-[auto_minmax(0,1fr)]' : big ? '@min-[44rem]:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]' : '@min-[36rem]:grid-cols-[minmax(0,15rem)_minmax(0,1fr)]'}`}>
         <Face src={m.photo} name={m.name} sizes={big ? '(min-width: 768px) 480px, 100vw' : '(min-width: 640px) 240px, 100vw'} className={size} />
-        <div className="self-center p-6 @min-[44rem]:p-10">
+        <div className={`self-center ${small ? 'p-5 @min-[30rem]:px-8 @min-[30rem]:py-6' : 'p-6 @min-[44rem]:p-10'}`}>
           <p className="text-lg leading-snug font-bold text-link">{m.role}</p>
-          <h2 className={`mt-2 leading-[1.04] text-pretty ${big ? 'text-[clamp(1.9rem,5cqw,3.75rem)]' : 'text-[clamp(1.7rem,4.4cqw,2.75rem)]'}`}><Name m={m} l={l} className="qlink" /></h2>
+          <h2 className={`mt-2 leading-[1.04] text-pretty ${small ? 'text-[clamp(1.375rem,4.4cqw,2.5rem)]' : big ? 'text-[clamp(1.9rem,5cqw,3.75rem)]' : 'text-[clamp(1.7rem,4.4cqw,2.75rem)]'}`}><Name m={m} l={l} className="qlink" /></h2>
           {c.rest && c.rest !== m.role && <p className="mt-3 text-muted">{c.rest}</p>}
           <Lines c={c} d={d} className="mt-5 text-base" />
           {children}
@@ -51,21 +51,23 @@ export function Lead({ m, l, d, big, children }: { m: Mate; l: Locale; d: Dict; 
   );
 }
 
-/** Fakultet rahbariyati butun kenglikda: dekan katta, muovinlari yonida. `hours`: dekanning qabul vaqti */
+/** Fakultet rahbariyati butun kenglikda: dekanning ismi katta, muovinlari yonida. HEMIS suratlari 120 piksel, shuning uchun surat kichik turadi. `hours`: dekanning qabul vaqti */
 export function Leaders({ list, l, d, hours }: { list: Member[]; l: Locale; d: Dict; hours?: string }) {
   const [first, ...rest] = list;
   if (!first) return null;
   const mail = (m: Member) => m.email && <a href={`mailto:${m.email}`} className="qlink mt-1 inline-block py-1 wrap-anywhere hover:text-link"><Email>{m.email}</Email></a>;
   return (
-    <section id="rahbariyat" aria-label={d.leaders} className="grid scroll-mt-20 bg-leaf md:grid-cols-[minmax(0,3fr)_minmax(0,5fr)] lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)_minmax(0,3fr)]">
-      <Face src={first.photo} name={first.name} sizes="(min-width: 1024px) 25vw, (min-width: 768px) 38vw, 100vw" className="aspect-square w-full object-[50%_20%]!" />
-      <div className="self-center px-[var(--gut)] py-10">
+    <section id="rahbariyat" aria-label={d.leaders} className="grid scroll-mt-20 bg-leaf lg:grid-cols-2">
+      <div className="flex flex-wrap items-center gap-x-[clamp(1.5rem,3vw,3.5rem)] gap-y-6 px-[var(--gut)] py-10 lg:py-14">
+      <Face src={first.photo} name={first.name} sizes="176px" className="size-32 outline-4 outline-paper sm:size-44" />
+        <div className="min-w-0 flex-[1_1_17rem]">
         <p className="text-lg font-bold text-link">{position(d, first.position)}</p>
         <h2 className="mt-2 text-[clamp(1.9rem,3.2vw,3.5rem)] leading-[1.03]"><Link href={href(l, `/teacher/${first.id}`)} className="qlink">{first.name}</Link></h2>
         {hours && <p className="mt-5 text-lg"><span className="text-ink/75">{d.hours}: </span><span className="font-semibold">{hours}</span></p>}
         {mail(first)}
+        </div>
       </div>
-      {rest.length > 0 && <ul className={`wall content-stretch max-lg:col-span-full md:max-lg:grid-cols-2 lg:border-l-4 lg:border-paper ${rest.length > 4 ? 'lg:grid-cols-2' : ''}`}>{rest.map((m) => (
+      {rest.length > 0 && <ul className={`wall content-stretch max-lg:col-span-full md:max-lg:grid-cols-2 max-lg:border-t-4 lg:border-l-4 border-paper ${rest.length > 3 ? 'xl:grid-cols-2' : ''}`}>{rest.map((m) => (
         <li key={m.id} className="flex items-stretch bg-sky">
           <Face src={m.photo} name={m.name} sizes="140px" className="w-28 sm:w-34" />
           <div className="min-w-0 self-center p-5 leading-snug"><p className="text-[0.9375rem] font-bold text-link">{position(d, m.position)}</p><h3 className="mt-1 text-xl leading-[1.15] font-bold"><Link href={href(l, `/teacher/${m.id}`)} className="qlink">{m.name}</Link></h3>{mail(m)}</div>

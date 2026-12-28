@@ -32,3 +32,5 @@ export function units(t: (typeof TONGUES)[number], faculties: (Ref & { chairs: R
 
 /** Fakultet yoki kafedrada o'qitiladigan tillar */
 export const taughtAt = (faculty: string | null, chairs: string[]) => TONGUES.filter((t) => (faculty && t.faculty?.test(faculty)) || chairs.some((c) => t.chair?.test(c)));
+/** Ruscha "Английский язык" ro'yxatda va koshinda qisqa: "Английский" */
+export const brief = (name: string) => name.replace(/ язык$/, '');

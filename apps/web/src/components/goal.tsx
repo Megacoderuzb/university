@@ -28,15 +28,15 @@ export function GoalTiles({ items, l }: { items: MenuItem[]; l: Locale }) {
       {items.map((i) => {
         const g = goalOf(i.title);
         return g && (
-          <li key={i.slug}>
-            <Link href={href(l, i.url ?? `/${i.slug}`)} style={g.style} className="group flex h-full min-h-44 flex-col justify-between gap-5 p-4 transition-[box-shadow] duration-150 hover:shadow-[inset_0_0_0_6px_currentColor] sm:p-6 lg:aspect-square">
+          <li key={i.slug} className="min-w-0">
+            <Link href={href(l, i.url ?? `/${i.slug}`)} style={g.style} className="group flex h-full min-h-44 min-w-0 flex-col justify-between gap-5 p-4 transition-[box-shadow] duration-150 hover:shadow-[inset_0_0_0_6px_currentColor] sm:p-6 lg:min-h-[var(--tile)]">
               <span className="font-display text-[clamp(3rem,5.4vw,5.5rem)] leading-[0.85]">{g.n}</span>
-              <span className="text-lg leading-[1.15] font-bold hyphens-auto wrap-break-word [hyphenate-limit-chars:13_5_5] underline decoration-transparent underline-offset-4 transition-colors duration-150 group-hover:decoration-current">{g.name}</span>
+              <span className="text-lg leading-[1.15] font-bold hyphens-auto wrap-anywhere [hyphenate-limit-chars:13_5_5] underline decoration-transparent underline-offset-4 transition-colors duration-150 group-hover:decoration-current">{g.name}</span>
             </Link>
           </li>
         );
       })}
-      {rest.length > 0 && <li className="on-dark flex flex-col justify-end gap-1 bg-pine p-3 text-white">{rest.map((i) => <Link key={i.slug} href={href(l, i.url ?? `/${i.slug}`)} className="flex min-h-11 items-center justify-between gap-2 px-3 py-2 text-lg leading-snug font-bold transition-colors duration-150 hover:bg-mint hover:text-ink">{i.title}<ChevronRight size={18} aria-hidden className="shrink-0" /></Link>)}</li>}
+      {rest.length > 0 && <li className="on-dark flex min-w-0 flex-col justify-end gap-1 bg-pine p-3 text-white">{rest.map((i) => <Link key={i.slug} href={href(l, i.url ?? `/${i.slug}`)} className="flex min-h-11 items-center justify-between gap-2 px-3 py-2 text-lg leading-snug font-bold wrap-anywhere hyphens-auto transition-colors duration-150 hover:bg-mint hover:text-ink">{i.title}<ChevronRight size={18} aria-hidden className="shrink-0" /></Link>)}</li>}
     </ul>
   );
 }

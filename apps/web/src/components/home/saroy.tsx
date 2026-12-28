@@ -116,12 +116,13 @@ export function HomeSaroy({ l, d, t, s, st, tongues, line, tasks, lead, stories,
                     );
                   })}
                 </ul>
+                <p className="mt-7"><Link href={href(l, '/yangiliklar?kind=event')} className="btn-line group">{d.allEvents}<ArrowRight size={18} aria-hidden className="transition-transform duration-200 group-hover:translate-x-1" /></Link></p>
               </div>
             )}
             <div>
               <h2 className="h-sec mb-8">{d.announcements}</h2>
               {notes.length ? <ul className="rule-t">{notes.map((p) => <li key={p.slug} className="rule-b group relative py-5 transition-colors duration-200 hover:bg-paper"><time dateTime={p.publishedAt} className="text-[0.9375rem] text-link">{shortDate(l, p.publishedAt)}</time><h3 className="mt-1 text-lg leading-snug font-semibold text-pretty"><Link href={href(l, `/news/${p.slug}`)} className="line-clamp-3 after:absolute after:inset-0">{p.title}</Link></h3></li>)}</ul> : <p className="text-muted">{d.noPosts}</p>}
-              <p className="mt-7"><Link href={href(l, '/yangiliklar?kind=announcement')} className="btn-line">{d.allAnn}</Link></p>
+              <p className="mt-7"><Link href={href(l, '/yangiliklar?kind=announcement')} className="btn-line group">{d.allAnn}<ArrowRight size={18} aria-hidden className="transition-transform duration-200 group-hover:translate-x-1" /></Link></p>
             </div>
           </div>
         </section>

@@ -82,7 +82,7 @@ export function HomeOvoz({ l, d, t, s, st, tongues, line, tasks, lead, stories, 
         <section className="wrap">
           <div className={`grid gap-3 ${soon.length ? 'lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]' : ''}`}>
             {soon.length > 0 && (
-              <div className="rounded-[2.25rem] bg-leaf p-5 sm:p-9 lg:rounded-[3rem]">
+              <div className="flex flex-col rounded-[2.25rem] bg-leaf p-5 sm:p-9 lg:rounded-[3rem]">
                 <h2 className="h-sec mb-6 px-1">{d.soon}</h2>
                 <ul className="space-y-2.5">
                   {soon.map((p) => {
@@ -96,12 +96,13 @@ export function HomeOvoz({ l, d, t, s, st, tongues, line, tasks, lead, stories, 
                     );
                   })}
                 </ul>
+                <p className="mt-auto pt-6"><Link href={href(l, '/yangiliklar?kind=event')} className="btn bg-paper hover:bg-mint active:bg-mint">{d.allEvents}<ArrowRight size={18} aria-hidden /></Link></p>
               </div>
             )}
-            <div className="rounded-[2.25rem] bg-sky p-5 sm:p-9 lg:rounded-[3rem]">
+            <div className="flex flex-col rounded-[2.25rem] bg-sky p-5 sm:p-9 lg:rounded-[3rem]">
               <h2 className="h-sec mb-6 px-1">{d.announcements}</h2>
               {notes.length ? <ul className="space-y-2.5">{notes.map((p) => <li key={p.slug} className="group relative rounded-[2rem] rounded-bl-md bg-paper px-6 py-5 transition-colors duration-200 hover:bg-mint"><h3 className="title text-lg leading-[1.28] text-pretty"><Link href={href(l, `/news/${p.slug}`)} className="line-clamp-3 after:absolute after:inset-0">{p.title}</Link></h3><time dateTime={p.publishedAt} className="mt-2 block text-[0.9375rem] text-ink/78">{shortDate(l, p.publishedAt)}</time></li>)}</ul> : <p>{d.noPosts}</p>}
-              <p className="mt-6"><Link href={href(l, '/yangiliklar?kind=announcement')} className="btn bg-paper hover:bg-mint active:bg-mint">{d.allAnn}<ArrowRight size={18} aria-hidden /></Link></p>
+              <p className="mt-auto pt-6"><Link href={href(l, '/yangiliklar?kind=announcement')} className="btn bg-paper hover:bg-mint active:bg-mint">{d.allAnn}<ArrowRight size={18} aria-hidden /></Link></p>
             </div>
           </div>
         </section>

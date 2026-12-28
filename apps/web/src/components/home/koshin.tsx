@@ -140,6 +140,7 @@ export function HomeKoshin({ l, d, t, s, st, programs, line, tasks, lead, storie
                   );
                 })}
               </ul>
+              <p className="mt-7"><More to={href(l, '/yangiliklar?kind=event')}>{d.allEvents}</More></p>
             </div>
           )}
           <div>

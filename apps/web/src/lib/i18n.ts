@@ -52,7 +52,7 @@ export function plural(l: Locale, n: number, forms: string[]): string {
 const uz = {
   uni: 'Özbekiston davlat jahon tillari universiteti', short: 'ÖzDJTU',
   menu: 'Menyu', close: 'Yopiş', search: 'Qidiruv', searchPh: 'Hujjat, dastur, kafedra yoki ism', find: 'Topiş', nothing: 'Hech narsa topilmadi. Boşqa söz bilan qidirib köring.', minChars: 'Kamida ikkita harf yozing.',
-  skip: 'Asosiy matnga ötiş', news: 'Yangiliklar', events: 'Tadbirlar', announcements: 'E’lonlar', allNews: 'Barça yangiliklar', allAnn: 'Barça e’lonlar', more: 'Boşqa xabarlar', noPosts: 'Hozirça xabar yöq.',
+  skip: 'Asosiy matnga ötiş', news: 'Yangiliklar', events: 'Tadbirlar', announcements: 'E’lonlar', allNews: 'Barça yangiliklar', allAnn: 'Barça e’lonlar', allEvents: 'Barça tadbirlar', more: 'Boşqa xabarlar', noPosts: 'Hozirça xabar yöq.',
   contact: 'Aloqa', appeal: 'Murojaat yuboriş', appealNav: 'Murojaat', bot: 'Rektorga Telegram’da yoziş', home: 'Boş sahifa', hotline: 'Işonç telefoni', ext: 'içki raqam',
   admission: 'Qabul 2026/2027',
   onAdmission: 'Qabul haqida', standardDoc: 'Malaka talabi', planDoc: 'Öquv reja', tracks: ['ta yönaliş'], taughtBy: 'Qayerda öqitiladi',
@@ -95,7 +95,7 @@ export const position = (d: Dict, name: string) => d.post[name] ?? name;
 const ru: Dict = {
   uni: 'Узбекистанский государственный университет мировых языков', short: 'УзГУМЯ',
   menu: 'Меню', close: 'Закрыть', search: 'Поиск', searchPh: 'Документ, программа, кафедра или имя', find: 'Найти', nothing: 'Ничего не найдено. Попробуйте другое слово.', minChars: 'Введите не менее двух букв.',
-  skip: 'Перейти к содержанию', news: 'Новости', events: 'Мероприятия', announcements: 'Объявления', allNews: 'Все новости', allAnn: 'Все объявления', more: 'Другие материалы', noPosts: 'Пока материалов нет.',
+  skip: 'Перейти к содержанию', news: 'Новости', events: 'Мероприятия', announcements: 'Объявления', allNews: 'Все новости', allAnn: 'Все объявления', allEvents: 'Все мероприятия', more: 'Другие материалы', noPosts: 'Пока материалов нет.',
   contact: 'Контакты', appeal: 'Подать обращение', appealNav: 'Обращение', bot: 'Написать ректору в Telegram', home: 'Главная', hotline: 'Телефон доверия', ext: 'внутр.',
   admission: 'Приём 2026/2027',
   onAdmission: 'О поступлении', standardDoc: 'Квалификационные требования', planDoc: 'Учебный план', tracks: ['программа', 'программы', 'программ'], taughtBy: 'Где преподают',
@@ -134,7 +134,7 @@ const ru: Dict = {
 const en: Dict = {
   uni: 'Uzbekistan State World Languages University', short: 'UzSWLU',
   menu: 'Menu', close: 'Close', search: 'Search', searchPh: 'Document, program, department or name', find: 'Search', nothing: 'Nothing found. Try another word.', minChars: 'Type at least two letters.',
-  skip: 'Skip to content', news: 'News', events: 'Events', announcements: 'Announcements', allNews: 'All news', allAnn: 'All announcements', more: 'More stories', noPosts: 'Nothing here yet.',
+  skip: 'Skip to content', news: 'News', events: 'Events', announcements: 'Announcements', allNews: 'All news', allAnn: 'All announcements', allEvents: 'All events', more: 'More stories', noPosts: 'Nothing here yet.',
   contact: 'Contact', appeal: 'Send an appeal', appealNav: 'Send an appeal', bot: 'Message the rector on Telegram', home: 'Home', hotline: 'Hotline', ext: 'ext.',
   admission: 'Admission 2026/2027',
   onAdmission: 'About admission', standardDoc: 'Qualification requirements', planDoc: 'Curriculum', tracks: ['program', 'programs'], taughtBy: 'Taught by',
@@ -173,7 +173,7 @@ const en: Dict = {
 const cn: Dict = {
   uni: '乌兹别克斯坦国立世界语言大学', short: 'UzSWLU',
   menu: '菜单', close: '关闭', search: '搜索', searchPh: '文件、专业或姓名', find: '搜索', nothing: '未找到结果，请换一个关键词。', minChars: '请至少输入两个字符。',
-  skip: '跳到正文', news: '新闻', events: '活动', announcements: '公告', allNews: '全部新闻', allAnn: '全部公告', more: '更多内容', noPosts: '暂无内容。',
+  skip: '跳到正文', news: '新闻', events: '活动', announcements: '公告', allNews: '全部新闻', allAnn: '全部公告', allEvents: '全部活动', more: '更多内容', noPosts: '暂无内容。',
   contact: '联系我们', appeal: '提交诉求', appealNav: '提交诉求', bot: '通过 Telegram 致信校长', home: '首页', hotline: '热线电话', ext: '分机',
   admission: '2026/2027 招生',
   onAdmission: '招生信息', standardDoc: '培养标准', planDoc: '教学计划', tracks: ['个专业'], taughtBy: '授课单位',

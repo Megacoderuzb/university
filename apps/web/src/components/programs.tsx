@@ -1,28 +1,28 @@
-import { ExternalLink } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import type { Dict } from '@/lib/i18n';
-import type { Course } from '@/lib/tongues';
+import type { Course, Tongue } from '@/lib/tongues';
+import { cut } from '@/lib/tracks';
+import { HUE, Letter, letterOf, Star, TONE } from './koshin';
 
-/** Malaka talabi va o'quv reja havolalari */
-function Files({ c, d }: { c: Course; d: Dict }) {
-  const list = ([[d.standardDoc, c.standard], [d.planDoc, c.plan]] as const).filter(([, url]) => url);
-  return list.length > 0 && <p className="flex flex-wrap gap-x-6">{list.map(([name, url]) => <a key={name} href={url!} target="_blank" rel="noopener noreferrer" aria-label={`${name}: ${c.name}`} className="tlink inline-flex min-h-11 items-center gap-1.5 text-[0.9375rem]">{name}<ExternalLink size={15} aria-hidden className="shrink-0" /></a>)}</p>;
-}
-
-/** Ta'lim dasturlari: nomi, shakllari, kodi va hujjatlari */
+/** Ta'lim dasturlari: har birida tilining harfi, nomi, shakllari, kodi va hujjatlari */
 export function Courses({ list, d }: { list: Course[]; d: Dict }) {
   return (
-    <ul className="divide-y divide-line">
-      {list.map((c) => (
-        <li key={c.code + c.name} className="@container py-3.5">
-          <div className="grid gap-x-8 gap-y-1 @min-[40rem]:grid-cols-[minmax(0,1fr)_auto] @min-[40rem]:items-center">
-            <div>
-              <p className="text-lg leading-snug font-medium text-pretty">{c.name}</p>
-              <p className="mt-1 flex flex-wrap gap-x-4 text-[0.9375rem] text-muted"><span>{c.forms.map((f) => d[f]).join(', ')}</span><span className="tabular-nums">{c.code}</span></p>
+    <ul className="wall grid-cols-[repeat(auto-fill,minmax(min(100%,21rem),1fr))]">
+      {list.map((c) => {
+        const lang = c.language && c.language in d.tongue ? c.language as Tongue : null, { field, part } = cut(c.name);
+        const files = ([[d.standardDoc, c.standard], [d.planDoc, c.plan]] as const).filter(([, url]) => url);
+        return (
+          <li key={c.code + c.name} className="flex bg-mist">
+            <span className={`tile w-20 shrink-0 self-stretch sm:w-24 ${TONE[(lang && HUE[lang]) || 'pine']}`}>{lang ? <Letter c={letterOf(lang)} /> : <Star id={`d${c.code}`} size={72} width={2} className="text-mint" />}</span>
+            <div className="flex min-w-0 flex-1 flex-col p-4 pb-2 sm:p-5 sm:pb-2.5">
+              <p className="text-xl leading-tight font-bold tracking-[-0.025em] text-pretty first-letter:uppercase">{part || field}</p>
+              {part && <p className="mt-1 leading-snug">{field}</p>}
+              <p className="mt-2 flex flex-wrap gap-x-4 text-[0.9375rem] text-muted"><span>{c.forms.map((f) => d[f]).join(', ')}</span><span className="tabular-nums">{c.code}</span></p>
+              {files.length > 0 && <p className="mt-auto flex flex-wrap gap-x-5 pt-1.5">{files.map(([name, url]) => <a key={name} href={url!} target="_blank" rel="noopener noreferrer" aria-label={`${name}: ${c.name}`} className="tlink inline-flex min-h-11 items-center gap-1 text-[0.9375rem]">{name}<ArrowUpRight size={16} aria-hidden className="shrink-0" /></a>)}</p>}
             </div>
-            <Files c={c} d={d} />
-          </div>
-        </li>
-      ))}
+          </li>
+        );
+      })}
     </ul>
   );
 }

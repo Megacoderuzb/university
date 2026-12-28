@@ -26,8 +26,8 @@ export function AppealDesk({ l, t, bot, officials, children }: Common & { bot: s
   const keys = (e: KeyboardEvent) => { if (!/^Arrow(Left|Right)$/.test(e.key)) return; const k = tab === 'send' ? 'track' : 'send'; open(k); document.getElementById(`tab-${k}`)?.focus(); };
   return (
     <>
-      <div className="border-b border-line bg-mist">
-        <div role="tablist" aria-label={t.title} onKeyDown={keys} className="wrap flex gap-x-8">
+      <div className="bg-mist">
+        <div role="tablist" aria-label={t.title} onKeyDown={keys} className="tabs">
           {TABS.map((k) => <button key={k} id={`tab-${k}`} type="button" role="tab" aria-selected={tab === k} aria-controls={k} tabIndex={tab === k ? 0 : -1} onClick={() => open(k)} className="tab">{t[k]}</button>)}
         </div>
       </div>
@@ -51,9 +51,9 @@ const OK: Record<Field, (v: string) => boolean> = {
   fullName: (v) => v.length >= 5 && /\S\s+\S/.test(v), phone: (v) => /^\+?[\d\s()-]{7,20}$/.test(v), email: (v) => !v || /^\S+@\S+\.\S{2,}$/.test(v),
 };
 const MAX = 10_000;
-const Num = ({ n }: { n: number }) => <span aria-hidden className="min-w-[1ch] font-display text-[3.5rem] leading-[0.82] text-link max-sm:text-[2.75rem]">{n}</span>;
-const RADIO = 'size-5 shrink-0 scroll-mt-40 accent-[#0a6b5c]';
-const CARD = 'flex cursor-pointer rounded-lg border border-[#8fa39c] transition-colors duration-150 hover:border-link hover:bg-tint has-checked:border-link has-checked:bg-mist has-checked:shadow-[inset_0_0_0_1px_var(--color-link)]';
+const Num = ({ n }: { n: number }) => <span aria-hidden className="grid size-14 place-items-center bg-mint text-3xl font-extrabold sm:size-20 sm:text-5xl">{n}</span>;
+const RADIO = 'size-5 shrink-0 scroll-mt-40 accent-[#0b3d36]';
+const CARD = 'flex cursor-pointer bg-mist transition-colors duration-150 hover:bg-leaf has-checked:bg-mint has-checked:[&_.text-muted]:text-ink has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-link';
 
 function SendForm({ l, t, bot, officials, onTrack }: Common & { bot: string; officials: Official[]; onTrack: (x: Ticket) => void }) {
   const [busy, setBusy] = useState(false), [error, setError] = useState(''), [bad, setBad] = useState<Field[]>([]), [size, setSize] = useState(0), [done, setDone] = useState<Done | null>(null);
@@ -81,12 +81,12 @@ function SendForm({ l, t, bot, officials, onTrack }: Common & { bot: string; off
   return (
     <form ref={form} noValidate onSubmit={submit} onChange={(e) => { const n = (e.target as EventTarget as HTMLInputElement).name as Field; if (bad.includes(n)) setBad(bad.filter((x) => x !== n)); }}>
       <section className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 sm:gap-x-6">
-        <Num n={1} /><h2 className="text-2xl leading-[1.15] sm:text-[1.75rem]">{t.what}</h2>
+        <Num n={1} /><h2 className="h-sec self-center">{t.what}</h2>
         <div className="@container mt-6 space-y-8 max-sm:col-span-2 sm:col-start-2">
           <fieldset {...at('type')}><legend className="label">{t.type}</legend>
-            <div className="grid gap-2.5 @min-[36rem]:grid-cols-3">
+            <div className="wall @min-[36rem]:grid-cols-3">
               {Object.entries(t.types).map(([k, [name, text, term]]) => (
-                <label key={k} className={`${CARD} gap-3 p-4`}>
+                <label key={k} className={`${CARD} gap-3 p-5`}>
                   <input type="radio" name="type" value={k} className={`${RADIO} mt-0.5`} />
                   <span className="flex flex-col leading-snug"><span className="text-lg leading-snug font-semibold">{name}</span><span className="mt-1 text-[0.9375rem] text-pretty">{text}</span><span className="mt-auto pt-2 text-sm text-muted">{term}</span></span>
                 </label>
@@ -95,15 +95,15 @@ function SendForm({ l, t, bot, officials, onTrack }: Common & { bot: string; off
             {err('type')}
           </fieldset>
           <fieldset {...at('addressee')}><legend className="label">{t.to}</legend>
-            <div className="grid gap-2.5 @min-[36rem]:grid-cols-2">
+            <div className="wall @min-[36rem]:grid-cols-2">
               {officials.map((o) => (
-                <label key={o.key} className={`${CARD} items-center gap-3.5 p-3`}>
-                  <input type="radio" name="addressee" value={o.key} className={RADIO} />
-                  {o.photo && <Img src={o.photo} alt="" sizes="56px" className="size-14 shrink-0 rounded-md bg-mist object-cover object-top" />}
-                  <span className="leading-snug">{o.name && <span className="block font-medium">{o.name}</span>}<span className={`block text-pretty ${o.name ? 'text-sm text-muted' : ''}`}>{o.role}</span></span>
+                <label key={o.key} className={`${CARD} items-stretch pl-5`}>
+                  <input type="radio" name="addressee" value={o.key} className={`${RADIO} self-center`} />
+                  {o.photo && <Img src={o.photo} alt="" sizes="88px" className="ml-4 min-h-24 w-20 shrink-0 bg-leaf object-cover object-top" />}
+                  <span className="self-center p-4 leading-snug">{o.name && <span className="block font-bold">{o.name}</span>}<span className={`block text-pretty ${o.name ? 'text-sm text-muted' : ''}`}>{o.role}</span></span>
                 </label>
               ))}
-              <a href={RECTOR_BOT} target="_blank" rel="noopener noreferrer" className="flex min-h-20 items-center gap-3.5 rounded-lg bg-mist p-3 pl-4 font-medium transition-colors duration-150 hover:bg-press hover:text-link"><Send size={20} aria-hidden className="shrink-0 text-link" />{bot}</a>
+              <a href={RECTOR_BOT} target="_blank" rel="noopener noreferrer" className="flex min-h-20 items-center gap-4 bg-pine p-5 text-lg font-bold text-white transition-colors duration-150 hover:bg-mint hover:text-ink active:bg-mint active:text-ink"><Send size={22} aria-hidden className="shrink-0" />{bot}</a>
             </div>
             {err('addressee')}
           </fieldset>
@@ -115,8 +115,8 @@ function SendForm({ l, t, bot, officials, onTrack }: Common & { bot: string; off
           </div>
         </div>
       </section>
-      <section className="mt-12 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 border-t border-line pt-10 sm:gap-x-6">
-        <Num n={2} /><h2 className="text-2xl leading-[1.15] sm:text-[1.75rem]">{t.who}</h2>
+      <section className="mt-14 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 sm:gap-x-6">
+        <Num n={2} /><h2 className="h-sec self-center">{t.who}</h2>
         <div className="@container mt-6 max-sm:col-span-2 sm:col-start-2">
           <div className="grid gap-x-6 gap-y-5 @min-[32rem]:grid-cols-2">
             {input('fullName', t.name, { maxLength: 200, autoComplete: 'name' }, '@min-[32rem]:col-span-2')}
@@ -142,9 +142,9 @@ function Receipt({ l, t, done, onTrack, onAgain }: Common & { done: Done; onTrac
   const box = useRef<HTMLDivElement>(null), [copied, setCopied] = useState(false);
   useEffect(() => { box.current?.focus({ preventScroll: true }); box.current?.scrollIntoView({ block: 'start' }); }, []);
   return (
-    <div ref={box} role="status" tabIndex={-1} className="on-dark scroll-mt-28 rounded-xl bg-pine p-6 text-white outline-none sm:p-10">
+    <div ref={box} role="status" tabIndex={-1} className="on-dark scroll-mt-28 bg-pine p-6 text-white outline-none sm:p-12">
       <CheckCircle2 size={40} strokeWidth={1.5} aria-hidden className="text-mint" />
-      <h2 className="mt-4 text-3xl leading-tight sm:text-4xl">{t.done}</h2>
+      <h2 className="h-sec mt-4">{t.done}</h2>
       <dl className="mt-8 grid gap-x-12 gap-y-6 sm:grid-cols-[auto_auto_1fr]">
         <div><dt className="text-white/75">{t.number}</dt><dd className="mt-1 text-3xl font-semibold tabular-nums">{done.number}</dd></div>
         <div><dt className="text-white/75">{t.code}</dt><dd className="mt-1 font-mono text-3xl font-semibold tracking-wider break-all text-mint">{done.code}</dd></div>
@@ -153,8 +153,8 @@ function Receipt({ l, t, done, onTrack, onAgain }: Common & { done: Done; onTrac
       <p className="mt-6 max-w-[60ch]">{t.keep}</p>
       <div className="mt-7 flex flex-wrap gap-3">
         <button type="button" className="btn-mint" onClick={() => navigator.clipboard.writeText(`${t.number}: ${done.number}\n${t.code}: ${done.code}`).then(() => setCopied(true), () => {})}>{copied ? <Check size={18} aria-hidden /> : <Copy size={17} aria-hidden />}{copied ? t.copied : t.copy}</button>
-        <button type="button" className="btn border border-white/40 hover:border-mint hover:text-mint" onClick={() => onTrack(done)}>{t.track}</button>
-        <button type="button" className="btn border border-white/40 hover:border-mint hover:text-mint" onClick={onAgain}>{t.again}</button>
+        <button type="button" className="btn-ghost" onClick={() => onTrack(done)}>{t.track}</button>
+        <button type="button" className="btn-ghost" onClick={onAgain}>{t.again}</button>
       </div>
     </div>
   );
@@ -192,17 +192,17 @@ function Progress({ l, t, r }: Common & { r: Status }) {
     { name: r.status === 'rejected' ? t.states.rejected : t.states.answered, text: r.answeredAt ? date(l, r.answeredAt) : '' },
   ];
   return (
-    <div role="status" className="mt-10 border-t border-line pt-8">
+    <div role="status" className="mt-10 border-t-[3px] border-ink pt-8">
       <ol className="grid gap-y-0 @min-[36rem]:grid-cols-3">
         {steps.map((s, i) => (
           <li key={i} aria-current={i === now ? 'step' : undefined} className={`relative pb-7 pl-10 last:pb-0 @min-[36rem]:pt-11 @min-[36rem]:pr-5 @min-[36rem]:pb-0 @min-[36rem]:pl-0 ${i > now ? 'text-muted' : ''}`}>
             {i < 2 && <span aria-hidden className={`absolute top-7 bottom-0 left-[0.8rem] w-0.5 @min-[36rem]:top-[0.8rem] @min-[36rem]:right-0 @min-[36rem]:bottom-auto @min-[36rem]:left-7 @min-[36rem]:h-0.5 @min-[36rem]:w-auto ${i < now ? 'bg-link' : 'bg-line'}`} />}
-            <span aria-hidden className={`absolute top-0 left-0 grid size-7 place-items-center rounded-full border-2 ${i < now || (closed && i === 2) ? 'border-link bg-link text-white' : i === now ? 'border-link bg-paper' : 'border-line bg-paper'}`}>{i < now || (closed && i === 2) ? <Check size={16} strokeWidth={3} /> : i === now && <span className="size-2.5 rounded-full bg-link" />}</span>
+            <span aria-hidden className={`absolute top-0 left-0 grid size-7 place-items-center border-2 ${i < now || (closed && i === 2) ? 'border-link bg-link text-white' : i === now ? 'border-link bg-paper' : 'border-line bg-paper'}`}>{i < now || (closed && i === 2) ? <Check size={16} strokeWidth={3} /> : i === now && <span className="size-3 bg-link" />}</span>
             <p className="leading-snug font-semibold">{s.name}</p>{s.text && <p className="mt-0.5 text-sm">{s.text}</p>}
           </li>
         ))}
       </ol>
-      {r.answer && <div className="mt-9 rounded-xl bg-mist p-5 sm:p-7"><h2 className="text-2xl leading-tight">{t.answer}</h2><p className="mt-3 max-w-[65ch] leading-relaxed whitespace-pre-line">{r.answer}</p></div>}
+      {r.answer && <div className="mt-9 bg-leaf p-6 sm:p-8"><h2 className="h-sec">{t.answer}</h2><p className="mt-3 max-w-[65ch] leading-relaxed whitespace-pre-line">{r.answer}</p></div>}
     </div>
   );
 }

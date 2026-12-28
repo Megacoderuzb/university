@@ -17,11 +17,11 @@ export function Choose({ l, d, programs }: P) {
   return (
     <>
       <section id="yonalish" className="scroll-mt-24">
-        <h2 className="h-sec">{t.finder.title}</h2><p className="mt-3 mb-7 max-w-[60ch] text-muted">{fill(t.finder.lead, { year: YEAR })}</p>
+        <h2 className="h-sec">{t.finder.title}</h2><p className="mt-4 mb-8 max-w-[60ch] text-lg text-muted">{fill(t.finder.lead, { year: YEAR })}</p>
         <Finder tracks={list} admission {...finderWords(l, d)} />
       </section>
       <section id="ball" className="scroll-mt-24">
-        <h2 className="h-sec">{t.score.title}</h2><p className="mt-3 mb-7 max-w-[60ch] text-muted">{t.score.lead}</p>
+        <h2 className="h-sec">{t.score.title}</h2><p className="mt-4 mb-8 max-w-[60ch] text-lg text-muted">{t.score.lead}</p>
         <Score t={{ subject: t.subject, score: t.score }} dot={l === 'en' || l === 'cn'} list={list.filter((x) => !x.intake!.exam.includes('creative')).map((x) => ({ id: x.id, name: label(x), exam: x.intake!.exam }))} />
       </section>
     </>
@@ -37,19 +37,19 @@ export function Fees({ l }: { l: Locale }) {
     { title: t.master, rows: [[t.masterLang, { with: 17_991_040, without: 11_155_000 }], [t.masterRu, { with: 17_149_040, without: 10_313_000 }], [t.masterMedia, { with: 17_149_040, without: 10_313_000 }]] },
   ];
   const line = (n: number, name: string, parts: number, main?: boolean) => (
-    <div><dt className="text-sm text-muted">{name}</dt><dd className={`mt-0.5 font-display leading-tight tabular-nums ${main ? 'text-[1.75rem]' : 'text-xl'}`}>{money(n)}</dd><dd className="mt-0.5 text-sm text-muted">{fill(t.parts, { n: parts, sum: money(n / parts) })}</dd></div>
+    <div><dt className="text-[0.9375rem] text-ink/75">{name}</dt><dd className={`mt-0.5 font-display leading-tight tabular-nums ${main ? 'text-[2.1rem]' : 'text-2xl'}`}>{money(n)}</dd><dd className="mt-0.5 text-[0.9375rem] text-ink/75">{fill(t.parts, { n: parts, sum: money(n / parts) })}</dd></div>
   );
   return (
     <section>
       <h2 className="h-sec">{fill(t.title, { year: FEE_YEAR })}</h2><p className="mt-3 max-w-[60ch] text-muted">{t.lead}</p>
       {groups.map((g) => (
         <div key={g.title} className="mt-9">
-          <h3 className="mb-4 text-xl leading-snug font-semibold">{g.title}</h3>
-          <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,19rem),1fr))] gap-4">
+          <h3 className="mb-4 border-t-[3px] border-ink pt-3 text-2xl leading-tight font-bold tracking-[-0.025em]">{g.title}</h3>
+          <ul className="wall hues grid-cols-[repeat(auto-fill,minmax(min(100%,19rem),1fr))]">
             {g.rows.map(([name, f]) => (
-              <li key={name} className="flex flex-col justify-between gap-5 rounded-2xl bg-mist p-5 sm:p-6">
-                <p className="leading-snug font-semibold text-pretty">{name}</p>
-                <dl className="grid gap-4 border-t border-line pt-4">{line(f.without, t.without, 4, true)}{f.with && line(f.with, t.with, 2)}</dl>
+              <li key={name} className="flex flex-col justify-between gap-8 bg-[var(--hue)] p-6 sm:p-7">
+                <p className="text-lg leading-snug font-bold text-pretty">{name}</p>
+                <dl className="grid gap-5">{line(f.without, t.without, 4, true)}{f.with && line(f.with, t.with, 2)}</dl>
               </li>
             ))}
           </ul>
@@ -67,16 +67,16 @@ export function Grants({ l, d, programs }: P) {
   return (
     <section>
       <h2 className="h-sec">{fill(t.title, { year: FEE_YEAR })}</h2>
-      <dl className="mt-6 grid gap-4 sm:grid-cols-2">
-        {([[sum(0), t.full, t.fullHint, 'bg-pine text-white', 'text-mint', 'text-white/85'], [sum(1), t.part, t.partHint, 'bg-leaf', 'text-pine', '']] as const).map(([n, name, hint, box, tone, soft]) => <div key={name} className={`rounded-2xl p-6 sm:p-7 ${box}`}><dd className={`font-display text-6xl leading-none tabular-nums ${tone}`}>{n}</dd><dt className="mt-2 text-lg font-semibold">{name}</dt><dd className={`mt-2 max-w-[40ch] ${soft}`}>{hint}</dd></div>)}
+      <dl className="wall mt-8 sm:grid-cols-2">
+        {([[sum(0), t.full, t.fullHint, 'bg-pine text-white', 'text-mint', 'text-white/85'], [sum(1), t.part, t.partHint, 'bg-leaf', 'text-pine', '']] as const).map(([n, name, hint, box, tone, soft]) => <div key={name} className={`flex min-h-60 flex-col p-6 sm:p-8 ${box}`}><dd className={`font-display text-[clamp(4rem,8vw,7rem)] leading-[0.9] tabular-nums ${tone}`}>{n}</dd><dt className="mt-auto pt-6 text-2xl leading-tight font-bold tracking-[-0.025em]">{name}</dt><dd className={`mt-2 max-w-[40ch] ${soft}`}>{hint}</dd></div>)}
       </dl>
-      <h3 className="mt-10 mb-4 text-xl font-semibold">{t.table}</h3>
+      <h3 className="mt-14 mb-4 text-2xl font-bold tracking-[-0.025em]">{t.table}</h3>
       <table className="w-full border-collapse text-left leading-snug">
         <thead><tr className="text-sm text-muted"><th className={`${cell} pl-0 font-medium`}>{t.track}</th><th className={`${cell} text-right font-medium`}>{t.full}</th><th className={`${cell} pr-0 text-right font-medium`}>{t.part}</th></tr></thead>
         <tbody>
           {list.map((x) => {
             const [a, b] = x.intake!.grant!;
-            return <tr key={x.id} className="border-t border-line align-top"><td className={`${cell} w-full pl-0`}>{x.part ? <><span className="font-medium">{x.part}</span><span className="block text-sm text-muted">{x.field}</span></> : <span className="font-medium">{x.field}</span>}<span aria-hidden className="mt-2 flex h-2 gap-0.5"><span className="rounded-full bg-link" style={{ width: `${(a / max) * 100}%` }} /><span className="rounded-full bg-mint" style={{ width: `${(b / max) * 100}%` }} /></span></td><td className={`${cell} text-right font-semibold tabular-nums`}>{a}</td><td className={`${cell} pr-0 text-right tabular-nums`}>{b}</td></tr>;
+            return <tr key={x.id} className="border-t-2 border-ink align-top"><td className={`${cell} w-full pl-0`}>{x.part ? <><span className="font-medium">{x.part}</span><span className="block text-sm text-muted">{x.field}</span></> : <span className="font-medium">{x.field}</span>}<span aria-hidden className="mt-2.5 flex h-3.5"><span className="bg-link" style={{ width: `${(a / max) * 100}%` }} /><span className="bg-mint" style={{ width: `${(b / max) * 100}%` }} /></span></td><td className={`${cell} text-right font-semibold tabular-nums`}>{a}</td><td className={`${cell} pr-0 text-right tabular-nums`}>{b}</td></tr>;
           })}
         </tbody>
       </table>
@@ -92,13 +92,13 @@ export function Quota({ l, d, programs }: P) {
   return (
     <section>
       <h2 className="h-sec">{fill(t.title, { year: YEAR })}</h2><p className="mt-3 max-w-[60ch] text-muted">{t.lead}</p>
-      <ul className="mt-7 grid gap-4 sm:grid-cols-3">
+      <ul className="wall hues mt-8 sm:grid-cols-3">
         {forms.map((f) => {
           const n = total(f), a = part(f, 0);
-          return <li key={f} className="rounded-2xl bg-mist p-5 sm:p-6"><p className="font-display text-5xl leading-none tabular-nums">{money(n)}</p><p className="mt-2 leading-snug font-semibold">{t[f]}</p><span aria-hidden className="mt-4 flex h-2 gap-0.5"><span className="rounded-full bg-link" style={{ width: `${(a / n) * 100}%` }} /><span className="flex-1 rounded-full bg-mint" /></span><p className="mt-2 text-sm text-muted">{t.uz} {money(a)} · {t.ru} {money(n - a)}</p></li>;
+          return <li key={f} className="bg-[var(--hue)] p-6 sm:p-7"><p className="font-display text-[clamp(3rem,5vw,4.75rem)] leading-none tabular-nums">{money(n)}</p><p className="mt-3 text-lg leading-snug font-bold">{t[f]}</p><span aria-hidden className="mt-6 flex h-3.5"><span className="bg-link" style={{ width: `${(a / n) * 100}%` }} /><span className="flex-1 bg-mint" /></span><p className="mt-2.5 text-[0.9375rem] text-ink/75">{t.uz} {money(a)} · {t.ru} {money(n - a)}</p></li>;
         })}
       </ul>
-      <div tabIndex={0} className="mt-8 overflow-x-auto rounded-2xl border border-line">
+      <div tabIndex={0} className="mt-8 overflow-x-auto">
         <table className="w-full border-collapse text-left leading-snug">
           <thead className="bg-pine text-sm text-white"><tr><th className={`${cell} font-medium`}>{pageText(l).score.track}</th>{forms.map((f) => <th key={f} className={`${cell} font-medium max-md:text-right max-md:text-xs`}>{t.short[f]}</th>)}</tr></thead>
           <tbody>{list.map((x) => <tr key={x.id} className="align-top even:bg-mist"><td className={cell}>{x.part ? <><span className="font-medium">{x.part}</span><span className="block text-sm text-muted">{x.field}</span></> : <span className="font-medium">{x.field}</span>}</td>{forms.map((f) => <td key={f} className={`${cell} tabular-nums max-md:text-right`}>{show(x.intake![f])}</td>)}</tr>)}</tbody>

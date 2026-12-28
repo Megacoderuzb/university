@@ -16,7 +16,7 @@ function Branch({ items, l, d, forms, deep }: { items: Leaf[]; l: Locale; d: Dic
     <ul className={deep ? '' : 'grid items-start gap-x-10 sm:grid-cols-2'}>
       {items.map((n) => (
         <li key={n.key}>
-          <Link href={href(l, n.to)} prefetch={false} className="qlink inline-block py-2 leading-snug wrap-anywhere hover:text-link">{n.title}</Link>
+          <Link href={href(l, n.to)} prefetch={false} className="qlink inline-block py-2 text-[1.0625rem] leading-snug font-medium wrap-anywhere">{n.title}</Link>
           {n.kids && (
             <details className="group/d mb-2">
               <summary className="inline-flex min-h-8 cursor-pointer list-none items-center gap-1 rounded-md text-sm text-link hover:underline [&::-webkit-details-marker]:hidden"><ChevronRight size={15} aria-hidden className="transition-transform duration-200 group-open/d:rotate-90" />{n.kids.length}{l === 'cn' ? '' : ' '}{plural(l, n.kids.length, forms)}<span className="sr-only">: {n.title}</span></summary>
@@ -47,14 +47,14 @@ export default async function SiteMap({ params }: LP) {
   ].filter((x) => x.blocks.length);
   return (
     <>
-      <PageHead l={l} d={d} title={d.siteMap} crumbs={[{ name: d.siteMap }]} />
+      <PageHead l={l} d={d} title={d.siteMap} crumbs={[{ name: d.siteMap }]} plain />
       <div className="wrap pt-10 lg:pt-14">
         <Filter label={d.findPage} none={d.nothing}>
           <ul className="mt-10 space-y-12">
             {parts.map((m) => (
-              <li key={m.key} className="grid gap-x-12 gap-y-3 border-t border-line pt-7 lg:grid-cols-[14rem_minmax(0,1fr)]">
-                <h2 className="self-start text-2xl leading-tight lg:sticky lg:top-28">{m.title}</h2>
-                <ul className="min-w-0 space-y-7 lg:-mt-1.5">{m.blocks.map((g) => <li key={g.key}>{g.title && <h3 className="mb-1 font-sans font-semibold">{g.title}</h3>}<Branch items={g.items} l={l} d={d} forms={m.forms} /></li>)}</ul>
+              <li key={m.key} className="grid gap-x-12 gap-y-5 border-t-[3px] border-ink pt-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,3fr)]">
+                <h2 className="h-sec self-start lg:sticky lg:top-28">{m.title}</h2>
+                <ul className="min-w-0 space-y-7 lg:-mt-1.5">{m.blocks.map((g) => <li key={g.key}>{g.title && <h3 className="mb-1 text-xl font-bold text-link">{g.title}</h3>}<Branch items={g.items} l={l} d={d} forms={m.forms} /></li>)}</ul>
               </li>
             ))}
           </ul>

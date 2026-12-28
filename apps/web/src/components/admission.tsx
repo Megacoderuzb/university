@@ -8,9 +8,9 @@ export function AdmissionHelp({ a, l, d }: { a: Site['settings']['admission']; l
   if (!a) return null;
   const tel = a.phone.replace(/[^+\d]/g, ''), hours = a.hours[l] ?? a.hours.uz;
   return (
-    <section aria-labelledby="komissiya" className="on-dark @container rounded-xl bg-pine p-5 text-white sm:p-6">
-      <h2 id="komissiya" className="text-2xl leading-tight">{d.committee}</h2>
-      <p className="mt-3 flex gap-2.5"><Phone size={18} aria-hidden className="mt-[0.2em] shrink-0 text-mint" /><a href={dial(tel)} className="qlink text-lg font-semibold whitespace-nowrap hover:text-mint">{a.phone}</a></p>
+    <section aria-labelledby="komissiya" className="on-dark @container bg-pine p-6 text-white sm:p-7">
+      <h2 id="komissiya" className="text-[1.75rem] leading-[1.05]">{d.committee}</h2>
+      <p className="mt-3 flex gap-2.5"><Phone size={18} aria-hidden className="mt-[0.2em] shrink-0 text-mint" /><a href={dial(tel)} className="qlink text-xl font-extrabold tracking-[-0.02em] whitespace-nowrap hover:text-mint">{a.phone}</a></p>
       {hours && <p className="mt-1.5 flex gap-2.5 text-white/85"><Clock size={18} aria-hidden className="mt-[0.2em] shrink-0 text-mint" />{hours}</p>}
       {a.lines.length > 0 && (
         <>
@@ -20,7 +20,7 @@ export function AdmissionHelp({ a, l, d }: { a: Site['settings']['admission']; l
               <li key={x.ext} className="flex items-baseline justify-between gap-4 py-1.5">
                 <span className="py-1.5 leading-snug">{x.name[l] ?? x.name.uz}</span>
                 <span className="grid shrink-0 grid-flow-col gap-x-1 @max-[22rem]:has-[>:nth-child(3)]:grid-flow-row @max-[22rem]:has-[>:nth-child(3)]:grid-cols-2">
-                  {x.ext.split(/\s*,\s*/).map((e) => <a key={e} href={dial(tel, e)} aria-label={`${x.name[l] ?? x.name.uz}: ${a.phone}, ${d.ext} ${e}`} className="rounded-md px-2 py-1.5 font-semibold tabular-nums transition-colors duration-150 hover:bg-white/10 hover:text-mint active:bg-white/15">{e}</a>)}
+                  {x.ext.split(/\s*,\s*/).map((e) => <a key={e} href={dial(tel, e)} aria-label={`${x.name[l] ?? x.name.uz}: ${a.phone}, ${d.ext} ${e}`} className="px-2 py-1.5 font-bold text-mint tabular-nums transition-colors duration-150 hover:bg-mint hover:text-ink active:bg-mint active:text-ink">{e}</a>)}
                 </span>
               </li>
             ))}

@@ -16,7 +16,7 @@ export function Text({ doc, d, untranslated, short }: { doc: Doc; d: Dict; untra
   const part = (list: string[], className = '') => <div className={`prose ${className}`} lang={lang} dangerouslySetInnerHTML={{ __html: list.join('\n') }} />;
   return (
     <>
-      {untranslated && doc.blocks.some(plain) && <p className="mb-6 max-w-[70ch] rounded-md bg-mist px-4 py-3 text-sm">{d.untranslated}</p>}
+      {untranslated && doc.blocks.some(plain) && <p className="mb-6 w-fit max-w-[70ch] bg-sand px-4 py-3 text-[0.9375rem]">{d.untranslated}</p>}
       {part(head, lead)}
       {rest.length > 0 && (
         <details className="unfold tail group">
@@ -35,9 +35,9 @@ export const hasToc = (doc: Doc) => doc.toc.length > 2;
 export const TocTop = ({ doc, d }: { doc: Doc; d: Dict }) => hasToc(doc) && (
   <details className="unfold no-print group mb-8 rounded-lg bg-mist lg:hidden">
     <summary className="flex min-h-12 list-none items-center justify-between gap-3 px-4 font-semibold">{d.onPage}<ChevronDown size={18} aria-hidden className="shrink-0 text-link transition-transform duration-200 group-open:rotate-180" /></summary>
-    <nav aria-label={d.onPage} className="px-4 pb-4"><Toc items={doc.toc} /></nav>
+    <nav aria-label={d.onPage} className="pb-4"><Toc items={doc.toc} /></nav>
   </details>
 );
 export const TocSide = ({ doc, d }: { doc: Doc; d: Dict }) => hasToc(doc) && (
-  <nav aria-label={d.onPage} className="no-print hidden max-h-[calc(100dvh-8rem)] overflow-y-auto overscroll-contain rounded-2xl border border-line p-5 lg:sticky lg:top-26 lg:block"><h2 className="mb-3 font-sans leading-snug font-semibold">{d.onPage}</h2><Toc items={doc.toc} /></nav>
+  <nav aria-label={d.onPage} className="no-print hidden max-h-[calc(100dvh-8rem)] overflow-y-auto overscroll-contain border-t-[3px] border-ink lg:sticky lg:top-26 lg:block"><h2 className="pt-4 pb-3 text-xl leading-tight font-bold! tracking-[-0.02em]!">{d.onPage}</h2><Toc items={doc.toc} /></nav>
 );

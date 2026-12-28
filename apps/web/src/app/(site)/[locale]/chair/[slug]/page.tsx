@@ -3,7 +3,7 @@ import { SideNav } from '@/components/side';
 import { Lead } from '@/components/team';
 import { hasToc, read, Text, TocSide, TocTop } from '@/components/text';
 import { TongueLinks } from '@/components/tongues';
-import { PageHead, PEOPLE, PersonCard } from '@/components/ui';
+import { PageHead, PEOPLE, PersonCard, Tabs } from '@/components/ui';
 import { api, loc, type Chair, type LP } from '@/lib/api';
 import { dict, href, position } from '@/lib/i18n';
 import { intro } from '@/lib/intro';
@@ -23,22 +23,24 @@ export default async function ChairPage({ params }: P) {
   const head = known ? { name: known.name, photo: known.photo, href: `/teacher/${known.id}`, email: known.email } : card?.name ? { name: card.name, photo: null } : null;
   // Lavozimlar kattasidan boshlab, guruhda lavozim takrorlanmaydi
   const groups = [...POSTS.map((post) => ({ title: d.posts[post] ?? post, list: rest.filter((m) => m.position === post).map((m) => ({ ...m, position: '' })) })), { title: d.otherStaff, list: rest.filter((m) => !POSTS.includes(m.position)) }].filter((g) => g.list.length);
+  const taught = taughtAt(null, [c.slug]);
   return (
     <>
-      <PageHead l={l} d={d} title={c.name} crumbs={[{ name: d.facultiesAll, to: '/fakultetlar-va-kafedralar' }, ...(c.faculty ? [{ name: c.faculty.name, to: `/faculty/${c.faculty.slug}` }] : []), { name: c.name }]} shot={facultyShot(c.faculty?.slug ?? '').shot}>
-        <TongueLinks list={taughtAt(null, [c.slug])} l={l} d={d} />
+      <PageHead l={l} d={d} title={c.name} crumbs={[{ name: d.facultiesAll, to: '/fakultetlar-va-kafedralar' }, ...(c.faculty ? [{ name: c.faculty.name, to: `/faculty/${c.faculty.slug}` }] : []), { name: c.name }]} shot={facultyShot(c.faculty?.slug ?? '').shot} tongues={taught.map((t) => t.code)}>
+        <TongueLinks list={taught} l={l} d={d} />
       </PageHead>
+      <Tabs name={c.name} list={[...(head ? [['mudir', position(d, HEAD)] as [string, string]] : []), ...(doc.blocks.length ? [['haqida', d.aboutChair] as [string, string]] : []), ...(groups.length ? [['xodimlar', d.people] as [string, string]] : [])]} />
       <div className={`wrap grid gap-x-14 gap-y-14 pt-10 lg:pt-14 ${aside ? 'lg:grid-cols-[minmax(0,1fr)_min(20rem,31%)]' : ''}`}>
         <div className="min-w-0 space-y-14">
-          {head && <Lead m={{ ...head, role: position(d, HEAD), contact: card ?? undefined }} l={l} d={d} />}
-          {doc.blocks.length > 0 && <section>{!/^<h/.test(doc.blocks[0]!) && <h2 className="h-sec mb-6">{d.aboutChair}</h2>}<TocTop doc={doc} d={d} /><Text doc={doc} d={d} untranslated={c.untranslated} short={groups.length > 0} /></section>}
+          {head && <div id="mudir" className="scroll-mt-24"><Lead m={{ ...head, role: position(d, HEAD), contact: card ?? undefined }} l={l} d={d} /></div>}
+          {doc.blocks.length > 0 && <section id="haqida" className="scroll-mt-24">{!/^<h/.test(doc.blocks[0]!) && <h2 className="h-sec mb-6">{d.aboutChair}</h2>}<TocTop doc={doc} d={d} /><Text doc={doc} d={d} untranslated={c.untranslated} short={groups.length > 0} /></section>}
           {groups.length > 0 && (
-            <section>
+            <section id="xodimlar" className="scroll-mt-24">
               <h2 className="h-sec mb-7">{d.people}</h2>
               <div className="space-y-10">
                 {groups.map((g) => (
                   <div key={g.title}>
-                    <h3 className="mb-4 flex items-baseline gap-3 text-xl font-semibold">{g.title}<span className="text-base font-normal text-muted tabular-nums">{g.list.length}</span></h3>
+                    <h3 className="mb-4 flex items-baseline justify-between gap-3 border-t-[3px] border-ink pt-3 text-2xl font-bold tracking-[-0.025em]">{g.title}<span className="tabular-nums">{g.list.length}</span></h3>
                     <ul className={PEOPLE}>{g.list.map((m) => <PersonCard key={m.id} m={m} l={l} />)}</ul>
                   </div>
                 ))}

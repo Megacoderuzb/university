@@ -27,17 +27,16 @@ export default async function Article({ params }: P) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, '\\u003c') }} />
-      <PageHead l={l} d={d} title={p.title} crumbs={[{ name: kinds[p.kind], to: `/yangiliklar?kind=${p.kind}` }]}>
-        <p className={`mt-5 text-white/85 ${wide ? 'pb-10 sm:pb-20' : ''}`}><time dateTime={p.publishedAt}>{date(l, p.publishedAt)}</time></p>
+      <PageHead l={l} d={d} title={p.title} crumbs={[{ name: kinds[p.kind], to: `/yangiliklar?kind=${p.kind}` }]} cover={wide ? p.cover! : undefined}>
+        <p className="mt-5 text-lg font-semibold text-mint"><time dateTime={p.publishedAt}>{date(l, p.publishedAt)}</time></p>
       </PageHead>
-      <article className={`wrap ${wide ? '' : 'pt-10 lg:pt-14'}`}>
-        <div className="grid gap-x-16 gap-y-14 lg:grid-cols-[minmax(0,1fr)_min(20rem,30%)]">
+      <article className="wrap pt-10 lg:pt-16">
+        <div className="grid gap-x-16 gap-y-14 lg:grid-cols-[minmax(0,1fr)_min(24rem,32%)]">
           <div className="min-w-0">
-            {wide && <Img src={p.cover!} alt="" eager sizes="(min-width: 1024px) 820px, 100vw" className="relative -mt-10 mb-9 max-h-[42rem] w-full rounded-2xl bg-mist object-contain sm:-mt-20" />}
             {at && p.eventAt && (
-              <dl className="mb-9 flex max-w-[70ch] flex-wrap gap-x-12 gap-y-4 rounded-xl bg-pine px-6 py-5 text-white">
-                <div><dt className="text-sm text-white/75">{d.when}</dt><dd className="mt-1 font-display text-2xl leading-tight">{date(l, p.eventAt)}</dd></div>
-                <div><dt className="text-sm text-white/75">{d.time}</dt><dd className="mt-1 font-display text-2xl leading-tight tabular-nums">{at.time}</dd></div>
+              <dl className="mb-9 flex max-w-[72ch] flex-wrap gap-x-14 gap-y-5 bg-mint p-6 sm:p-8">
+                <div><dt className="font-semibold">{d.when}</dt><dd className="mt-1 text-[clamp(1.6rem,2.6vw,2.5rem)] leading-tight font-extrabold tracking-[-0.035em]">{date(l, p.eventAt)}</dd></div>
+                <div><dt className="font-semibold">{d.time}</dt><dd className="mt-1 text-[clamp(1.6rem,2.6vw,2.5rem)] leading-tight font-extrabold tracking-[-0.035em] tabular-nums">{at.time}</dd></div>
               </dl>
             )}
             <Text doc={doc} d={d} untranslated={p.untranslated} />
@@ -45,16 +44,16 @@ export default async function Article({ params }: P) {
             {pics.length > 0 && <Gallery shots={pics} name={p.title} d={{ photos: d.photos, close: d.close, prev: d.prev, next: d.next }} />}
             <Share d={{ share: d.share, copyLink: d.copyLink, copied: d.copied, print: d.print }} url={url} title={p.title} />
           </div>
-          <div className={`space-y-10 ${wide ? 'lg:pt-12' : ''}`}>
+          <div className="space-y-10">
             {poster && !sheet.length && <a href={poster} target="_blank" rel="noopener noreferrer" className="block overflow-hidden rounded-xl bg-mist"><Img src={poster} alt={p.title} sizes="(min-width: 1024px) 320px, 100vw" className="h-auto w-full" /></a>}
             {p.more.length > 0 && (
               <section aria-labelledby="boshqa">
-                <h2 id="boshqa" className="border-b border-line pb-3 font-sans text-lg font-semibold">{d.more}</h2>
-                <ul className="divide-y divide-line">
+                <h2 id="boshqa" className="border-t-[3px] border-ink pt-4 pb-4 text-2xl leading-tight">{d.more}</h2>
+                <ul className="wall">
                   {p.more.map((m) => (
-                    <li key={m.slug} className="group relative flex gap-4 py-4">
-                      {m.kind === 'news' && m.cover && <Img src={m.cover} alt="" sizes="96px" className="h-16 w-24 shrink-0 rounded-md bg-mist object-cover" />}
-                      <div className="min-w-0"><Link href={href(l, `/news/${m.slug}`)} className="qlink line-clamp-3 text-[0.9375rem] leading-snug font-medium break-words after:absolute after:inset-0">{m.title}</Link>{m.excerpt && p.more.some((x) => x !== m && x.title === m.title) && <p className="mt-1 line-clamp-2 text-sm text-muted">{m.excerpt}</p>}<time dateTime={m.eventAt ?? m.publishedAt} className="mt-1 block text-sm text-muted">{date(l, m.eventAt ?? m.publishedAt)}</time></div>
+                    <li key={m.slug} className="card-link group relative flex items-stretch">
+                      {m.kind === 'news' && m.cover && <Img src={m.cover} alt="" sizes="120px" className="min-h-28 w-28 shrink-0 bg-pine object-cover" />}
+                      <div className="min-w-0 self-center p-4"><Link href={href(l, `/news/${m.slug}`)} className="line-clamp-4 text-[0.9375rem] leading-snug font-bold break-words after:absolute after:inset-0">{m.title}</Link>{m.excerpt && p.more.some((x) => x !== m && x.title === m.title) && <p className="mt-1 line-clamp-2 text-sm text-muted">{m.excerpt}</p>}<time dateTime={m.eventAt ?? m.publishedAt} className="mt-1 block text-sm text-muted">{date(l, m.eventAt ?? m.publishedAt)}</time></div>
                     </li>
                   ))}
                 </ul>

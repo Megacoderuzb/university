@@ -8,6 +8,7 @@ import { href, LOCALE_NAME, LOCALES, HTML_LANG, RECTOR_BOT, type Dict, type Loca
 import { AccessPanel } from './access';
 import { keepSelection } from './reader';
 import { Goal } from './goal';
+import { Star } from './koshin';
 import { Logo } from './logo';
 
 type Text = ComponentProps<typeof AccessPanel>['d'] & Pick<Dict, 'uni' | 'short' | 'menu' | 'close' | 'search' | 'searchPh' | 'find' | 'news' | 'appeal' | 'appealNav' | 'bot' | 'hotline'>;
@@ -76,62 +77,54 @@ export function Header({ l, d, menu, hotline }: { l: Locale; d: Text; menu: Site
   const tel = `tel:${hotline.phone.replace(/\s/g, '')}`;
   const item = (s: Section, i: MenuItem) => (
     <Link href={href(l, i.url ?? `/${i.slug}`)} prefetch={false} aria-current={here(i) ? 'page' : undefined} onClick={() => { close(); sheet.current?.close(); }}
-      className="row-link min-h-11 justify-start gap-2 py-2 leading-snug aria-[current]:bg-tint aria-[current]:font-semibold aria-[current]:text-link">
+      className="row-link min-h-11 justify-start gap-2 py-2 leading-snug font-medium aria-[current]:bg-leaf aria-[current]:font-bold">
       {s.key === 'sdg' ? <Goal title={i.title} /> : <span className="min-w-0">{i.title}</span>}
       {i.url && /^https?:/.test(i.url) && <ExternalLink size={15} aria-hidden className="shrink-0 text-muted" />}
     </Link>
   );
   const eye = (cls: string) => (
-    <button type="button" onMouseDown={keepSelection} onClick={toggleAccess} aria-expanded={access} aria-controls="access" aria-label={d.a11y} title={d.a11y} className={`icon-btn hover:bg-white/10 hover:text-mint aria-expanded:text-mint ${cls}`}><Eye size={21} aria-hidden /></button>
+    <button type="button" onMouseDown={keepSelection} onClick={toggleAccess} aria-expanded={access} aria-controls="access" aria-label={d.a11y} title={d.a11y} className={`icon-btn aria-expanded:bg-mint aria-expanded:text-ink ${cls}`}><Eye size={22} aria-hidden /></button>
   );
+
+  const langs = (cls: string, own: string, rest: string) => LOCALES.map((x) => (
+    <li key={x} className="contents"><Link href={href(x, bare)} hrefLang={HTML_LANG[x]} lang={HTML_LANG[x]} title={LOCALE_NAME[x]} aria-label={x === 'cn' ? LOCALE_NAME[x] : `${x.toUpperCase()}, ${LOCALE_NAME[x]}`} aria-current={x === l ? 'true' : undefined} prefetch={false}
+      className={`grid place-items-center font-semibold uppercase transition-colors duration-150 ${cls} ${x === l ? own : rest}`}>{x === 'cn' ? '中文' : x}</Link></li>
+  ));
 
   return (
     <>
-    <div className="scrim fixed inset-0 z-30 bg-pine-deep/45" data-open={open ? '' : undefined} aria-hidden />
-    {/* contents: tepadagi yupqa qator sahifa bilan ketadi, asosiy qator esa sahifa bo'ylab joyida qoladi */}
+    <div className="scrim fixed inset-0 z-30 bg-pine-deep/60" data-open={open ? '' : undefined} aria-hidden />
+    {/* contents: telefondagi tillar qatori sahifa bilan ketadi, asosiy qator esa sahifa bo'ylab joyida qoladi */}
     <header ref={root} onPointerOver={over} onPointerLeave={leave} className="contents">
-      <div className="on-dark @container bg-pine-deep text-sm text-white">
-        <div className="wrap flex min-h-11 items-center justify-between gap-2 sm:gap-4 lg:min-h-9">
-          <div className="flex min-w-0 items-center gap-6">
-            <a href={tel} className="flex min-h-11 items-center gap-2 whitespace-nowrap transition-colors hover:text-mint @max-[22rem]:hidden lg:min-h-9"><Phone size={15} aria-hidden className="shrink-0" /><span className="@max-[48rem]:sr-only">{d.hotline}:</span>{hotline.phone}</a>
-            <a href={RECTOR_BOT} target="_blank" rel="noopener noreferrer" className="hidden items-center gap-1.5 py-1 whitespace-nowrap transition-colors hover:text-mint @min-[64rem]:flex"><Send size={15} aria-hidden />{d.bot}</a>
-          </div>
-          <div className="flex shrink-0 items-center">
-            {eye('@min-[48rem]:hidden')}
-            <ul className="flex">
-              {LOCALES.map((x) => (
-                <li key={x}><Link href={href(x, bare)} hrefLang={HTML_LANG[x]} lang={HTML_LANG[x]} title={LOCALE_NAME[x]} aria-label={x === 'cn' ? LOCALE_NAME[x] : `${x.toUpperCase()}, ${LOCALE_NAME[x]}`} aria-current={x === l ? 'true' : undefined} prefetch={false}
-                  className={`grid min-h-11 min-w-[min(2.25rem,11.25vw)] place-items-center uppercase sm:min-w-11 lg:min-h-9 lg:min-w-9 ${x === l ? 'font-semibold text-mint' : 'text-white/85 transition-colors hover:text-mint'}`}>{x === 'cn' ? '中文' : x}</Link></li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </div>
-      <div className="on-dark @container sticky top-0 z-40 bg-pine text-white">
-      <div className="wrap relative flex min-h-15 items-stretch justify-between gap-2 @min-[74rem]:min-h-17 @min-[74rem]:gap-6">
-        <Link href={href(l, '/')} className="flex min-w-0 items-center gap-2 py-1.5 sm:gap-2.5">
-          <Logo className="size-10 shrink-0 @min-[74rem]:size-11" />
-          {/* To'liq nom ikki-uch qatorga sig'magan joyda qisqasi ko'rinadi: juda tor telefon, ruscha kompyuter menyusi */}
-          <span className={`max-w-[17rem] font-display leading-[1.14] font-medium text-pretty ${l === 'ru' ? 'text-[0.775rem] @min-[34rem]:text-[0.84rem]' : 'text-[0.9375rem]'}`}>
-            <span className={l === 'ru' ? '@max-[21rem]:sr-only @min-[74rem]:@max-[78rem]:sr-only' : '@max-[19rem]:sr-only'}>{d.uni}</span>
-            <span aria-hidden className={`hidden text-lg ${l === 'ru' ? '@max-[21rem]:inline @min-[74rem]:@max-[78rem]:inline' : '@max-[19rem]:inline'} @max-[14rem]:hidden`}>{d.short}</span>
+      <div className="@container"><div className="on-dark grid grid-cols-5 bg-pine text-white @min-[80rem]:hidden">
+        <ul className="contents">{langs('min-h-11 text-[0.9375rem]', 'bg-mint text-ink', 'hover:bg-white/12')}</ul>
+        {eye('h-full w-full')}
+      </div></div>
+      <div className="@container sticky top-0 z-40 border-b border-line bg-paper">
+      <div className="relative flex min-h-16 items-stretch justify-between gap-2 pl-[var(--gut)] @min-[80rem]:min-h-18">
+        <Link href={href(l, '/')} className="flex min-w-0 items-center gap-3 py-2">
+          <Logo className="size-11 shrink-0 @min-[80rem]:size-12" />
+          {/* To'liq nom sig'magan joyda qisqasi ko'rinadi: juda tor telefon, ruscha kompyuter menyusi */}
+          <span className="max-w-[16.5rem] text-[0.875rem] leading-[1.18] font-bold tracking-[-0.01em] text-pretty @min-[34rem]:text-[0.9375rem]">
+            <span className={l === 'ru' ? '@max-[24rem]:sr-only @min-[80rem]:@max-[108rem]:sr-only' : '@max-[21rem]:sr-only @min-[80rem]:@max-[88rem]:sr-only'}>{d.uni}</span>
+            <span aria-hidden className={`hidden text-xl font-extrabold tracking-[-0.03em] ${l === 'ru' ? '@max-[24rem]:inline @min-[80rem]:@max-[108rem]:inline' : '@max-[21rem]:inline @min-[80rem]:@max-[88rem]:inline'} @max-[15rem]:hidden`}>{d.short}</span>
           </span>
         </Link>
-        <nav aria-label={d.menu} className="ml-auto hidden @min-[74rem]:block">
+        <nav aria-label={d.menu} className="ml-auto hidden @min-[80rem]:block">
           <ul className="flex h-full">
             {sections.map((s) => (
               <li key={s.key} data-zone={s.key} className="flex">
                 <button type="button" aria-expanded={open === s.key} aria-controls={`menu-${s.key}`} aria-current={current === s.key ? 'true' : undefined} onClick={() => toggle(s.key)} className="nav-top"
                   onKeyDown={(e) => { if (e.key === 'ArrowDown') { e.preventDefault(); pinned.current = true; setOpen(s.key); requestAnimationFrame(() => requestAnimationFrame(() => document.querySelector<HTMLElement>(`#menu-${s.key} a`)?.focus())); } }}>
-                  {s.title}<ChevronDown size={16} aria-hidden className={`transition-transform duration-200 ${open === s.key ? 'rotate-180' : ''}`} />
+                  {s.title}<ChevronDown size={17} strokeWidth={2.4} aria-hidden className={`transition-transform duration-200 ${open === s.key ? 'rotate-180' : ''}`} />
                 </button>
-                <div id={`menu-${s.key}`} data-open={open === s.key ? '' : undefined} className="mega absolute inset-x-[calc(50%-50cqw)] top-full max-h-[calc(100dvh-6.75rem)] overflow-y-auto overscroll-contain bg-paper text-ink shadow-[0_24px_48px_-24px_rgb(7_43_38/0.45)]">
-                  <div className="wrap grid grid-cols-[11rem_1fr] gap-x-10 py-9">
-                    <p className="font-display text-3xl leading-tight text-balance">{s.title}</p>
-                    <div className="grid grid-cols-3 gap-x-6 gap-y-8 border-l border-line pl-6">
+                <div id={`menu-${s.key}`} data-open={open === s.key ? '' : undefined} className="mega absolute inset-x-0 top-full max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain bg-paper text-ink">
+                  <div className="grid grid-cols-[minmax(15rem,25%)_1fr]">
+                    <div className="on-dark relative overflow-hidden bg-pine py-9 pr-6 pl-[var(--gut)] text-white"><Star id={`m-${s.key}`} size={110} width={1.4} className="text-link/60" /><p className="relative text-[clamp(1.75rem,2.5vw,2.75rem)] leading-[1.04] font-extrabold tracking-[-0.035em] text-balance">{s.title}</p></div>
+                    <div className="grid grid-cols-3 gap-x-6 gap-y-8 py-9 pr-[var(--gut)] pl-7">
                       {columns(s).map((g) => (
                         <div key={g.key} className={s.groups.length ? '' : 'col-span-3'}>
-                          {g.title && <p id={`g-${g.key}`} className="px-3 pb-2 text-sm font-semibold text-muted">{g.title}</p>}
+                          {g.title && <p id={`g-${g.key}`} className="mx-3 mb-2 border-b-[3px] border-ink pb-2 text-lg leading-tight font-bold tracking-[-0.015em]">{g.title}</p>}
                           <ul aria-labelledby={g.title ? `g-${g.key}` : undefined} className={s.groups.length ? '' : 'columns-3 gap-6'}>{g.items.map((i) => <li key={i.slug} className="break-inside-avoid">{item(s, i)}</li>)}</ul>
                         </div>
                       ))}
@@ -143,11 +136,14 @@ export function Header({ l, d, menu, hotline }: { l: Locale; d: Text; menu: Site
             <li className="flex"><Link href={news.to} aria-current={news.on} className="nav-top">{d.news}</Link></li>
           </ul>
         </nav>
-        <div className="flex shrink-0 items-center gap-1">
-          {eye('hidden @min-[48rem]:grid')}
-          <Link href={href(l, '/qidiruv')} aria-label={d.search} title={d.search} className="icon-btn hover:bg-white/10 hover:text-mint"><Search size={21} aria-hidden /></Link>
-          <Link href={href(l, '/murojaat')} className="btn-mint ml-1.5 hidden min-h-10 py-1.5 whitespace-nowrap @min-[48rem]:inline-flex">{d.appealNav}</Link>
-          <button type="button" data-menu-button aria-haspopup="dialog" aria-label={d.menu} onClick={() => { setFold(current ?? null); setAccess(false); sheet.current?.showModal(); }} className="icon-btn hover:bg-white/10 hover:text-mint @min-[74rem]:hidden"><Menu aria-hidden /></button>
+        <div className="flex shrink-0 items-stretch">
+          <ul className="hidden items-center pr-1 @min-[80rem]:flex">{langs('min-h-11 min-w-10 text-[0.9375rem]', 'bg-pine text-white', 'hover:bg-mint')}</ul>
+          <div className="flex items-center">
+            {eye('hidden @min-[80rem]:grid')}
+            <Link href={href(l, '/qidiruv')} aria-label={d.search} title={d.search} className="icon-btn @max-[80rem]:mr-1"><Search size={22} aria-hidden /></Link>
+          </div>
+          <Link href={href(l, '/murojaat')} className="hidden items-center bg-mint px-6 font-bold whitespace-nowrap transition-colors duration-150 hover:bg-ink hover:text-white active:bg-ink active:text-white @min-[48rem]:flex @min-[80rem]:ml-2">{d.appealNav}</Link>
+          <button type="button" data-menu-button aria-haspopup="dialog" aria-label={d.menu} onClick={() => { setFold(current ?? null); setAccess(false); sheet.current?.showModal(); }} className="grid w-16 place-items-center bg-pine text-white transition-colors duration-150 hover:bg-ink active:bg-ink @min-[80rem]:hidden"><Menu size={26} aria-hidden /></button>
         </div>
         {access && <AccessPanel d={d} />}
       </div>
@@ -155,27 +151,27 @@ export function Header({ l, d, menu, hotline }: { l: Locale; d: Text; menu: Site
     </header>
 
     <dialog ref={sheet} aria-label={d.menu} onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close(); }}
-      className="sheet fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-full max-w-none bg-paper text-ink sm:w-[26rem]">
+      className="sheet fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-full max-w-none bg-paper text-ink sm:w-[28rem]">
       <div className="flex h-full flex-col">
-        <div className="flex shrink-0 items-center gap-2 border-b border-line py-2.5 pr-3 pl-4">
+        <div className="flex shrink-0 items-center gap-2 py-2.5 pr-2.5 pl-4">
           {/* Birinchi turgani uchun fokus shu tugmaga tushadi: qidiruvga tushsa, telefonda klaviatura ochilib ketardi */}
           <button type="button" aria-label={d.close} onClick={() => sheet.current?.close()} className="icon-btn order-last"><X aria-hidden /></button>
           <form action={href(l, '/qidiruv')} role="search" className="relative min-w-0 flex-1">
             <input name="q" type="search" aria-label={d.search} placeholder={d.searchPh} maxLength={100} required className="field pr-12" />
-            <button aria-label={d.find} className="icon-btn absolute inset-y-0 right-0 text-link"><Search size={20} aria-hidden /></button>
+            <button aria-label={d.find} className="icon-btn absolute inset-y-0.5 right-0.5"><Search size={20} aria-hidden /></button>
           </form>
         </div>
-        <nav aria-label={d.menu} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 py-3">
+        <nav aria-label={d.menu} className="min-h-0 flex-1 overflow-y-auto overscroll-contain border-t-[3px] border-ink">
           {sections.map((s) => (
-            <div key={s.key}>
-              <button type="button" aria-expanded={fold === s.key} aria-controls={`fold-${s.key}`} onClick={() => setFold(fold === s.key ? null : s.key)} className="row-link min-h-13 w-full text-left text-lg font-medium aria-expanded:text-link">
-                {s.title}<ChevronDown size={20} aria-hidden className={`shrink-0 transition-transform duration-200 ${fold === s.key ? 'rotate-180' : ''}`} />
+            <div key={s.key} className="border-b border-line">
+              <button type="button" aria-expanded={fold === s.key} aria-controls={`fold-${s.key}`} onClick={() => setFold(fold === s.key ? null : s.key)} className="row-link min-h-15 w-full px-4 text-left text-[1.375rem] leading-tight font-bold tracking-[-0.025em] aria-expanded:bg-pine aria-expanded:text-white">
+                {s.title}<ChevronDown size={24} strokeWidth={2.2} aria-hidden className={`shrink-0 transition-transform duration-200 ${fold === s.key ? 'rotate-180' : ''}`} />
               </button>
               <div id={`fold-${s.key}`} className="fold" data-open={fold === s.key ? '' : undefined}>
-                <div className="ml-3 space-y-3 border-l border-line pb-3 pl-2">
+                <div className="space-y-3 bg-mist px-1 py-3">
                   {columns(s).map((g) => (
                     <div key={g.key}>
-                      {g.title && <p id={`f-${g.key}`} className="px-3 pt-1.5 pb-1 text-sm font-semibold text-muted">{g.title}</p>}
+                      {g.title && <p id={`f-${g.key}`} className="px-3 pt-1.5 pb-1 text-[0.9375rem] font-bold text-link">{g.title}</p>}
                       <ul aria-labelledby={g.title ? `f-${g.key}` : undefined}>{g.items.map((i) => <li key={i.slug}>{item(s, i)}</li>)}</ul>
                     </div>
                   ))}
@@ -183,13 +179,13 @@ export function Header({ l, d, menu, hotline }: { l: Locale; d: Text; menu: Site
               </div>
             </div>
           ))}
-          <Link href={news.to} onClick={() => sheet.current?.close()} aria-current={news.on} className="row-link min-h-13 text-lg font-medium aria-[current]:text-link">{d.news}</Link>
-          <button type="button" onClick={() => { sheet.current?.close(); setAccess(true); }} className="row-link mt-2 min-h-13 w-full justify-start border-t border-line text-left"><Eye size={20} aria-hidden className="shrink-0 text-link" />{d.a11y}</button>
+          <Link href={news.to} onClick={() => sheet.current?.close()} aria-current={news.on} className="row-link min-h-15 border-b border-line px-4 text-[1.375rem] font-bold tracking-[-0.025em] aria-[current]:bg-leaf">{d.news}</Link>
+          <button type="button" onClick={() => { sheet.current?.close(); setAccess(true); }} className="row-link min-h-14 w-full justify-start px-4 text-left font-medium"><Eye size={22} aria-hidden className="shrink-0" />{d.a11y}</button>
         </nav>
-        <div className="grid shrink-0 gap-2 border-t border-line p-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] landscape:grid-cols-2 landscape:p-3">
-          <Link href={href(l, '/murojaat')} onClick={() => sheet.current?.close()} className="btn-main">{d.appeal}</Link>
-          <a href={RECTOR_BOT} target="_blank" rel="noopener noreferrer" className="btn-line px-3"><Send size={17} aria-hidden />{d.bot}</a>
-          <p className="text-center text-sm text-muted landscape:col-span-2">{d.hotline}: <a href={tel} className="inline-block py-2 font-medium whitespace-nowrap text-link">{hotline.phone}</a></p>
+        <div className="grid shrink-0 bg-mist pb-[max(0rem,env(safe-area-inset-bottom))] landscape:grid-cols-2">
+          <Link href={href(l, '/murojaat')} onClick={() => sheet.current?.close()} className="btn-mint min-h-15 text-lg">{d.appeal}</Link>
+          <a href={RECTOR_BOT} target="_blank" rel="noopener noreferrer" className="btn min-h-14 bg-pine text-white hover:bg-ink active:bg-ink"><Send size={18} aria-hidden />{d.bot}</a>
+          <p className="py-1.5 text-center text-sm landscape:col-span-2">{d.hotline}: <a href={tel} className="inline-block py-2 font-medium whitespace-nowrap text-link">{hotline.phone}</a></p>
         </div>
       </div>
     </dialog>

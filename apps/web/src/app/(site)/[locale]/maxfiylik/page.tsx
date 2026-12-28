@@ -47,8 +47,10 @@ export default async function Privacy({ params }: LP) {
   return (
     <>
       <PageHead l={l} d={d} title={d.privacy} crumbs={[{ name: d.privacy }]} shot="hujjat" />
-      <div className="wrap grid gap-5 pt-10 md:grid-cols-2 lg:pt-14">
-        {TEXT[l].map(([h, p], i) => { const Icon = ICONS[i]!; return <section key={h} className="rounded-2xl bg-mist p-6 first:md:col-span-2 sm:p-8"><span aria-hidden className="grid size-12 place-items-center rounded-xl bg-leaf text-pine"><Icon size={22} strokeWidth={1.75} /></span><h2 className="mt-5 text-2xl leading-tight">{h}</h2><div className="prose mt-3"><p>{linkMail(p)}</p></div></section>; })}
+      <div className="wrap pt-10 lg:pt-14">
+        <div className="wall hues md:grid-cols-2">
+          {TEXT[l].map(([h, p], i) => { const Icon = ICONS[i]!; return <section key={h} className="bg-[var(--hue)] p-6 first:md:col-span-2 sm:p-9"><Icon size={34} strokeWidth={1.5} aria-hidden /><h2 className="mt-8 text-[1.75rem] leading-tight">{h}</h2><div className="prose mt-3"><p>{linkMail(p)}</p></div></section>; })}
+        </div>
       </div>
     </>
   );

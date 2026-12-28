@@ -20,6 +20,8 @@ import { ROUTES } from '@/lib/routes';
 import { shotOf } from '@/lib/shots';
 
 type P = LP<{ slug: string }>;
+/** Bo'limning o'z rangi: sahifa boshidagi matnli koshin shu rangda */
+const TONE: Record<string, 'link' | 'deep'> = { applicants: 'link', students: 'link', activity: 'deep' };
 const load = async (params: P['params']) => {
   const { locale, slug } = await params, l = loc(locale);
   if (!/^[\w-]+$/.test(slug)) notFound();
@@ -91,27 +93,27 @@ export default async function ContentPage({ params }: P) {
   const at = near ? near.items.findIndex((i) => i.slug === p.slug) : -1, next = near && at >= 0 ? near.items[at + 1] : undefined;
   return (
     <>
-      <PageHead l={l} d={d} title={goal?.name ?? p.title} lead={own.facts || goal ? undefined : sums} shot={goal ? undefined : shotOf(p.slug, section?.key)} big={!up && !goal} art={goal && <GoalArch g={goal} />}
+      <PageHead l={l} d={d} title={goal?.name ?? p.title} lead={own.facts || goal ? undefined : sums} shot={goal ? undefined : shotOf(p.slug, section?.key)} big={!up && !goal} tone={TONE[section?.key ?? '']} art={goal && <GoalArch g={goal} />}
         crumbs={[...(section?.key === 'sdg' ? [{ name: d.sdg, to: '/brm' }] : section && !section.hidden ? [{ name: section.title }] : []), ...p.trail.map((x) => ({ name: x.title, to: `/${x.slug}` })), { name: p.title }]}>
         {own.facts && <Facts list={own.facts} />}
         {own.actions && <div className="mt-8 flex flex-wrap gap-3">{own.actions}</div>}
-        {goal && <GoalStrip items={group!.items} now={goal.n} here={p.slug} l={l} d={d} />}
       </PageHead>
+      {goal && <GoalStrip items={group!.items} now={goal.n} here={p.slug} l={l} d={d} />}
       {top && wide}
-      <div className={`wrap grid gap-x-14 gap-y-14 pt-10 lg:pt-14 ${aside ? 'lg:grid-cols-[minmax(0,1fr)_min(20rem,31%)]' : ''}`}>
+      <div className={`wrap grid gap-x-14 gap-y-14 pt-12 lg:pt-18 ${aside ? 'lg:grid-cols-[minmax(0,1fr)_min(21rem,30%)]' : ''}`}>
         <div className="min-w-0 space-y-14">
           {empty && <p className="text-muted">{d.empty}</p>}
           {people.top}
           {own.main}
-          {route ? <>{text && <div className="rounded-2xl bg-leaf px-5 py-4 sm:px-7 sm:py-6">{text}</div>}<Steps list={route} d={d} /><Subpages list={more} d={d} title={d.otherPages} /></> : (
+          {route ? <>{text && <div className="bg-leaf p-6 sm:p-8">{text}</div>}<Steps list={route} d={d} /><Subpages list={more} d={d} title={d.otherPages} /></> : (
             <>
               <Subpages list={more} d={d} title={directory ? d.otherUnits : own.main || own.wide ? d.otherPages : undefined} />
-              {text && (own.text === 'fold' ? <details className="unfold group rounded-2xl bg-mist"><summary className="flex min-h-14 list-none items-center justify-between gap-4 px-5 py-3 font-semibold sm:px-6">{p.title}<ChevronDown size={20} aria-hidden className="shrink-0 text-link transition-transform duration-200 group-open:rotate-180" /></summary><div className="px-5 pb-6 sm:px-6">{text}</div></details> : text)}
+              {text && (own.text === 'fold' ? <details className="unfold group bg-mist"><summary className="flex min-h-14 list-none items-center justify-between gap-4 px-5 py-3 font-semibold sm:px-6">{p.title}<ChevronDown size={20} aria-hidden className="shrink-0 text-link transition-transform duration-200 group-open:rotate-180" /></summary><div className="px-5 pb-6 sm:px-6">{text}</div></details> : text)}
             </>
           )}
           {people.late}
           <DocList docs={files} d={d} l={l} alone={bare && !own.wide} page={p.title} />
-          <p className="flex flex-wrap items-center justify-between gap-x-10 gap-y-4 border-t border-line pt-5">
+          <p className="flex flex-wrap items-center justify-between gap-x-10 gap-y-4 border-t-[3px] border-ink pt-5">
             <span className="text-sm text-muted">{d.updated}: {date(l, p.updatedAt)}</span>
             {next && <Link href={href(l, next.url ?? `/${next.slug}`)} className="tlink group inline-flex min-h-11 items-center gap-2 text-right"><span><span className="block text-sm text-muted">{t.nextUp}</span><span className="font-semibold">{next.title}</span></span><ArrowRight size={18} aria-hidden className="go" /></Link>}
           </p>

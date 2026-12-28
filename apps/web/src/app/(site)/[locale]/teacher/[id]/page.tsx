@@ -20,7 +20,7 @@ export default async function PersonPage({ params }: P) {
   return (
     <>
       <PageHead l={l} d={d} title={p.name} crumbs={[{ name: d.staffT, to: '/staff' }, { name: p.name }]} portrait={{ src: p.photo, name: p.name }}>
-        {p.positions.length > 0 && <ul className="mt-5 space-y-3">{p.positions.map((x) => <li key={x.href + x.position} className="leading-snug">{x.position && <p className="text-lg font-semibold">{position(d, x.position)}</p>}<Link href={href(l, x.href)} className="qlink mt-0.5 inline-block py-0.5 text-white/85 underline decoration-white/40 hover:text-mint">{x.unit}</Link></li>)}</ul>}
+        {p.positions.length > 0 && <ul className="mt-5 space-y-3">{p.positions.map((x) => <li key={x.href + x.position} className="leading-snug">{x.position && <p className="text-lg font-semibold">{position(d, x.position)}</p>}<Link href={href(l, x.href)} className="qlink mt-0.5 inline-block py-0.5 text-white/85 decoration-white/40 hover:text-mint">{x.unit}</Link></li>)}</ul>}
         <Lines c={{ ...reach, phones, emails: p.email ? [p.email] : [] }} d={d} dark className="mt-6 text-base" />
       </PageHead>
       {(p.bio || p.mates.length > 0) && (

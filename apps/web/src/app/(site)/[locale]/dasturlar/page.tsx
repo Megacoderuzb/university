@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { finderWords } from '@/components/admission-data';
 import { Finder } from '@/components/finder';
+import { Letter, letterOf } from '@/components/koshin';
 import { Subpages } from '@/components/subpages';
 import { Facts, PageHead } from '@/components/ui';
 import { api, loc, pickPages, str, tree, type Faculty, type LP, type Program } from '@/lib/api';
@@ -31,8 +32,8 @@ export default async function Programs({ params, searchParams }: LP) {
         {taught.length > 0 && (
           <section>
             <h2 className="h-sec mb-7">{d.taughtBy}</h2>
-            <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-4">
-              {taught.map((x) => <li key={x.code} className="rounded-2xl bg-mist p-5 sm:p-6"><h3 className="font-display text-2xl leading-tight font-normal first-letter:uppercase">{d.tongue[x.code]}</h3><ul className="mt-3">{x.list.map((u) => <li key={u.to}><Link href={href(l, u.to)} className="tlink block py-1.5 leading-snug">{u.name}</Link></li>)}</ul></li>)}
+            <ul className="wall hues grid-cols-[repeat(auto-fill,minmax(min(100%,19rem),1fr))]">
+              {taught.map((x) => <li key={x.code} className="relative bg-[var(--hue)] p-6 pr-24"><span className="tile absolute! top-3 right-2 size-20 opacity-90"><Letter c={letterOf(x.code)} /></span><h3 className="text-[1.75rem] leading-[1.05] font-extrabold tracking-[-0.035em] first-letter:uppercase">{d.tongue[x.code]}</h3><ul className="mt-5">{x.list.map((u) => <li key={u.to}><Link href={href(l, u.to)} className="tlink block py-1.5 leading-snug">{u.name}</Link></li>)}</ul></li>)}
             </ul>
           </section>
         )}

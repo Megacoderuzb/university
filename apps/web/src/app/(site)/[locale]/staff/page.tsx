@@ -13,14 +13,14 @@ export default async function Staff({ params, searchParams }: LP) {
   return (
     <>
       <PageHead l={l} d={d} title={d.staffT} crumbs={[{ name: d.staffT }]} shot="kafedra">
-        <form action={href(l, '/staff')} role="search" className="mt-8 grid max-w-3xl gap-x-4 gap-y-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end">
-          <label><span className="label">{d.staffPh}</span><input name="q" type="search" defaultValue={q} className="field" maxLength={100} /></label>
-          <label><span className="label">{d.faculty}</span><select name="faculty" defaultValue={faculty} className="field"><option value="">{d.allFaculties}</option>{list.map((f) => <option key={f.slug} value={f.slug}>{f.name}</option>)}</select></label>
+        <form action={href(l, '/staff')} role="search" className="mt-8 grid max-w-3xl gap-x-1 gap-y-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end">
+          <label><span className="label">{d.staffPh}</span><input name="q" type="search" defaultValue={q} className="field border-paper!" maxLength={100} /></label>
+          <label><span className="label">{d.faculty}</span><select name="faculty" defaultValue={faculty} className="field border-paper!"><option value="">{d.allFaculties}</option>{list.map((f) => <option key={f.slug} value={f.slug}>{f.name}</option>)}</select></label>
           <button className="btn-mint">{d.find}</button>
         </form>
       </PageHead>
-      <div className="wrap pt-10">
-        <p role="status" className={'mb-5 text-muted'}>{r.total ? `${r.total}${l === 'cn' ? '' : ' '}${plural(l, r.total, d.inside.people)}` : d.nothing}</p>
+      <div className="wrap pt-10 lg:pt-14">
+        <p role="status" className="mb-5 text-xl font-bold tracking-[-0.02em]">{r.total ? `${r.total}${l === 'cn' ? '' : ' '}${plural(l, r.total, d.inside.people)}` : d.nothing}</p>
         <ul className={PEOPLE}>{r.items.map((m) => <PersonCard key={m.id} m={m} l={l} />)}</ul>
         <Pager page={page} total={r.total} size={r.size} d={d} make={(p) => href(l, `/staff?${new URLSearchParams({ ...(q && { q }), ...(faculty && { faculty }), page: String(p) })}`)} />
       </div>

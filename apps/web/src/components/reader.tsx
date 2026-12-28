@@ -115,12 +115,12 @@ export function Reader({ d }: { d: Text }) {
   const s = useReader(), path = usePathname(), playing = s.status === 'playing', Icon = playing ? Pause : Play;
   useEffect(() => stop, [path]);
   useEffect(() => { addEventListener('pagehide', stop); return () => removeEventListener('pagehide', stop); }, []);
-  const btn = 'grid size-11 place-items-center rounded-full transition-colors hover:bg-white/15 hover:text-mint';
+  const btn = 'grid size-13 place-items-center transition-colors duration-150 hover:bg-mint hover:text-ink active:bg-mint active:text-ink';
   return (
     <>
       <p role="status" className="sr-only">{s.note && d[s.note]}</p>
       {s.status !== 'idle' && (
-        <div role="group" aria-label={d.readAloud} className="on-dark no-print fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 flex items-center gap-1 rounded-full bg-pine-deep p-1.5 text-white shadow-lg">
+        <div role="group" aria-label={d.readAloud} className="on-dark no-print fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 flex items-center bg-pine text-white outline-4 outline-paper">
           <button type="button" onClick={toggle} aria-label={playing ? d.pause : d.resume} title={playing ? d.pause : d.resume} className={btn}><Icon size={20} aria-hidden /></button>
           <button type="button" onClick={stop} aria-label={d.stop} title={d.stop} className={btn}><Square size={18} aria-hidden /></button>
         </div>

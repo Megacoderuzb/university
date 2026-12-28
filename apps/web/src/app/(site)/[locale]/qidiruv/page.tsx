@@ -23,16 +23,16 @@ export default async function SearchPage({ params, searchParams }: LP) {
   const groups = r ? ([['bolinma', d.facultiesAll, r.units.length], ['dastur', d.programs, list.length], ['sahifa', d.pagesT, r.pages.length], ['xodim', d.people, r.people.length], ['xabar', d.news, r.posts.length]] as const).filter((g) => g[2]) : [];
   return (
     <>
-      <PageHead l={l} d={d} title={d.search} crumbs={[{ name: d.search }]}>
-        <form action={href(l, '/qidiruv')} role="search" className="relative mt-8 max-w-3xl">
-          <input name="q" type="search" defaultValue={q} autoFocus={!q} aria-label={d.search} placeholder={d.searchPh} className="field h-15 rounded-full pr-32 pl-6 text-lg sm:pr-36" maxLength={100} />
-          <button className="btn-main absolute top-2 right-2"><Search size={18} aria-hidden />{d.find}</button>
+      <PageHead l={l} d={d} title={d.search} crumbs={[{ name: d.search }]} plain>
+        <form action={href(l, '/qidiruv')} role="search" className="mt-6 flex max-w-4xl flex-wrap">
+          <input name="q" type="search" defaultValue={q} autoFocus={!q} aria-label={d.search} placeholder={d.searchPh} className="field min-h-15 w-auto! min-w-0 flex-[1_1_16rem] border-paper! text-lg" maxLength={100} />
+          <button className="btn-mint min-h-15 px-8 text-lg"><Search size={18} aria-hidden />{d.find}</button>
         </form>
         {q.length === 1 && <p role="status" className="mt-4 text-white/80">{d.minChars}</p>}
-        {groups.length > 1 && <nav aria-label={d.search} className="mt-6 flex flex-wrap gap-2">{groups.map(([id, name, n]) => <a key={id} href={`#${id}`} className="btn border border-white/35 px-4 hover:border-mint hover:text-mint">{name}<span className="text-white/75 tabular-nums">{n}</span></a>)}</nav>}
+        {groups.length > 1 && <nav aria-label={d.search} className="mt-6 flex flex-wrap gap-2">{groups.map(([id, name, n]) => <a key={id} href={`#${id}`} className="btn-ghost px-4">{name}<span className="tabular-nums opacity-80">{n}</span></a>)}</nav>}
       </PageHead>
       <div className="wrap space-y-12 pt-10 lg:pt-14">
-        {r && !groups.length && <div role="status"><p className="text-2xl leading-snug font-display wrap-anywhere">{d.nothingFor.replace('{q}', q)}</p><p className="mt-2 text-muted">{d.tryThis}</p></div>}
+        {r && !groups.length && <div role="status"><p className="h-sec font-extrabold tracking-[-0.035em] wrap-anywhere">{d.nothingFor.replace('{q}', q)}</p><p className="mt-2 text-muted">{d.tryThis}</p></div>}
         {!groups.length && <Often l={l} d={d} />}
         {r && r.units.length > 0 && (
           <Band id="bolinma" name={d.facultiesAll} n={r.units.length}>
@@ -41,13 +41,13 @@ export default async function SearchPage({ params, searchParams }: LP) {
         )}
         {shown.length > 0 && (
           <Band id="dastur" name={d.programs} n={list.length}>
-            {(['bachelor', 'master'] as const).map((k) => { const own = shown.filter((c) => c.level === k); return own.length > 0 && <div key={k} className="not-first:mt-6"><h3 className="font-sans font-semibold text-muted">{d[k]}</h3><Courses list={own} d={d} /></div>; })}
+            {(['bachelor', 'master'] as const).map((k) => { const own = shown.filter((c) => c.level === k); return own.length > 0 && <div key={k} className="not-first:mt-6"><h3 className="mb-3 text-xl font-bold tracking-[-0.02em]">{d[k]}</h3><Courses list={own} d={d} /></div>; })}
             {list.length > shown.length && <Link href={href(l, '/dasturlar')} className="btn-line mt-4">{d.allPrograms}: {list.length}</Link>}
           </Band>
         )}
         {r && r.pages.length > 0 && (
           <Band id="sahifa" name={d.pagesT} n={r.pages.length}>
-            <ul className="space-y-6">{r.pages.map((p) => <li key={p.slug}><Link href={href(l, `/${p.slug}`)} className="tlink text-lg leading-snug font-medium">{p.title}</Link>{p.excerpt && <p className="mt-1 text-muted"><Mark text={p.excerpt} terms={terms} /></p>}</li>)}</ul>
+            <ul className="space-y-6">{r.pages.map((p) => <li key={p.slug}><Link href={href(l, `/${p.slug}`)} className="tlink text-xl leading-snug font-bold!">{p.title}</Link>{p.excerpt && <p className="mt-1 text-muted"><Mark text={p.excerpt} terms={terms} /></p>}</li>)}</ul>
           </Band>
         )}
         {r && r.people.length > 0 && (
@@ -58,7 +58,7 @@ export default async function SearchPage({ params, searchParams }: LP) {
         )}
         {r && r.posts.length > 0 && (
           <Band id="xabar" name={d.news} n={r.posts.length}>
-            <ul className="space-y-6">{r.posts.map((p) => <li key={p.slug}><time dateTime={p.publishedAt} className="text-sm text-muted">{date(l, p.publishedAt)}</time><p className="mt-0.5"><Link href={href(l, `/news/${p.slug}`)} className="tlink text-lg leading-snug font-medium">{p.title}</Link></p></li>)}</ul>
+            <ul className="space-y-6">{r.posts.map((p) => <li key={p.slug}><time dateTime={p.publishedAt} className="text-sm text-muted">{date(l, p.publishedAt)}</time><p className="mt-0.5"><Link href={href(l, `/news/${p.slug}`)} className="tlink text-xl leading-snug font-bold!">{p.title}</Link></p></li>)}</ul>
           </Band>
         )}
       </div>

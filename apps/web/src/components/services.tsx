@@ -10,20 +10,17 @@ const rank = (key: string) => (ORDER.indexOf(key) + 1) || ORDER.length + 1;
 export function Services({ d, items }: { d: Dict; items: Site['settings']['services'] }) {
   if (!items.length) return null;
   return (
-    <section className="wrap @container py-16 lg:py-24"><div className="split">
-      <div>
-        <h2 className="h-sec">{d.services}</h2>
-        <p className="mt-4 max-w-[34ch] text-lg text-muted">{d.svcLead}</p>
-      </div>
-      <ul className="grid gap-2.5 @min-[36rem]:grid-cols-2 @min-[36rem]:gap-4">
+    <section className="wrap @container py-20 lg:py-32">
+      <h2 className="h-big">{d.services}</h2>
+      <p className="mt-5 max-w-[46ch] text-lg text-muted lg:text-xl">{d.svcLead}</p>
+      <ul className="wall hues mt-10 @min-[36rem]:grid-cols-2 @min-[64rem]:grid-cols-3 lg:mt-14">
         {[...items].sort((a, b) => rank(a.key) - rank(b.key)).map((x) => { const Icon = ICONS[x.key] ?? Globe, hint = d.svcHint[x.key]; return (
-          <li key={x.key}><a href={x.url} className="card-link group flex h-full items-start gap-4 rounded-xl px-5 py-4 @min-[36rem]:p-6">
-            <Icon size={26} strokeWidth={1.6} aria-hidden className="mt-0.5 shrink-0 text-link" />
-            <span className="min-w-0 flex-1"><span className="block text-lg leading-snug font-semibold">{d.svc[x.key] ?? x.name}</span>{hint && <span className="mt-1 block text-[0.9375rem] text-muted">{hint}</span>}<span className="mt-3 hidden text-sm break-words text-link @min-[36rem]:block">{new URL(x.url).host}</span></span>
-            <ArrowUpRight size={20} aria-hidden className="shrink-0 text-muted transition-colors group-hover:text-link" />
+          <li key={x.key}><a href={x.url} className="card-link group flex h-full min-h-44 flex-col justify-between gap-8 p-6 @min-[64rem]:min-h-60 @min-[64rem]:p-8">
+            <span className="flex items-start justify-between gap-4"><Icon size={34} strokeWidth={1.8} aria-hidden className="shrink-0" /><ArrowUpRight size={26} aria-hidden className="shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" /></span>
+            <span><span className="block text-2xl leading-[1.1] font-bold tracking-[-0.025em]">{d.svc[x.key] ?? x.name}</span>{hint && <span className="mt-2 block text-muted">{hint}</span>}<span className="mt-1 block text-sm font-medium break-words text-muted">{new URL(x.url).host}</span></span>
           </a></li>
         ); })}
       </ul>
-    </div></section>
+    </section>
   );
 }

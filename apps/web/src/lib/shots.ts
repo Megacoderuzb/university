@@ -1,10 +1,11 @@
-/** Sahifa tepasidagi suratlar: `public/surat/<nom>-1400.webp` va `-700.webp`. Hammasi universitetning o'z yangiliklaridan */
-export type Shot = 'qabul' | 'talim' | 'doska' | 'ilm' | 'anjuman' | 'xalqaro' | 'sayohat' | 'talaba' | 'milliy' | 'teatr' | 'sport' | 'kafedra' | 'kompyuter' | 'hujjat' | 'yotoqxona' | 'bino' | 'yashil';
+/** Sahifa tepasidagi suratlar: `public/surat/<nom>-1400.webp` va `-700.webp`. Hammasi universitetning o'z suratlari. `bino`: kirish, `oldi`: o'quv binosi, `kampus`: tepadan */
+export type Shot = 'qabul' | 'talim' | 'doska' | 'ilm' | 'anjuman' | 'xalqaro' | 'sayohat' | 'talaba' | 'milliy' | 'teatr' | 'sport' | 'kafedra' | 'kompyuter' | 'hujjat' | 'yotoqxona' | 'bino' | 'kampus' | 'oldi' | 'yashil';
 
 /** Mavzusi aniq sahifalar, qolganlari o'z bo'limining suratini oladi. Birinchi mos kelgani ishlaydi */
 const BY_SLUG: [RegExp, Shot][] = [
   [/^(?:brm|sdg)-(?:6|7|12|13|14|15)(?!\d)|yashil|^energy$|energetik|^suv|^wast$|^wr$|^transport$|eco-lingua|green-campus|environmental/, 'yashil'], [/^(?:brm|sdg)-3(?!\d)/, 'sport'], [/^(?:brm|sdg)-4(?!\d)/, 'talim'], [/^(?:brm|sdg)-11(?!\d)/, 'bino'], [/^(?:brm|sdg)-9(?!\d)|^gd$/, 'kompyuter'], [/^(?:brm|sdg)-17(?!\d)/, 'xalqaro'], [/^(?:brm|sdg)-(?:8|16)(?!\d)/, 'anjuman'],
-  [/^rektorat$|^universitet-talim-siyosati$/, 'anjuman'], [/^boelimlar$/, 'kafedra'], [/^nima-ucun|^bitiruvci|^universitet-bitiruvci/, 'talaba'], [/^(?:oe|o)quv-binolari$|^tuzilma$/, 'bino'], [/maktab/, 'doska'],
+  [/^universitet-haqida$/, 'talaba'], [/^universitet-tarixi$/, 'oldi'], [/^(?:oe|o)quv-binolari$/, 'kampus'],
+  [/^rektorat$|^universitet-talim-siyosati$/, 'anjuman'], [/^boelimlar$/, 'kafedra'], [/^nima-ucun|^bitiruvci|^universitet-bitiruvci/, 'talaba'], [/^tuzilma$/, 'bino'], [/maktab/, 'doska'],
   [/kutubxona|axborot-resurs|oquv-uslubiy|darslik|stipend|grant|kontrakt|tolov|toelov/, 'talim'],
   [/video|raqamli|kompyuter|elektron/, 'kompyuter'],
   [/yotoqxona|turar-joy|saroit|qulaylik/, 'yotoqxona'],

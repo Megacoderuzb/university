@@ -27,7 +27,7 @@ export type Special = { facts?: Fact[]; actions?: ReactNode; main?: ReactNode; w
 type Ctx = { p: Page; l: Locale; d: Dict; doc: Doc; settings: Site['settings'] };
 
 const programs = (l: Locale) => api<Program[]>('/programs', l);
-const ghost = 'btn border border-white/35 hover:border-mint hover:text-mint';
+const ghost = 'btn-ghost';
 const seats = (l: Locale): Fact[] => { const t = pageText(l).hero.facts; return [[money(total('day')), t.day], [money(total('evening')), t.evening], [String(INTAKE.length), t.tracks]]; };
 const lands = (l: Locale) => Object.entries(PARTNERS).map(([code, list]) => ({ code, name: country(code, l === 'cn' ? 'zh' : l), list })).sort((a, b) => b.list.length - a.list.length || a.name.localeCompare(b.name, l === 'cn' ? 'zh' : l));
 function PartnerList({ l, d, bare }: { l: Locale; d: Dict; bare?: boolean }) {
@@ -69,14 +69,14 @@ const PAGES: Record<string, (c: Ctx) => Special | Promise<Special>> = {
 /** «Universitet haqida»: hududning suratlari va reytingdagi o'rni, matndan oldin */
 async function Portrait4({ l, d, settings: { stats: s } }: Ctx) {
   const chairs = (await api<Faculty[]>('/faculties', l)).reduce((n, f) => n + f.chairs.length, 0) || s.chairs;
-  const box = 'rounded-2xl p-5 sm:p-6', fact = (n: string, name: string, tone: string) => <div className={`flex flex-col-reverse justify-end ${box} ${tone}`}><dt className="mt-2 leading-snug">{name}</dt><dd className="font-display text-[clamp(2rem,3.4vw,2.75rem)] leading-none tabular-nums">{n}</dd></div>;
+  const box = 'min-h-44 p-5 sm:p-7', fact = (n: string, name: string, tone: string) => <div className={`flex flex-col justify-between gap-4 ${box} ${tone}`}><dt className="order-last leading-snug font-semibold">{name}</dt><dd className="font-display text-[clamp(1.9rem,3vw,3rem)] leading-none whitespace-nowrap tabular-nums">{n}</dd></div>;
   return (
     <section>
-      <div className="grid gap-4 sm:grid-cols-[1.7fr_1fr]">
+      <div className="wall sm:grid-cols-[1.7fr_1fr]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        {([['campus', 'aspect-[16/10] size-full'], ['kirish', 'aspect-[16/10] size-full sm:aspect-auto sm:min-h-0']] as const).map(([k, size]) => <div key={k} className="relative overflow-hidden rounded-2xl bg-mist"><img src={`/${k}-1200.webp`} srcSet={`/${k}-640.webp 640w, /${k}-1200.webp 1200w`} sizes="(min-width: 640px) 560px, 100vw" alt="" decoding="async" className={`${size} object-cover ${k === 'kirish' ? 'sm:absolute sm:inset-0' : ''}`} /></div>)}
+        {([['campus', 'aspect-[16/10] size-full'], ['kirish', 'aspect-[16/10] size-full sm:aspect-auto sm:min-h-0']] as const).map(([k, size]) => <div key={k} className="relative overflow-hidden bg-mist"><img src={`/${k}-1200.webp`} srcSet={`/${k}-640.webp 640w, /${k}-1200.webp 1200w`} sizes="(min-width: 640px) 560px, 100vw" alt="" decoding="async" className={`${size} object-cover ${k === 'kirish' ? 'sm:absolute sm:inset-0' : ''}`} /></div>)}
       </div>
-      <dl className="mt-4 grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <dl className="wall mt-1 grid-cols-2 lg:grid-cols-4">
         {fact(String(s.founded), d.since.replace('{year}', String(s.founded)), 'bg-pine text-white')}{fact(String(chairs), d.facts.chairs, 'bg-leaf')}{fact('201–250', `QS 2026, ${d.linguistics}`, 'bg-sky')}{fact('301–350', `QS 2026, ${d.modernLangs}`, 'bg-sand')}
       </dl>
     </section>

@@ -34,14 +34,14 @@ const Name = ({ m, l, className }: { m: Mate; l: Locale; className: string }) =>
 
 /** Rahbar: jamoadoshlaridan kattaroq, birinchi. `big`: surati katta o'lchamda bor */
 export function Lead({ m, l, d, big, children }: { m: Mate; l: Locale; d: Dict; big?: boolean; children?: ReactNode }) {
-  const c = card(m), size = big ? 'aspect-[4/5] w-[min(100%,18rem)] @min-[44rem]:w-full' : 'size-28 @min-[36rem]:size-40';
+  const c = card(m), size = big ? 'aspect-square w-full @min-[44rem]:aspect-auto @min-[44rem]:h-full' : 'aspect-[4/3] w-full @min-[36rem]:aspect-auto @min-[36rem]:h-full @min-[36rem]:min-h-64';
   return (
     <div className="@container">
-      <article className={`grid items-center gap-x-8 gap-y-6 rounded-2xl bg-leaf p-5 @min-[36rem]:p-7 ${big ? '@min-[44rem]:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] @min-[44rem]:gap-x-11' : '@min-[30rem]:grid-cols-[auto_minmax(0,1fr)]'}`}>
-        <Face src={m.photo} name={m.name} sizes={big ? '(min-width: 768px) 288px, 80vw' : '160px'} className={size} />
-        <div>
-          <p className="leading-snug font-semibold text-link">{m.role}</p>
-          <h2 className={`mt-2 leading-[1.12] text-pretty ${big ? 'text-[clamp(1.75rem,5cqw,2.75rem)] tracking-[-0.01em]' : 'text-[clamp(1.5rem,4cqw,2rem)]'}`}><Name m={m} l={l} className="qlink" /></h2>
+      <article className={`grid items-stretch bg-leaf ${big ? '@min-[44rem]:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]' : '@min-[36rem]:grid-cols-[minmax(0,15rem)_minmax(0,1fr)]'}`}>
+        <Face src={m.photo} name={m.name} sizes={big ? '(min-width: 768px) 480px, 100vw' : '(min-width: 640px) 240px, 100vw'} className={size} />
+        <div className="self-center p-6 @min-[44rem]:p-10">
+          <p className="text-lg leading-snug font-bold text-link">{m.role}</p>
+          <h2 className={`mt-2 leading-[1.04] text-pretty ${big ? 'text-[clamp(1.9rem,5cqw,3.75rem)]' : 'text-[clamp(1.7rem,4.4cqw,2.75rem)]'}`}><Name m={m} l={l} className="qlink" /></h2>
           {c.rest && c.rest !== m.role && <p className="mt-3 text-muted">{c.rest}</p>}
           <Lines c={c} d={d} className="mt-5 text-base" />
           {children}
@@ -51,40 +51,42 @@ export function Lead({ m, l, d, big, children }: { m: Mate; l: Locale; d: Dict; 
   );
 }
 
-/** Yon ustundagi rahbariyat: birinchisi kattaroq. `hours`: uning qabul vaqti */
+/** Fakultet rahbariyati butun kenglikda: dekan katta, muovinlari yonida. `hours`: dekanning qabul vaqti */
 export function Leaders({ list, l, d, hours }: { list: Member[]; l: Locale; d: Dict; hours?: string }) {
   const [first, ...rest] = list;
   if (!first) return null;
-  const Text = ({ m, main }: { m: Member; main?: boolean }) => (
-    <div className="min-w-0 leading-snug">
-      <p className="text-sm font-semibold text-link">{position(d, m.position)}</p>
-      <h3 className={`mt-0.5 font-sans font-semibold ${main ? 'text-xl leading-snug' : ''}`}><Link href={href(l, `/teacher/${m.id}`)} className="qlink hover:text-link">{m.name}</Link></h3>
-      {main && hours && <p className="mt-1.5 flex gap-2 text-[0.9375rem]"><Clock size={16} aria-hidden className="mt-[0.2em] shrink-0 text-link" />{hours}</p>}
-      {m.email && <a href={`mailto:${m.email}`} className="qlink mt-0.5 inline-block py-1 text-sm text-muted wrap-anywhere hover:text-link"><Email>{m.email}</Email></a>}
-    </div>
-  );
+  const mail = (m: Member) => m.email && <a href={`mailto:${m.email}`} className="qlink mt-1 inline-block py-1 wrap-anywhere hover:text-link"><Email>{m.email}</Email></a>;
   return (
-    <div className="overflow-hidden rounded-2xl bg-mist">
-      <Face src={first.photo} name={first.name} sizes="(min-width: 1024px) 336px, 100vw" className="aspect-[4/3] w-full rounded-none object-[50%_20%]" />
-      <div className="p-5 sm:p-6"><Text m={first} main />
-        {rest.length > 0 && <ul className="mt-5 space-y-4 border-t border-line pt-5">{rest.map((m) => <li key={m.id} className="flex items-center gap-4"><Face src={m.photo} name={m.name} className="size-16" /><Text m={m} /></li>)}</ul>}
+    <section id="rahbariyat" aria-label={d.leaders} className="grid scroll-mt-20 bg-leaf md:grid-cols-[minmax(0,3fr)_minmax(0,5fr)] lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)_minmax(0,3fr)]">
+      <Face src={first.photo} name={first.name} sizes="(min-width: 1024px) 25vw, (min-width: 768px) 38vw, 100vw" className="aspect-square w-full object-[50%_20%]!" />
+      <div className="self-center px-[var(--gut)] py-10">
+        <p className="text-lg font-bold text-link">{position(d, first.position)}</p>
+        <h2 className="mt-2 text-[clamp(1.9rem,3.2vw,3.5rem)] leading-[1.03]"><Link href={href(l, `/teacher/${first.id}`)} className="qlink">{first.name}</Link></h2>
+        {hours && <p className="mt-5 text-lg"><span className="text-ink/75">{d.hours}: </span><span className="font-semibold">{hours}</span></p>}
+        {mail(first)}
       </div>
-    </div>
+      {rest.length > 0 && <ul className={`wall content-stretch max-lg:col-span-full md:max-lg:grid-cols-2 lg:border-l-4 lg:border-paper ${rest.length > 4 ? 'lg:grid-cols-2' : ''}`}>{rest.map((m) => (
+        <li key={m.id} className="flex items-stretch bg-sky">
+          <Face src={m.photo} name={m.name} sizes="140px" className="w-28 sm:w-34" />
+          <div className="min-w-0 self-center p-5 leading-snug"><p className="text-[0.9375rem] font-bold text-link">{position(d, m.position)}</p><h3 className="mt-1 text-xl leading-[1.15] font-bold"><Link href={href(l, `/teacher/${m.id}`)} className="qlink">{m.name}</Link></h3>{mail(m)}</div>
+        </li>
+      ))}</ul>}
+    </section>
   );
 }
 
 /** Suratli jamoa: ism, lavozim, aloqa */
 export function Team({ list, l, d }: { list: Mate[]; l: Locale; d: Dict }) {
   return (
-    <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,24rem),1fr))] gap-4">
+    <ul className="wall hues grid-cols-[repeat(auto-fill,minmax(min(100%,26rem),1fr))]">
       {list.map((m, i) => {
         const c = card(m);
         return (
-          <li key={i} className="flex items-start gap-5 rounded-2xl border border-line p-4 sm:p-5">
-            <Face src={m.photo} name={m.name} sizes="128px" className="aspect-[4/5] w-24 sm:w-32" />
-            <div className="min-w-0 self-center">
-              <h2 className="font-sans text-lg leading-snug font-semibold text-pretty"><Name m={m} l={l} className="qlink" /></h2>
-              <p className="mt-1 text-sm leading-snug text-muted">{m.role}{c.rest && c.rest !== m.role && <><br />{c.rest}</>}</p>
+          <li key={i} className="flex min-h-48 items-stretch bg-[var(--hue)]">
+            <Face src={m.photo} name={m.name} sizes="176px" className="w-30 sm:w-42" />
+            <div className="min-w-0 self-center p-5">
+              <h2 className="text-xl leading-[1.15] font-bold! tracking-[-0.02em]! text-pretty"><Name m={m} l={l} className="qlink" /></h2>
+              <p className="mt-2 text-[0.9375rem] leading-snug text-ink/75">{m.role}{c.rest && c.rest !== m.role && <><br />{c.rest}</>}</p>
               <Lines c={c} d={d} className="mt-3" />
             </div>
           </li>
@@ -100,9 +102,9 @@ export function People({ list, l, d }: { list: Mate[]; l: Locale; d: Dict }) {
     <Filter label={d.findName} none={d.nothing} more={list.length > 24 ? `${d.all} (${list.length})` : undefined}>
       <ul className={PEOPLE}>
         {list.map((s, i) => (
-          <li key={i} className={`relative flex items-center gap-4 p-3 leading-snug ${s.href ? 'card-link rounded-2xl' : 'rounded-2xl border border-line'}`}>
-            <Face src={s.photo} name={s.name} sizes="72px" className="size-18" />
-            <div className="min-w-0">{s.href ? <Link href={href(l, s.href)} className="font-semibold after:absolute after:inset-0 after:rounded-2xl">{s.name}</Link> : <span className="font-semibold">{s.name}</span>}{s.role && <p className="mt-0.5 text-sm text-muted">{s.role}</p>}</div>
+          <li key={i} className={`relative flex min-h-26 items-stretch leading-snug ${s.href ? 'card-link' : 'bg-mist'}`}>
+            <Face src={s.photo} name={s.name} sizes="96px" className="w-22" />
+            <div className="min-w-0 self-center p-4">{s.href ? <Link href={href(l, s.href)} className="leading-[1.2] font-bold after:absolute after:inset-0">{s.name}</Link> : <span className="leading-[1.2] font-bold">{s.name}</span>}{s.role && <p className="mt-0.5 text-sm text-muted">{s.role}</p>}</div>
           </li>
         ))}
       </ul>
@@ -117,19 +119,19 @@ export function Directory({ list, l, d }: { list: (Mate & { unit: string })[]; l
   const [tel] = [...times].sort((a, b) => b[1] - a[1])[0] ?? [], common = rows.flatMap((r) => r.c.phones).find((p) => p.tel === tel);
   return (
     <div>
-      {common && <p className="mb-6 flex max-w-[62rem] items-center gap-4 rounded-2xl bg-leaf p-4 sm:px-6"><Phone size={22} aria-hidden className="shrink-0 text-link" /><span>{d.callUnit.split('{phone}').map((x, i) => <span key={i}>{i > 0 && <a href={dial(common.tel)} className="tlink font-semibold whitespace-nowrap">{common.text}</a>}{x}</span>)}</span></p>}
+      {common && <p className="mb-6 flex w-fit max-w-full items-center gap-4 bg-pine p-5 text-white on-dark sm:px-7"><Phone size={24} aria-hidden className="shrink-0 text-mint" /><span>{d.callUnit.split('{phone}').map((x, i) => <span key={i}>{i > 0 && <a href={dial(common.tel)} className="qlink font-bold whitespace-nowrap text-mint">{common.text}</a>}{x}</span>)}</span></p>}
       <Filter label={d.findUnit} none={d.nothing}>
-        <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] gap-4">
+        <ul className="wall hues grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))]">
           {rows.map((m, i) => {
             const own = m.c.phones.find((p) => p.tel !== tel), p = own ?? (m.c.ext ? common : m.c.phones[0]);
             return (
-              <li key={i} className={`relative flex flex-col rounded-2xl p-5 ${m.href ? 'card-link' : 'border border-line'}`}>
+              <li key={i} className={`group relative flex min-h-56 flex-col p-6 ${m.href ? 'card-link' : 'bg-[var(--hue)]'}`}>
                 <div className="flex items-start justify-between gap-3">
                   <Badge to={m.href ?? ''} />
-                  {p && (m.c.ext || own) && <a href={dial(p.tel, own ? '' : m.c.ext)} aria-label={`${d.phone}: ${own ? own.text : `${d.ext} ${m.c.ext}`}`} className="relative z-1 flex min-h-11 items-center gap-2 rounded-full bg-mist px-3.5 text-[0.9375rem] font-semibold whitespace-nowrap text-ink tabular-nums transition-colors hover:bg-pine hover:text-white"><Phone size={15} aria-hidden />{own ? own.text : m.c.ext}</a>}
+                  {p && (m.c.ext || own) && <a href={dial(p.tel, own ? '' : m.c.ext)} aria-label={`${d.phone}: ${own ? own.text : `${d.ext} ${m.c.ext}`}`} className="relative z-1 flex min-h-11 items-center gap-2 bg-paper px-3.5 text-[0.9375rem] font-bold whitespace-nowrap text-ink tabular-nums transition-colors hover:bg-ink hover:text-white"><Phone size={15} aria-hidden />{own ? own.text : m.c.ext}</a>}
                 </div>
-                <h2 className="mt-5 font-sans text-lg leading-snug font-semibold text-pretty">{m.href ? <Link href={href(l, m.href)} className="after:absolute after:inset-0 after:rounded-2xl">{m.unit || m.role}</Link> : m.unit || m.role}</h2>
-                {m.name !== m.role && <p className="mt-auto flex items-center gap-3 pt-5 text-sm leading-snug text-muted"><Face src={m.photo} name={m.name} sizes="44px" className="size-11 rounded-full" />{m.name}</p>}
+                <h2 className="mt-6 text-xl leading-[1.15] font-bold! tracking-[-0.02em]! text-pretty">{m.href ? <Link href={href(l, m.href)} className="after:absolute after:inset-0">{m.unit || m.role}</Link> : m.unit || m.role}</h2>
+                {m.name !== m.role && <p className="mt-auto flex items-center gap-3 pt-6 text-[0.9375rem] leading-snug text-ink/75"><Face src={m.photo} name={m.name} sizes="52px" className="size-13" />{m.name}</p>}
               </li>
             );
           })}

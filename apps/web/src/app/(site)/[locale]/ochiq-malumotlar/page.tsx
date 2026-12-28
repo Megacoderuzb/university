@@ -22,7 +22,7 @@ export default async function OpenData({ params }: LP) {
     <>
       <PageHead l={l} d={d} title={d.openData} crumbs={[{ name: d.openData }]} lead={d.openDataText} shot="hujjat" big>
         <p className="mt-7 mb-2.5 text-[0.9375rem] text-white/75">{d.basis}</p>
-        <ul className="flex flex-wrap gap-2.5">{LAWS.map(([t, u]) => <li key={t}><a href={u} target="_blank" rel="noopener noreferrer" className="btn border border-white/35 hover:border-mint hover:text-mint">{t}<ExternalLink size={15} aria-hidden /></a></li>)}</ul>
+        <ul className="flex flex-wrap gap-2">{LAWS.map(([t, u]) => <li key={t}><a href={u} target="_blank" rel="noopener noreferrer" className="btn-ghost">{t}<ExternalLink size={15} aria-hidden /></a></li>)}</ul>
       </PageHead>
       <div className="wrap space-y-16 pt-10 lg:pt-14">
         {(Object.keys(PAGES) as (keyof typeof PAGES)[]).map((k) => {

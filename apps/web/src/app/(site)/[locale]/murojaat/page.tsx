@@ -25,19 +25,19 @@ export default async function Reception({ params }: LP) {
   const tel = h.phone.replace(/[^+\d]/g, '');
   return (
     <>
-      <PageHead l={l} d={d} title={t.title} crumbs={[{ name: t.title }]} lead={t.intro} shot="hujjat" plain />
+      <PageHead l={l} d={d} title={t.title} crumbs={[{ name: t.title }]} lead={t.intro} shot="hujjat" />
       <AppealDesk l={l} t={t} bot={d.bot} officials={people}>
         <section aria-labelledby="yol">
-          <h2 id="yol" className="font-sans text-lg leading-snug font-semibold">{t.how}</h2>
-          <ol className="mt-4 ml-3 space-y-4 border-l border-line text-[0.9375rem]">
-            {t.hows.map((x, i) => <li key={i} className="relative pl-6"><span aria-hidden className="absolute top-0.5 -left-3 grid size-6 place-items-center rounded-full border border-line bg-paper text-sm font-semibold text-link tabular-nums">{i + 1}</span>{x}</li>)}
+          <h2 id="yol" className="border-t-[3px] border-ink pt-4 text-2xl leading-tight">{t.how}</h2>
+          <ol className="mt-5 space-y-1">
+            {t.hows.map((x, i) => <li key={i} className="flex min-h-16 items-stretch bg-mist"><span aria-hidden className="grid w-14 shrink-0 place-items-center bg-leaf text-2xl font-extrabold tabular-nums">{i + 1}</span><span className="self-center p-4 leading-snug">{x}</span></li>)}
           </ol>
-          <a href={`https://lex.uz/${l === 'cn' ? 'en' : l}/docs/-3336169`} target="_blank" rel="noopener noreferrer" className="tlink mt-4 ml-9 inline-flex min-h-11 items-center gap-2 text-[0.9375rem]"><Scale size={17} aria-hidden className="shrink-0" />{t.law}</a>
+          <a href={`https://lex.uz/${l === 'cn' ? 'en' : l}/docs/-3336169`} target="_blank" rel="noopener noreferrer" className="tlink mt-4 inline-flex min-h-11 items-center gap-2 text-[0.9375rem]"><Scale size={17} aria-hidden className="shrink-0" />{t.law}</a>
         </section>
-        <section aria-labelledby="qongiroq" className="on-dark mt-10 rounded-xl bg-pine p-5 text-white sm:p-6">
+        <section aria-labelledby="qongiroq" className="on-dark mt-10 bg-pine p-6 text-white sm:p-8">
           <h2 id="qongiroq" className="text-2xl leading-tight">{t.call}</h2>
           <p className="mt-4 text-sm text-white/75">{d.hotline}</p>
-          <p className="mt-0.5 flex gap-2.5"><Phone size={18} aria-hidden className="mt-[0.2em] shrink-0 text-mint" /><span><a href={dial(tel, h.ext)} className="qlink text-lg font-semibold whitespace-nowrap hover:text-mint">{h.phone}</a>{h.ext && <span className="block text-sm text-white/85">{d.ext} {h.ext}</span>}</span></p>
+          <p className="mt-0.5 flex gap-2.5"><Phone size={18} aria-hidden className="mt-[0.2em] shrink-0 text-mint" /><span><a href={dial(tel, h.ext)} className="qlink text-2xl leading-tight font-extrabold tracking-[-0.03em] whitespace-nowrap hover:text-mint">{h.phone}</a>{h.ext && <span className="block text-sm text-white/85">{d.ext} {h.ext}</span>}</span></p>
           <Link href={href(l, '/rektorat')} className="mt-4 flex min-h-12 items-center justify-between gap-3 border-t border-white/20 pt-4 leading-snug font-medium transition-colors duration-150 hover:text-mint">{t.days}<ChevronRight size={18} aria-hidden className="shrink-0 text-mint" /></Link>
         </section>
       </AppealDesk>

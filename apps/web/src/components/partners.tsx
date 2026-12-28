@@ -15,17 +15,17 @@ export function Partners({ lands, t, none }: { lands: Land[]; t: Pick<PageText['
   return (
     <div>
       <label className="relative block max-w-md"><span className="sr-only">{t.find}</span><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t.find} maxLength={80} className="field pr-11" /><Search size={19} aria-hidden className="pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 text-link" /></label>
-      <div className="-mx-5 mt-4 flex gap-2 overflow-x-auto px-5 pb-2 [scrollbar-width:thin] sm:mx-0 sm:flex-wrap sm:px-0">
-        <button type="button" aria-pressed={!on} onClick={() => setOn('')} className="pick shrink-0 rounded-full px-4">{t.all}</button>
-        {lands.map((x) => <button key={x.code} type="button" aria-pressed={on === x.code} onClick={() => setOn(on === x.code ? '' : x.code)} className="pick shrink-0 rounded-full px-4 whitespace-nowrap">{x.name} <span className="opacity-70 tabular-nums">{x.list.length}</span></button>)}
+      <div className="mt-5 -mr-[var(--gut)] flex gap-1 overflow-x-auto pb-2 [scrollbar-width:thin] sm:mr-0 sm:flex-wrap">
+        <button type="button" aria-pressed={!on} onClick={() => setOn('')} className="pick shrink-0">{t.all}</button>
+        {lands.map((x) => <button key={x.code} type="button" aria-pressed={on === x.code} onClick={() => setOn(on === x.code ? '' : x.code)} className="pick shrink-0 whitespace-nowrap">{x.name} <span className="opacity-70 tabular-nums">{x.list.length}</span></button>)}
       </div>
       {!all.length && <p role="status" className="mt-8 text-muted">{none}</p>}
       <div className="mt-9 space-y-10">
         {shown.map((x) => (
           <section key={x.code} aria-label={x.name}>
-            <h3 className="mb-4 flex items-baseline gap-3 font-display text-2xl font-normal">{x.name}<span className="font-sans text-base text-muted tabular-nums">{x.list.length}</span></h3>
-            <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-3">
-              {x.list.map(([n, site]) => <li key={n}><a href={`https://${site}`} target="_blank" rel="noopener noreferrer" className="card-link group flex h-full items-start justify-between gap-3 rounded-xl p-4"><span className="min-w-0 leading-snug"><span className="block font-medium text-pretty">{n}</span><span className="mt-1 block truncate text-sm text-muted">{site.replace(/^www\.|\/.*$/g, '')}</span></span><ArrowUpRight size={18} aria-hidden className="shrink-0 text-link" /></a></li>)}
+            <h3 className="mb-4 flex items-baseline justify-between gap-3 border-t-[3px] border-ink pt-3 text-[clamp(1.75rem,3vw,2.75rem)] leading-tight font-extrabold tracking-[-0.035em]">{x.name}<span className="tabular-nums">{x.list.length}</span></h3>
+            <ul className="wall grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))]">
+              {x.list.map(([n, site]) => <li key={n}><a href={`https://${site}`} target="_blank" rel="noopener noreferrer" className="card-link group flex h-full items-start min-h-28 justify-between gap-3 p-5"><span className="min-w-0 leading-snug"><span className="block text-lg leading-[1.2] font-bold tracking-[-0.01em] text-pretty">{n}</span><span className="mt-1 block truncate text-sm text-muted">{site.replace(/^www\.|\/.*$/g, '')}</span></span><ArrowUpRight size={18} aria-hidden className="shrink-0 text-link" /></a></li>)}
             </ul>
           </section>
         ))}

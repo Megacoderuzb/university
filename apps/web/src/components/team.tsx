@@ -130,7 +130,7 @@ export function Directory({ list, l, d }: { list: (Mate & { unit: string })[]; l
   return (
     <div>
       {common && <p className="r-card on-dark mb-6 flex w-fit max-w-full items-center gap-4 bg-pine p-5 text-white sm:px-7"><Phone size={24} aria-hidden className="shrink-0 text-mint" /><span>{d.callUnit.split('{phone}').map((x, i) => <span key={i}>{i > 0 && <a href={dial(common.tel)} className="qlink font-bold whitespace-nowrap text-mint">{common.text}</a>}{x}</span>)}</span></p>}
-      <Filter label={d.findUnit} none={d.nothing}>
+      <Filter label={d.findDept} none={d.nothing}>
         <ul className="wall hues grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))]">
           {rows.map((m, i) => {
             const own = m.c.phones.find((p) => p.tel !== tel), p = own ?? (m.c.ext ? common : m.c.phones[0]);

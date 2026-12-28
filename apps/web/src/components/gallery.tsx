@@ -10,7 +10,7 @@ export function Gallery({ shots, name, d, sheets }: { shots: string[]; name: str
   const go = (step: number) => setAt((i) => (i + step + n) % n), alt = (i: number) => `${name}, ${i + 1}/${n}`;
   return (
     <section aria-label={d.photos} className={sheets ? '' : 'no-print mt-10'}>
-      <ul className={`grid items-start gap-[var(--gap)] ${sheets ? (n > 3 ? 'grid-cols-[repeat(auto-fill,minmax(min(100%,10.5rem),1fr))]' : 'max-w-[50rem] grid-cols-[repeat(auto-fit,minmax(min(100%,16rem),1fr))]') : n === 1 ? '' : 'grid-cols-2'}`}>
+      <ul className={`grid items-start gap-[var(--gap)] ${sheets ? (n > 3 ? 'grid-cols-[repeat(auto-fill,minmax(min(100%,10.5rem),1fr))]' : 'max-w-[50rem] grid-cols-[repeat(auto-fit,minmax(min(100%,15rem),1fr))]') : n === 1 ? '' : 'grid-cols-2'}`}>
         {shots.map((src, i) => (
           <li key={src} className={!sheets && n > 1 && n % 2 && !i ? 'col-span-2' : ''}>
             <button type="button" aria-label={alt(i)} onClick={() => { setAt(i); box.current?.showModal(); }} className={`group block w-full cursor-zoom-in overflow-hidden r-pic bg-mist ${sheets ? (n > 3 ? 'aspect-[3/4]' : '') : n % 2 && !i ? 'aspect-video' : 'aspect-[3/2]'}`}>

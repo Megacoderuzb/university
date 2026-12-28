@@ -10,7 +10,7 @@
 
   & .wall > * { border-radius: var(--r-card); overflow: clip; }
   & .wall :focus-visible { outline-offset: -3px; }
-  & .hues > * { --hue: var(--color-mist); }
+  & .hues > :nth-child(n) { --hue: var(--color-mist); &.card-link { --hue: var(--color-paper); } }
   & .card-link { --hue: var(--color-paper); border: 1px solid color-mix(in srgb, var(--color-pine) 18%, transparent); border-radius: var(--r-card); overflow: clip; }
   @media (hover: hover) { & .card-link:hover { border-color: var(--color-link); } }
   & .row-link { border-radius: 0.75rem; }

@@ -31,7 +31,7 @@
   & .tabbar { background: none; padding-top: 1rem; }
   & .tabs { background: none; gap: 0.5rem; padding-block: 1.25rem 0; padding-inline: var(--gut); }
   & .tabbar .tabs { padding-block: 0.25rem; }
-  & .tab { border-radius: 99rem; min-height: 3.25rem; background: var(--color-mist); padding-inline: 1.5rem; font-weight: 700; font-size: 1rem;
+  & .tab { border-radius: 99rem; min-height: 3.25rem; background: var(--color-mist); padding-inline: clamp(1.125rem, 4.6vw, 1.5rem); font-weight: 700; font-size: 1rem;
     &:is([aria-selected='true'], [aria-pressed='true'], [aria-current]) { background: var(--color-pine); color: #fff; box-shadow: none; }
     @media (hover: hover) { &:not([aria-selected='true'], [aria-pressed='true'], [aria-current]):hover { background: var(--color-mint); } }
   }
@@ -52,5 +52,5 @@
   & .reader-box { border-radius: 2rem; }
   & .chip { border-radius: 99rem; aspect-ratio: 1; align-self: center; }
 }
-html[data-look='ovoz'][data-contrast] :is(.wall > *, .card-link, .head-light, .tab, .btn-line) { box-shadow: inset 0 0 0 2px #000; }
+html[data-look='ovoz'][data-contrast] :is(.wall > *, .card-link, .head-light, .tab, .btn-line, a:is(.bg-leaf, .bg-sky, .bg-sand, .bg-mist, .bg-paper)) { box-shadow: inset 0 0 0 2px #000; }
 @keyframes hello { from { transform: translateX(-24%); } }

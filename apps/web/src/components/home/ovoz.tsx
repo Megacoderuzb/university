@@ -39,8 +39,8 @@ export function HomeOvoz({ l, d, t, s, st, tongues, line, tasks, lead, stories, 
       </section>
 
       <nav aria-label={d.useful} className="wrap @container pt-3">
-        <ul className="grid gap-3 @min-[34rem]:grid-cols-2 @min-[72rem]:grid-cols-4">
-          {tasks.map((x, i) => <li key={x.to}><Link href={x.to} className={`group flex h-full items-center justify-between gap-4 rounded-[2rem] py-5 pr-4 pl-6 transition-colors duration-200 hover:bg-mint active:bg-mint @min-[72rem]:min-h-36 ${TINT[i % 4]}`}><span className="min-w-0"><span className="title block text-xl leading-[1.18]">{x.name}</span><span className="mt-1.5 block text-[0.9375rem] leading-snug text-ink/78">{x.hint}</span></span><Go /></Link></li>)}
+        <ul className="grid grid-cols-1 gap-3 @min-[34rem]:grid-cols-2 @min-[72rem]:grid-cols-4">
+          {tasks.map((x, i) => <li key={x.to}><Link href={x.to} className={`group flex h-full items-center justify-between gap-4 rounded-[2rem] py-5 pr-4 pl-6 transition-colors duration-200 hover:bg-mint active:bg-mint @min-[72rem]:min-h-36 ${TINT[i % 4]}`}><span className="min-w-0"><span className="title block text-[min(1.25rem,7vw)] leading-[1.18] hyphens-auto wrap-break-word">{x.name}</span><span className="mt-1.5 block text-[0.9375rem] leading-snug text-ink/78">{x.hint}</span></span><Go /></Link></li>)}
         </ul>
       </nav>
 
@@ -68,7 +68,7 @@ export function HomeOvoz({ l, d, t, s, st, tongues, line, tasks, lead, stories, 
               <dl className="grid gap-2.5 @min-[34rem]:grid-cols-3">{seats.map(([n, name], i) => <div key={name} className={`flex flex-col-reverse justify-center rounded-full px-5 py-7 text-center @min-[34rem]:py-10 ${['bg-mint text-ink', 'bg-leaf text-ink', 'bg-sand text-ink'][i]}`}><dt className="mt-1.5 leading-snug font-semibold">{name}</dt><dd className="disp text-[clamp(1.9rem,3.4cqw,3rem)] leading-none tabular-nums">{n}</dd></div>)}</dl>
               {s.admission && <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1"><Phone size={18} aria-hidden className="text-mint" />{d.committee}: <a href={dial(s.admission.phone.replace(/[^+\d]/g, ''))} className="qlink py-1.5 font-bold underline decoration-white/40 hover:text-mint">{s.admission.phone}</a></p>}
             </div>
-            <ul className="grid content-center gap-2.5">{steps.map((x) => <li key={x.to}><Link href={x.to} className="group flex min-h-16 items-center justify-between gap-4 rounded-[2rem] bg-white/10 py-2.5 pr-2.5 pl-6 text-lg leading-snug font-bold transition-colors duration-200 hover:bg-mint hover:text-ink active:bg-mint active:text-ink">{x.name}<Go /></Link></li>)}</ul>
+            <ul className="grid grid-cols-1 content-center gap-2.5">{steps.map((x) => <li key={x.to}><Link href={x.to} className="group flex min-h-16 items-center justify-between gap-4 rounded-[2rem] bg-white/10 py-2.5 pr-2.5 pl-6 text-lg leading-snug font-bold transition-colors duration-200 hover:bg-mint hover:text-ink active:bg-mint active:text-ink"><span className="min-w-0 hyphens-auto wrap-break-word">{x.name}</span><Go /></Link></li>)}</ul>
           </div>
         </div>
       </section>

@@ -166,7 +166,7 @@ export function HomeKoshin({ l, d, t, s, st, programs, line, tasks, lead, storie
             <li key={f.slug} className="max-[22rem]:col-span-full">
               <Link href={f.to} className="card-link group flex h-full min-h-44 flex-col justify-between gap-6 p-[clamp(1rem,2vw,2.25rem)] lg:min-h-60">
                 <span className="text-[clamp(1.125rem,1.75vw,1.75rem)] leading-[1.14] disp text-pretty wrap-anywhere">{f.name}</span>
-                <span className="flex items-end justify-between gap-3 font-medium">{f.chairs || <span />}<ArrowRight size={23} aria-hidden className="shrink-0 transition-transform duration-200 group-hover:translate-x-1" /></span>
+                <span className="flex items-end justify-between gap-3 font-medium"><span className="min-w-0">{f.chairs}</span><ArrowRight size={23} aria-hidden className="shrink-0 transition-transform duration-200 group-hover:translate-x-1" /></span>
               </Link>
             </li>
           ))}

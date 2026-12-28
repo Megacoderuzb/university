@@ -27,7 +27,7 @@ const HOME_OF: [RegExp, string][] = [[/^\/news\//, '/yangiliklar'], [/^\/(facult
 const HELLO: Record<string, string> = { applicants: 'Hello', education: 'Bonjour', activity: '你好', students: '¡Hola!', university: 'Salom' };
 function Side({ look, section, on }: { look: Look; section: string; on: boolean }) {
   if (look === 'koshin') return <Star id={`m-${section}`} size={110} width={1.4} className="text-link/60" />;
-  if (look === 'ovoz') return <span aria-hidden className="disp absolute -top-1 -right-3 -left-1 -z-10 text-[5.5rem] leading-none whitespace-nowrap text-pine/14">{HELLO[section] ?? 'Salom'}</span>;
+  if (look === 'ovoz') return <span aria-hidden className="disp absolute top-6 left-7 -z-10 text-[clamp(2.75rem,4.3vw,4.25rem)] leading-none whitespace-nowrap text-pine/26">{HELLO[section] ?? 'Salom'}</span>;
   // eslint-disable-next-line @next/next/no-img-element
   return <>{on && <img src={`/surat/${shotOf('', section)}-700.webp`} alt="" className="absolute inset-0 -z-10 size-full object-cover" />}<span aria-hidden className="absolute inset-0 -z-10 bg-linear-to-t from-pine-deep via-pine-deep/45 to-pine-deep/10" /></>;
 }
@@ -103,9 +103,9 @@ export function Header({ l, d, menu, hotline }: { l: Locale; d: Text; menu: Site
 
   // Ruscha va inglizcha nomlar uzunroq: kichik kompyuterda oralig'i torayadi
   const top = `${c.top} ${l === 'ru' ? '@max-[96rem]:px-2.5' : l === 'en' ? '@max-[88rem]:px-3' : ''}`;
-  const langs = (cls: string, own: string, rest: string) => LOCALES.map((x) => (
+  const langs = (cls: string, on: string, off: string) => LOCALES.map((x) => (
     <li key={x} className="contents"><Link href={href(x, own)} hrefLang={HTML_LANG[x]} lang={HTML_LANG[x]} title={LOCALE_NAME[x]} aria-label={x === 'cn' ? LOCALE_NAME[x] : `${x.toUpperCase()}, ${LOCALE_NAME[x]}`} aria-current={x === l ? 'true' : undefined} prefetch={false}
-      className={`grid place-items-center font-semibold uppercase transition-colors duration-150 ${cls} ${x === l ? own : rest}`}>{x === 'cn' ? '中文' : x}</Link></li>
+      className={`grid place-items-center font-semibold uppercase transition-colors duration-150 ${cls} ${x === l ? on : off}`}>{x === 'cn' ? '中文' : x}</Link></li>
   ));
 
   return (

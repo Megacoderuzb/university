@@ -120,7 +120,7 @@ export function Reader({ d }: { d: Text }) {
     <>
       <p role="status" className="sr-only">{s.note && d[s.note]}</p>
       {s.status !== 'idle' && (
-        <div role="group" aria-label={d.readAloud} className="on-dark no-print fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 flex items-center bg-pine text-white outline-4 outline-paper">
+        <div role="group" aria-label={d.readAloud} className="on-dark no-print fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 flex items-center overflow-clip r-btn bg-pine text-white outline-4 outline-paper">
           <button type="button" onClick={toggle} aria-label={playing ? d.pause : d.resume} title={playing ? d.pause : d.resume} className={btn}><Icon size={20} aria-hidden /></button>
           <button type="button" onClick={stop} aria-label={d.stop} title={d.stop} className={btn}><Square size={18} aria-hidden /></button>
         </div>

@@ -11,7 +11,7 @@ export default async function Sdg({ params }: LP) {
   return (
     <>
       <PageHead l={l} d={d} title={d.sdg} crumbs={[{ name: d.sdg }]} lead={d.sdgText} shot="milliy" big />
-      <div className="bleed"><GoalTiles items={items} l={l} /></div>
+      <div className="bleed saroy:px-[var(--gut)] saroy:pt-10 saroy:pb-[var(--sec)] ovoz:px-[var(--gut)] ovoz:pt-6 ovoz:pb-[var(--sec)]"><GoalTiles items={items} l={l} /></div>
     </>
   );
 }

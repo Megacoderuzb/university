@@ -12,8 +12,8 @@ export function Courses({ list, d }: { list: Course[]; d: Dict }) {
         const lang = c.language && c.language in d.tongue ? c.language as Tongue : null, { field, part } = cut(c.name);
         const files = ([[d.standardDoc, c.standard], [d.planDoc, c.plan]] as const).filter(([, url]) => url);
         return (
-          <li key={c.code + c.name} className="flex bg-mist">
-            <span className={`tile w-20 shrink-0 self-stretch sm:w-24 ${TONE[(lang && HUE[lang]) || 'pine']}`}>{lang ? <Letter c={letterOf(lang)} /> : <Star id={`d${c.code}`} size={72} width={2} className="text-mint" />}</span>
+          <li key={c.code + c.name} className="flex bg-mist saroy:border saroy:border-pine/18 saroy:bg-paper">
+            <span className={`tile w-20 shrink-0 self-stretch saroy:arch saroy:ml-5 saroy:h-24 saroy:w-18 saroy:self-end ovoz:mt-4 ovoz:ml-4 ovoz:size-20 ovoz:self-start ovoz:rounded-full koshin:sm:w-24 ${TONE[(lang && HUE[lang]) || 'pine']}`}>{lang ? <Letter c={letterOf(lang)} /> : <Star id={`d${c.code}`} size={72} width={2} className="text-mint" />}</span>
             <div className="flex min-w-0 flex-1 flex-col p-4 pb-2 sm:p-5 sm:pb-2.5">
               <p className="text-xl leading-tight title text-pretty first-letter:uppercase">{part || field}</p>
               {part && <p className="mt-1 leading-snug">{field}</p>}

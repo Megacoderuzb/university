@@ -17,7 +17,7 @@ export function Text({ doc, d, untranslated, short }: { doc: Doc; d: Dict; untra
   const part = (list: string[], className = '') => <div className={`prose ${className}`} lang={lang} dangerouslySetInnerHTML={{ __html: list.join('\n') }} />;
   return (
     <>
-      {untranslated && doc.blocks.some(plain) && <p className="mb-6 w-fit max-w-[70ch] bg-sand px-4 py-3 text-[0.9375rem]">{d.untranslated}</p>}
+      {untranslated && doc.blocks.some(plain) && <p className="mb-6 w-fit max-w-[70ch] r-field bg-sand px-4 py-3 text-[0.9375rem]">{d.untranslated}</p>}
       {part(head, lead)}
       {rest.length > 0 && (
         <details className="unfold tail group">

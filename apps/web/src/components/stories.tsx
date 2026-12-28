@@ -26,10 +26,10 @@ export function stories(doc: Doc): Story[] {
 export function Stories({ list, l, d, lang }: { list: Story[]; l: Locale; d: Dict; lang?: string }) {
   return (
     <Filter label={d.search} none={d.nothing}>
-      <div className="@container"><ul lang={lang} className="grid grid-flow-dense grid-cols-[repeat(auto-fill,minmax(min(100%,16rem),1fr))] items-start gap-1">
+      <div className="@container"><ul lang={lang} className="grid grid-flow-dense grid-cols-[repeat(auto-fill,minmax(min(100%,16rem),1fr))] items-start gap-[var(--gap)]">
         {list.map((s, i) => (
           <li key={i} className="has-[>details[open]]:col-span-full">
-            <details className="group overflow-hidden bg-mist">
+            <details className="group overflow-hidden r-card bg-mist">
               <summary className="grid cursor-pointer list-none transition-colors duration-150 hover:bg-hover active:bg-hover @max-[34rem]:group-not-open:grid-cols-[8rem_minmax(0,1fr)] @min-[40rem]:group-open:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] [&::-webkit-details-marker]:hidden">
                 <span className="block aspect-[3/2] overflow-hidden bg-pine @max-[34rem]:group-not-open:aspect-auto @max-[34rem]:group-not-open:h-full @max-[34rem]:group-not-open:min-h-28">{s.shots[0] ? <Img src={s.shots[0]} alt="" sizes="(min-width: 640px) 420px, 100vw" className="size-full object-cover" /> : <span aria-hidden className="grid size-full place-items-center"><Logo className="size-16 opacity-80" /></span>}</span>
                 <span className="flex flex-col justify-between gap-3 p-4 @min-[34rem]:gap-5 @min-[34rem]:p-5 group-open:justify-center sm:group-open:p-8">
@@ -39,7 +39,7 @@ export function Stories({ list, l, d, lang }: { list: Story[]; l: Locale; d: Dic
               </summary>
               <div className="p-5 sm:p-8">
                 <div className="prose" dangerouslySetInnerHTML={{ __html: s.text.join('\n') }} />
-                {s.shots.length > 1 && <div className="mt-6 grid gap-4 gap-1! sm:grid-cols-2">{s.shots.slice(1).map((x) => <Img key={x} src={x} alt="" sizes="(min-width: 640px) 420px, 100vw" className="aspect-[3/2] w-full object-cover" />)}</div>}
+                {s.shots.length > 1 && <div className="mt-6 grid gap-[var(--gap)] sm:grid-cols-2">{s.shots.slice(1).map((x) => <Img key={x} src={x} alt="" sizes="(min-width: 640px) 420px, 100vw" className="aspect-[3/2] w-full r-pic object-cover" />)}</div>}
               </div>
             </details>
           </li>

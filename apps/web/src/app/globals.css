@@ -98,6 +98,10 @@
 @utility rule-t2 { border-top: var(--rule-2); }
 @utility rule-b2 { border-bottom: var(--rule-2); }
 @utility r-card { border-radius: var(--r-card); }
+/* Yirik to'q yoki rangli bo'lak: Koshinda to'g'ri burchak */
+@utility r-panel { border-radius: var(--r-panel); overflow: clip; }
+/* Mayda belgi: raqam, chiziq, nuqta */
+@utility r-mark { border-radius: var(--r-mark); }
 @utility r-pic { border-radius: var(--r-pic); }
 @utility r-btn { border-radius: var(--r-btn); }
 @utility r-field { border-radius: var(--r-field); }

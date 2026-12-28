@@ -13,7 +13,7 @@
   --font-title: var(--font-sans);
   --disp-w: 800; --disp-t: -0.035em; --title-w: 700; --title-t: -0.02em;
   --rule: 3px solid var(--color-ink); --rule-2: 2px solid var(--color-ink);
-  --r-card: 0; --r-pic: 0; --r-btn: 0; --r-field: 0;
+  --r-card: 0; --r-panel: 0; --r-mark: 0; --r-pic: 0; --r-btn: 0; --r-field: 0;
   --gap: 0.25rem; --sec: clamp(5rem, 9.4vw, 8rem);
   /* Shaffof yuqori menyu ostida qoladigan joy */
   --bar: 0rem;
@@ -25,7 +25,7 @@ html[data-look='saroy'] {
   --font-display: 'Saroy', 'Songti SC', 'STSong', 'Noto Serif SC', 'SimSun', Georgia, serif;
   --disp-w: 500; --disp-t: -0.018em; --title-w: 600; --title-t: -0.012em;
   --rule: 1px solid color-mix(in srgb, var(--color-pine) 32%, transparent); --rule-2: 1px solid var(--color-line);
-  --r-card: 1.25rem; --r-pic: 1rem; --r-btn: 99rem; --r-field: 0.875rem;
+  --r-card: 1.25rem; --r-panel: 1.5rem; --r-mark: 99rem; --r-pic: 1rem; --r-btn: 99rem; --r-field: 0.875rem;
   --radius-md: 0.5rem; --radius-lg: 1rem; --radius-xl: 1.25rem;
   --gap: 1.125rem; --sec: clamp(4.5rem, 8.2vw, 7rem);
   --color-hover: var(--color-leaf);
@@ -37,7 +37,7 @@ html[data-look='ovoz'] {
   --font-display: 'Ovoz', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
   --disp-w: 600; --disp-t: -0.035em; --title-w: 800; --title-t: -0.02em;
   --rule: 0 solid transparent; --rule-2: 2px solid var(--color-line);
-  --r-card: 2rem; --r-pic: 1.75rem; --r-btn: 99rem; --r-field: 1.5rem;
+  --r-card: 2rem; --r-panel: clamp(2rem, 3.4vw, 3rem); --r-mark: 99rem; --r-pic: 1.75rem; --r-btn: 99rem; --r-field: 1.5rem;
   --radius-md: 0.75rem; --radius-lg: 1.5rem; --radius-xl: 2rem;
   --gap: 0.75rem; --sec: clamp(3.5rem, 6.4vw, 5.5rem);
   --bar: 5rem;

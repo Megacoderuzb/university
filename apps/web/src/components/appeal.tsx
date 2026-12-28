@@ -52,7 +52,7 @@ const OK: Record<Field, (v: string) => boolean> = {
   fullName: (v) => v.length >= 5 && /\S\s+\S/.test(v), phone: (v) => /^\+?[\d\s()-]{7,20}$/.test(v), email: (v) => !v || /^\S+@\S+\.\S{2,}$/.test(v),
 };
 const MAX = 10_000;
-const Num = ({ n }: { n: number }) => <span aria-hidden className="grid size-14 place-items-center bg-mint text-3xl disp sm:size-20 sm:text-5xl">{n}</span>;
+const Num = ({ n }: { n: number }) => <span aria-hidden className="grid size-14 place-items-center bg-mint text-3xl disp saroy:arch saroy:bg-pine saroy:pt-1 saroy:text-mint ovoz:rounded-full ovoz:text-2xl sm:size-20 sm:text-5xl saroy:sm:h-24 ovoz:sm:text-3xl">{n}</span>;
 const RADIO = 'size-5 shrink-0 scroll-mt-40 accent-[#0b3d36]';
 const CARD = 'flex cursor-pointer bg-mist transition-colors duration-150 hover:bg-leaf has-checked:bg-mint has-checked:[&_.text-muted]:text-ink has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-link';
 
@@ -82,7 +82,7 @@ function SendForm({ l, t, bot, officials, onTrack }: Common & { bot: string; off
   return (
     <form ref={form} noValidate onSubmit={submit} onChange={(e) => { const n = (e.target as EventTarget as HTMLInputElement).name as Field; if (bad.includes(n)) setBad(bad.filter((x) => x !== n)); }}>
       <section className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 sm:gap-x-6">
-        <Num n={1} /><h2 className="h-sec self-center">{t.what}</h2>
+        <Num n={1} /><h2 className="h-sec self-center saroy:self-end">{t.what}</h2>
         <div className="@container mt-6 space-y-8 max-sm:col-span-2 sm:col-start-2">
           <fieldset {...at('type')}><legend className="label">{t.type}</legend>
             <div className="wall @min-[36rem]:grid-cols-3">
@@ -100,7 +100,7 @@ function SendForm({ l, t, bot, officials, onTrack }: Common & { bot: string; off
               {officials.map((o) => (
                 <label key={o.key} className={`${CARD} items-stretch pl-5`}>
                   <input type="radio" name="addressee" value={o.key} className={`${RADIO} self-center`} />
-                  {o.photo && <Img src={o.photo} alt="" sizes="88px" className="ml-4 min-h-24 w-20 shrink-0 bg-leaf object-cover object-top" />}
+                  {o.photo && <Img src={o.photo} alt="" sizes="88px" className="ml-4 min-h-24 w-20 shrink-0 bg-leaf object-cover object-top saroy:arch saroy:mt-3 saroy:h-24 saroy:w-18 saroy:self-end ovoz:my-3 ovoz:size-20 ovoz:min-h-0 ovoz:self-center ovoz:rounded-full" />}
                   <span className="min-w-0 self-center p-4 leading-snug wrap-anywhere">{o.name && <span className="block font-bold">{o.name}</span>}<span className={`block text-pretty ${o.name ? 'text-sm text-muted' : ''}`}>{o.role}</span></span>
                 </label>
               ))}
@@ -117,7 +117,7 @@ function SendForm({ l, t, bot, officials, onTrack }: Common & { bot: string; off
         </div>
       </section>
       <section className="mt-14 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 sm:gap-x-6">
-        <Num n={2} /><h2 className="h-sec self-center">{t.who}</h2>
+        <Num n={2} /><h2 className="h-sec self-center saroy:self-end">{t.who}</h2>
         <div className="@container mt-6 max-sm:col-span-2 sm:col-start-2">
           <div className="grid gap-x-6 gap-y-5 @min-[32rem]:grid-cols-2">
             {input('fullName', t.name, { maxLength: 200, autoComplete: 'name' }, '@min-[32rem]:col-span-2')}
@@ -143,7 +143,7 @@ function Receipt({ l, t, done, onTrack, onAgain }: Common & { done: Done; onTrac
   const box = useRef<HTMLDivElement>(null), [copied, setCopied] = useState(false);
   useEffect(() => { box.current?.focus({ preventScroll: true }); box.current?.scrollIntoView({ block: 'start' }); }, []);
   return (
-    <div ref={box} role="status" tabIndex={-1} className="on-dark scroll-mt-28 bg-pine p-6 text-white outline-none sm:p-12">
+    <div ref={box} role="status" tabIndex={-1} className="on-dark scroll-mt-28 r-panel bg-pine p-6 text-white outline-none sm:p-12">
       <CheckCircle2 size={40} strokeWidth={1.5} aria-hidden className="text-mint" />
       <h2 className="h-sec mt-4">{t.done}</h2>
       <dl className="mt-8 grid gap-x-12 gap-y-6 sm:grid-cols-[auto_auto_1fr]">
@@ -198,12 +198,12 @@ function Progress({ l, t, r }: Common & { r: Status }) {
         {steps.map((s, i) => (
           <li key={i} aria-current={i === now ? 'step' : undefined} className={`relative pb-7 pl-10 last:pb-0 @min-[36rem]:pt-11 @min-[36rem]:pr-5 @min-[36rem]:pb-0 @min-[36rem]:pl-0 ${i > now ? 'text-muted' : ''}`}>
             {i < 2 && <span aria-hidden className={`absolute top-7 bottom-0 left-[0.8rem] w-0.5 @min-[36rem]:top-[0.8rem] @min-[36rem]:right-0 @min-[36rem]:bottom-auto @min-[36rem]:left-7 @min-[36rem]:h-0.5 @min-[36rem]:w-auto ${i < now ? 'bg-link' : 'bg-line'}`} />}
-            <span aria-hidden className={`absolute top-0 left-0 grid size-7 place-items-center border-2 ${i < now || (closed && i === 2) ? 'border-link bg-link text-white' : i === now ? 'border-link bg-paper' : 'border-line bg-paper'}`}>{i < now || (closed && i === 2) ? <Check size={16} strokeWidth={3} /> : i === now && <span className="size-3 bg-link" />}</span>
+            <span aria-hidden className={`absolute top-0 left-0 grid size-7 place-items-center r-mark border-2 ${i < now || (closed && i === 2) ? 'border-link bg-link text-white' : i === now ? 'border-link bg-paper' : 'border-line bg-paper'}`}>{i < now || (closed && i === 2) ? <Check size={16} strokeWidth={3} /> : i === now && <span className="size-3 r-mark bg-link" />}</span>
             <p className="leading-snug font-semibold">{s.name}</p>{s.text && <p className="mt-0.5 text-sm">{s.text}</p>}
           </li>
         ))}
       </ol>
-      {r.answer && <div className="mt-9 bg-leaf p-6 sm:p-8"><h2 className="h-sec">{t.answer}</h2><p className="mt-3 max-w-[65ch] leading-relaxed whitespace-pre-line">{r.answer}</p></div>}
+      {r.answer && <div className="mt-9 r-panel bg-leaf p-6 sm:p-8"><h2 className="h-sec">{t.answer}</h2><p className="mt-3 max-w-[65ch] leading-relaxed whitespace-pre-line">{r.answer}</p></div>}
     </div>
   );
 }

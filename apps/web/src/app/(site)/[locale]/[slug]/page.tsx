@@ -106,10 +106,10 @@ export default async function ContentPage({ params }: P) {
           {empty && <p className="text-muted">{d.empty}</p>}
           {people.top}
           {own.main}
-          {route ? <>{text && <div className="bg-leaf p-6 sm:p-8">{text}</div>}<Steps list={route} d={d} /><Subpages list={more} d={d} title={d.otherPages} /></> : (
+          {route ? <>{text && <div className="r-panel bg-leaf p-6 sm:p-8">{text}</div>}<Steps list={route} d={d} /><Subpages list={more} d={d} title={d.otherPages} /></> : (
             <>
               <Subpages list={more} d={d} title={directory ? d.otherUnits : own.main || own.wide ? d.otherPages : undefined} />
-              {text && (own.text === 'fold' ? <details className="unfold group bg-mist"><summary className="flex min-h-14 list-none items-center justify-between gap-4 px-5 py-3 font-semibold sm:px-6">{p.title}<ChevronDown size={20} aria-hidden className="shrink-0 text-link transition-transform duration-200 group-open:rotate-180" /></summary><div className="px-5 pb-6 sm:px-6">{text}</div></details> : text)}
+              {text && (own.text === 'fold' ? <details className="unfold group r-card overflow-clip bg-mist"><summary className="flex min-h-14 list-none items-center justify-between gap-4 px-5 py-3 font-semibold sm:px-6">{p.title}<ChevronDown size={20} aria-hidden className="shrink-0 text-link transition-transform duration-200 group-open:rotate-180" /></summary><div className="px-5 pb-6 sm:px-6">{text}</div></details> : text)}
             </>
           )}
           {people.late}

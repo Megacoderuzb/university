@@ -76,7 +76,7 @@ export function Grants({ l, d, programs }: P) {
         <tbody>
           {list.map((x) => {
             const [a, b] = x.intake!.grant!;
-            return <tr key={x.id} className="rule-t2 align-top"><td className={`${cell} w-full pl-0`}>{x.part ? <><span className="font-medium">{x.part}</span><span className="block text-sm text-muted">{x.field}</span></> : <span className="font-medium">{x.field}</span>}<span aria-hidden className="mt-2.5 flex h-3.5"><span className="bg-link" style={{ width: `${(a / max) * 100}%` }} /><span className="bg-mint" style={{ width: `${(b / max) * 100}%` }} /></span></td><td className={`${cell} text-right font-semibold tabular-nums`}>{a}</td><td className={`${cell} pr-0 text-right tabular-nums`}>{b}</td></tr>;
+            return <tr key={x.id} className="rule-t2 align-top"><td className={`${cell} w-full pl-0`}>{x.part ? <><span className="font-medium">{x.part}</span><span className="block text-sm text-muted">{x.field}</span></> : <span className="font-medium">{x.field}</span>}<span aria-hidden className="mt-2.5 flex h-3.5 overflow-clip r-mark"><span className="bg-link" style={{ width: `${(a / max) * 100}%` }} /><span className="bg-mint" style={{ width: `${(b / max) * 100}%` }} /></span></td><td className={`${cell} text-right font-semibold tabular-nums`}>{a}</td><td className={`${cell} pr-0 text-right tabular-nums`}>{b}</td></tr>;
           })}
         </tbody>
       </table>
@@ -95,10 +95,10 @@ export function Quota({ l, d, programs }: P) {
       <ul className="wall hues mt-8 sm:grid-cols-3">
         {forms.map((f) => {
           const n = total(f), a = part(f, 0);
-          return <li key={f} className="bg-[var(--hue)] p-6 sm:p-7"><p className="font-display text-[clamp(3rem,5vw,4.75rem)] leading-none tabular-nums">{money(n)}</p><p className="mt-3 text-lg leading-snug font-bold">{t[f]}</p><span aria-hidden className="mt-6 flex h-3.5"><span className="bg-link" style={{ width: `${(a / n) * 100}%` }} /><span className="flex-1 bg-mint" /></span><p className="mt-2.5 text-[0.9375rem] text-ink/75">{t.uz} {money(a)} · {t.ru} {money(n - a)}</p></li>;
+          return <li key={f} className="bg-[var(--hue)] p-6 sm:p-7"><p className="font-display text-[clamp(3rem,5vw,4.75rem)] leading-none tabular-nums">{money(n)}</p><p className="mt-3 text-lg leading-snug font-bold">{t[f]}</p><span aria-hidden className="mt-6 flex h-3.5 overflow-clip r-mark"><span className="bg-link" style={{ width: `${(a / n) * 100}%` }} /><span className="flex-1 bg-mint" /></span><p className="mt-2.5 text-[0.9375rem] text-ink/75">{t.uz} {money(a)} · {t.ru} {money(n - a)}</p></li>;
         })}
       </ul>
-      <div tabIndex={0} className="mt-8 overflow-x-auto">
+      <div tabIndex={0} className="mt-8 overflow-x-auto r-pic">
         <table className="w-full border-collapse text-left leading-snug">
           <thead className="bg-pine text-sm text-white"><tr><th className={`${cell} font-medium`}>{pageText(l).score.track}</th>{forms.map((f) => <th key={f} className={`${cell} font-medium max-md:text-right max-md:text-xs`}>{t.short[f]}</th>)}</tr></thead>
           <tbody>{list.map((x) => <tr key={x.id} className="align-top even:bg-mist"><td className={cell}>{x.part ? <><span className="font-medium">{x.part}</span><span className="block text-sm text-muted">{x.field}</span></> : <span className="font-medium">{x.field}</span>}</td>{forms.map((f) => <td key={f} className={`${cell} tabular-nums max-md:text-right`}>{show(x.intake![f])}</td>)}</tr>)}</tbody>

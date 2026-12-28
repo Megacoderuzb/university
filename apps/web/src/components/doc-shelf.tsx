@@ -29,7 +29,7 @@ export function DocShelf({ docs, t, inline }: { docs: Doc[]; t: T; inline?: bool
   const [only] = docs;
   if (inline && only) {
     return (
-      <div className="bg-mist">
+      <div className="r-card overflow-clip bg-mist">
         <div className="flex flex-wrap items-center gap-x-6 gap-y-4 pr-5">
           <Sheet type={only.type} big />
           <p className="min-w-[10rem] flex-1 text-xl leading-snug title text-pretty">{only.title}</p>

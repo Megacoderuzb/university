@@ -76,8 +76,8 @@ async function Portrait4({ l, d, settings: { stats: s } }: Ctx) {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {([['campus', 'aspect-[16/10] size-full'], ['kirish', 'aspect-[16/10] size-full sm:aspect-auto sm:min-h-0']] as const).map(([k, size]) => <div key={k} className="relative overflow-hidden bg-mist"><img src={`/${k}-1200.webp`} srcSet={`/${k}-640.webp 640w, /${k}-1200.webp 1200w`} sizes="(min-width: 640px) 560px, 100vw" alt="" decoding="async" className={`${size} object-cover ${k === 'kirish' ? 'sm:absolute sm:inset-0' : ''}`} /></div>)}
       </div>
-      <dl className="wall mt-1 grid-cols-2 lg:grid-cols-4">
-        {fact(String(s.founded), d.since.replace('{year}', String(s.founded)), 'bg-pine text-white')}{fact(String(chairs), d.facts.chairs, 'bg-leaf')}{fact('201–250', `QS 2026, ${d.linguistics}`, 'bg-sky')}{fact('301–350', `QS 2026, ${d.modernLangs}`, 'bg-sand')}
+      <dl className="wall mt-[var(--gap)] grid-cols-2 lg:grid-cols-4">
+        {fact(String(s.founded), d.since.replace('{year}', String(s.founded)), 'bg-pine text-white')}{fact(String(chairs), d.facts.chairs, 'bg-leaf saroy:bg-mist')}{fact('201–250', `QS 2026, ${d.linguistics}`, 'bg-sky saroy:bg-mist')}{fact('301–350', `QS 2026, ${d.modernLangs}`, 'bg-sand saroy:bg-mist')}
       </dl>
     </section>
   );

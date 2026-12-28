@@ -23,6 +23,7 @@
 
   & .btn { padding-inline: 1.75rem; font-weight: 700; }
   & .btn-line { border-color: transparent; background: var(--color-leaf); &:hover, &:active { background: var(--color-mint); } }
+  & :is(.hues > *, .r-panel, .bg-leaf, .bg-sky, .bg-sand, .bg-mint) .btn-line { background: var(--color-paper); &:hover, &:active { background: var(--color-mint); } }
   & .field { border-color: color-mix(in srgb, var(--color-pine) 38%, transparent); padding-inline: 1.25rem; }
   & select.field { padding-right: 2.75rem; }
   & .field.pl-11 { padding-left: 2.875rem; }

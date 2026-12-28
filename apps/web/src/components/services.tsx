@@ -15,9 +15,9 @@ export function Services({ d, items }: { d: Dict; items: Site['settings']['servi
       <p className="mt-5 max-w-[46ch] text-lg text-muted lg:text-xl">{d.svcLead}</p>
       <ul className="wall hues mt-10 @min-[36rem]:grid-cols-2 @min-[64rem]:grid-cols-3 lg:mt-14">
         {[...items].sort((a, b) => rank(a.key) - rank(b.key)).map((x) => { const Icon = ICONS[x.key] ?? Globe, hint = d.svcHint[x.key]; return (
-          <li key={x.key}><a href={x.url} className="card-link group flex h-full min-h-44 flex-col justify-between gap-8 p-6 @min-[64rem]:min-h-60 @min-[64rem]:p-8">
-            <span className="flex items-start justify-between gap-4"><Icon size={34} strokeWidth={1.8} aria-hidden className="shrink-0" /><ArrowUpRight size={26} aria-hidden className="shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" /></span>
-            <span><span className="block text-2xl leading-[1.1] title">{d.svc[x.key] ?? x.name}</span>{hint && <span className="mt-2 block text-muted">{hint}</span>}<span className="mt-1 block text-sm font-medium break-words text-muted">{new URL(x.url).host}</span></span>
+          <li key={x.key}><a href={x.url} className="card-link group flex h-full flex-col justify-between gap-8 p-6 @max-[36rem]:flex-row @max-[36rem]:items-center @max-[36rem]:justify-start @max-[36rem]:gap-4 @max-[36rem]:p-4.5 @min-[36rem]:min-h-44 @min-[64rem]:min-h-60 @min-[64rem]:p-8">
+            <span className="flex items-start justify-between gap-4 @max-[36rem]:contents"><Icon size={34} strokeWidth={1.8} aria-hidden className="shrink-0" /><ArrowUpRight size={26} aria-hidden className="shrink-0 @max-[36rem]:order-last @max-[36rem]:ml-auto transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" /></span>
+            <span className="min-w-0"><span className="block text-xl leading-[1.1] title @min-[36rem]:text-2xl">{d.svc[x.key] ?? x.name}</span>{hint && <span className="mt-1 block text-[0.9375rem] leading-snug text-muted @min-[36rem]:mt-2 @min-[36rem]:text-base">{hint}</span>}<span className="mt-1 block text-sm font-medium break-words text-muted">{new URL(x.url).host}</span></span>
           </a></li>
         ); })}
       </ul>

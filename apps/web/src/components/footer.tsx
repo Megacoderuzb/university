@@ -63,7 +63,7 @@ function FooterSaroy(x: Data) {
         <Arcade id="pastki" size={150} className="-z-10 mask-linear-[to_bottom,black,transparent] text-mint/14" />
         <div className="wrap flex flex-col items-center pt-18 pb-14 text-center lg:pt-28 lg:pb-20">
           <Logo className="size-18 lg:size-22" />
-          <p className="disp mt-7 max-w-[16ch] text-[clamp(min(2.5rem,12vw),6.6vw,6.75rem)] leading-[1.02]">{d.motto}</p>
+          <p className="disp mt-7 max-w-[15ch] text-balance text-[clamp(min(2.5rem,12vw),6.6vw,6.75rem)] leading-[1.02]">{d.motto}</p>
           <p className="mt-5 max-w-[40ch] text-lg text-white/85">{d.uni}</p>
           <p className="mt-8 flex flex-wrap justify-center gap-3"><Bot d={d} /><Link href={href(x.l, '/aloqa')} className="btn-ghost">{d.contact}</Link></p>
         </div>

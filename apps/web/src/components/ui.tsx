@@ -99,8 +99,7 @@ function PostSaroy({ p, l, big, h: H = 'h2' }: Parameters<typeof PostCard>[0]) {
   return (
     <article className={`on-dark group relative isolate flex flex-col justify-end overflow-clip rounded-[1.25rem] bg-pine text-white ${big ? 'min-h-[26rem] sm:col-span-2 lg:row-span-2 lg:min-h-[34rem]' : 'min-h-[22rem]'}`}>
       <div className="absolute inset-0 -z-10 flex overflow-clip [&>img:not(.m-auto)]:size-full [&>img:not(.m-auto)]:object-cover"><Cover p={p} eager={big} sizes={SIZES(big)} /></div>
-      <span aria-hidden className="absolute inset-0 -z-10 bg-linear-to-t from-pine-deep via-pine-deep/60 via-45% to-pine-deep/5 transition-opacity duration-300" />
-      <div className={big ? 'p-6 sm:p-9 lg:p-11' : 'p-6'}>
+      <div className={`veil ${big ? 'px-6 pb-6 sm:px-9 sm:pb-9 lg:px-11 lg:pb-11' : 'px-6 pb-6'}`}>
         <time dateTime={p.publishedAt} className="text-[0.9375rem] text-mint">{date(l, p.publishedAt)}</time>
         <H className={`disp mt-2 text-pretty break-words ${big ? 'max-w-[24ch] text-[clamp(1.75rem,3.3vw,3.25rem)] leading-[1.08]' : 'text-[1.4rem] leading-[1.16]'}`}>
           <Link href={href(l, `/news/${p.slug}`)} className="line-clamp-5 underline decoration-transparent decoration-1 underline-offset-[0.16em] transition-colors duration-200 group-hover:decoration-mint after:absolute after:inset-0">{p.title}</Link>

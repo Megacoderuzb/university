@@ -21,11 +21,11 @@ const Go = ({ className = '' }: { className?: string }) => <span aria-hidden cla
 /** Ovoz: tillarda salomlashuv, cho'zinchoq suratlar, dumaloq tugmalar */
 export function HomeOvoz({ l, d, t, s, st, tongues, line, tasks, lead, stories, soon, notes, rector, seats, steps, faculties, lands }: HomeData) {
   const oval = 'relative overflow-hidden rounded-full bg-link [&>img]:absolute [&>img]:inset-0 [&>img]:size-full [&>img]:object-cover';
-  const facts: [string, string][] = [[String(st.founded), d.since.replace('{year}', '').replace(/^[-\s]+/, '').trim() || d.since], [money(st.students), d.facts.students], [`${money(st.partners)}+`, d.facts.partners], [`${money(st.staff)}+`, d.facts.staff]];
+  const facts: [string, string][] = [[String(st.founded), d.foundedIn], [money(st.students), d.facts.students], [`${money(st.partners)}+`, d.facts.partners], [`${money(st.staff)}+`, d.facts.staff]];
   return (
     <>
       <section className="overflow-clip rounded-b-[2rem] bg-mint pt-[var(--bar)] text-ink lg:rounded-b-[3rem]">
-        <div aria-hidden className="hello flex w-max items-center gap-[0.32em] py-[0.16em] pl-[var(--gut)] text-[clamp(4.5rem,15.5vw,15rem)] leading-[1.02] whitespace-nowrap">{HELLO.map(([lang, w], i) => <span key={w} lang={lang} className={`disp ${i % 2 ? '' : 'text-pine/28'}`}>{w}</span>)}</div>
+        <div aria-hidden className="hello flex w-max items-center gap-[0.32em] py-[0.16em] pl-[var(--gut)] text-[clamp(4.5rem,15.5vw,15rem)] leading-[1.02] whitespace-nowrap">{[...HELLO].sort((a, b) => Number(b[0] === (l === 'cn' ? 'zh' : l)) - Number(a[0] === (l === 'cn' ? 'zh' : l))).map(([lang, w], i) => <span key={w} lang={lang} className={`disp ${i % 2 ? 'text-pine/28' : ''}`}>{w}</span>)}</div>
         <div className="wrap grid h-[clamp(9.5rem,24vw,24rem)] grid-cols-[1fr_1.9fr] gap-2.5 sm:grid-cols-[1fr_1.9fr_1.5fr] lg:grid-cols-[1fr_1.9fr_1fr_1.5fr] lg:gap-4">
           <div className={oval}><Shoot shot="talaba" eager sizes="(min-width: 1024px) 18vw, 34vw" className="object-[35%_30%]" /></div>
           <div className={oval}><Still name="campus" eager sizes="(min-width: 1024px) 36vw, 64vw" className="object-[50%_52%]" /></div>
@@ -75,7 +75,7 @@ export function HomeOvoz({ l, d, t, s, st, tongues, line, tasks, lead, stories, 
 
       <section className={block}>
         <Head more={d.allNews} to={href(l, '/yangiliklar')}>{d.life}</Head>
-        {lead ? <div className="wall gap-y-6 sm:grid-cols-2 lg:grid-cols-4"><PostCard p={lead} l={l} big h="h3" />{stories.map((p) => <PostCard key={p.slug} p={p} l={l} h="h3" />)}</div> : <p className="text-muted">{d.noPosts}</p>}
+        {lead ? <div className="rail wall gap-y-6 sm:grid-cols-2 lg:grid-cols-4"><PostCard p={lead} l={l} big h="h3" />{stories.map((p) => <PostCard key={p.slug} p={p} l={l} h="h3" />)}</div> : <p className="text-muted">{d.noPosts}</p>}
       </section>
 
       {(soon.length > 0 || notes.length > 0) && (
@@ -137,8 +137,8 @@ export function HomeOvoz({ l, d, t, s, st, tongues, line, tasks, lead, stories, 
       )}
 
       <section className={block} aria-label={d.about}>
-        <dl className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          {facts.map(([n, name]) => <div key={name} className="flex min-h-44 flex-col-reverse items-center justify-center rounded-full border-2 border-link px-8 py-8 text-center xl:min-h-60"><dt className="mt-2 leading-snug font-semibold">{name}</dt><dd className="disp text-[clamp(2.25rem,3.6vw,3.5rem)] leading-none whitespace-nowrap text-link tabular-nums">{n}</dd></div>)}
+        <dl className="grid grid-cols-2 gap-3 max-[22rem]:grid-cols-1 xl:grid-cols-4">
+          {facts.map(([n, name]) => <div key={name} className="flex min-h-40 flex-col-reverse items-center justify-center rounded-[4rem] border-2 border-link px-4 py-6 text-center sm:min-h-44 sm:rounded-full sm:px-8 sm:py-8 xl:min-h-60"><dt className="mt-2 leading-snug font-semibold">{name}</dt><dd className="disp text-[clamp(1.6rem,3.6vw,3.5rem)] leading-none whitespace-nowrap text-link tabular-nums">{n}</dd></div>)}
         </dl>
         <div className="mt-3 grid gap-3 lg:grid-cols-2">
           <div className="on-dark relative isolate flex min-h-96 flex-col justify-end overflow-clip rounded-[2.25rem] p-7 text-white sm:p-10 lg:rounded-[3rem]">

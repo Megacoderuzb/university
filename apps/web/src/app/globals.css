@@ -130,6 +130,12 @@
   .letter-svg { height: 54cqmin; width: 70cqmin; }
   /* Koshin devor: oralig'ida faqat ingichka chok */
   .wall { display: grid; gap: var(--gap); grid-template-columns: minmax(0, 1fr); & > *, & > li > * { min-width: 0; } }
+  /* Telefonda yonga suriladigan qator: keyingi kartaning cheti ko'rinib turadi */
+  @media (width < 40rem) {
+    .rail { display: flex; margin-inline: calc(-1 * var(--gut)); padding: 0 var(--gut) 0.75rem; scroll-padding-inline: var(--gut); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: thin;
+      & > * { flex: none; width: 82%; scroll-snap-align: start; }
+    }
+  }
   .hues > * { --hue: var(--color-leaf); }
   .hues > :nth-child(4n + 2) { --hue: var(--color-sky); }
   .hues > :nth-child(4n + 3) { --hue: var(--color-sand); }

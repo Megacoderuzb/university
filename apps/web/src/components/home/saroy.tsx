@@ -35,8 +35,8 @@ export function HomeSaroy({ l, d, t, s, st, tongues, line, tasks, lead, stories,
           <ul className="grid grid-cols-2 overflow-clip rounded-[1.25rem] border border-white/20 bg-pine-deep/45 @max-[17rem]:grid-cols-1 @min-[60rem]:grid-cols-4">
             {tasks.map((x) => (
               <li key={x.to} className="border-white/20 even:border-l nth-[n+3]:border-t @min-[60rem]:border-t-0! @min-[60rem]:not-first:border-l">
-                <Link href={x.to} className="group flex h-full flex-col justify-between gap-5 p-5 transition-colors duration-200 hover:bg-mint hover:text-ink active:bg-mint active:text-ink sm:p-7">
-                  <span><span className="disp block text-[1.35rem] leading-[1.14] sm:text-[1.75rem]">{x.name}</span><span className="mt-2.5 block text-[0.9375rem] leading-snug opacity-84">{x.hint}</span></span>
+                <Link href={x.to} className="group flex h-full flex-col justify-between gap-5 p-4 transition-colors duration-200 hover:bg-mint hover:text-ink active:bg-mint active:text-ink sm:p-7">
+                  <span><span className="disp block text-[1.2rem] leading-[1.16] sm:text-[1.75rem]">{x.name}</span><span className="mt-2.5 block text-[0.9375rem] leading-snug opacity-84">{x.hint}</span></span>
                   <ArrowRight size={20} aria-hidden className="text-mint transition group-hover:translate-x-1 group-hover:text-ink" />
                 </Link>
               </li>
@@ -61,7 +61,7 @@ export function HomeSaroy({ l, d, t, s, st, tongues, line, tasks, lead, stories,
 
       <section className={block}>
         <Head more={d.allNews} to={href(l, '/yangiliklar')}>{d.life}</Head>
-        {lead ? <div className="wall sm:grid-cols-2 lg:grid-cols-4"><PostCard p={lead} l={l} big h="h3" />{stories.map((p) => <PostCard key={p.slug} p={p} l={l} h="h3" />)}</div> : <p className="text-muted">{d.noPosts}</p>}
+        {lead ? <div className="rail wall sm:grid-cols-2 lg:grid-cols-4"><PostCard p={lead} l={l} big h="h3" />{stories.map((p) => <PostCard key={p.slug} p={p} l={l} h="h3" />)}</div> : <p className="text-muted">{d.noPosts}</p>}
       </section>
 
       <section className="bg-leaf">
@@ -72,7 +72,7 @@ export function HomeSaroy({ l, d, t, s, st, tongues, line, tasks, lead, stories,
               <li key={x.code}>
                 <Link href={x.to} className="arch group flex h-full flex-col items-center bg-paper px-3 pt-9 pb-5 text-center transition-colors duration-200 hover:bg-pine hover:text-white active:bg-pine active:text-white">
                   <span className="grid h-24 w-full place-items-center text-link transition-colors duration-200 [container-type:size] group-hover:text-mint lg:h-28"><Letter c={letterOf(x.code)} /></span>
-                  <span className="disp mt-4 text-2xl leading-tight">{x.name}</span>
+                  <span className="disp mt-4 max-w-full text-[1.3rem] leading-tight wrap-anywhere sm:text-2xl">{x.name}</span>
                   <span className="mt-1 text-[0.9375rem] leading-snug opacity-75">{x.n}{l === 'cn' ? '' : ' '}{plural(l, x.n, d.tracks)}</span>
                   <ArrowRight size={19} aria-hidden className="mt-3 text-link transition group-hover:translate-x-1 group-hover:text-mint" />
                 </Link>
@@ -90,7 +90,7 @@ export function HomeSaroy({ l, d, t, s, st, tongues, line, tasks, lead, stories,
       <section className={`${block} grid items-center gap-x-[clamp(2rem,6vw,7rem)] gap-y-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]`}>
         <div>
           <h2 className="h-big">{d.admission}</h2>
-          <dl className="mt-9 grid grid-cols-3 gap-x-6">{seats.map(([n, name]) => <div key={name} className="flex flex-col-reverse justify-end rule-t pt-4"><dt className="mt-1.5 leading-snug text-muted">{name}</dt><dd className="disp text-[clamp(1.9rem,4.4vw,4rem)] leading-none text-link tabular-nums">{n}</dd></div>)}</dl>
+          <dl className="mt-9 grid grid-cols-3 gap-x-4 sm:gap-x-6">{seats.map(([n, name]) => <div key={name} className="flex flex-col-reverse justify-end rule-t pt-4"><dt className="mt-1.5 text-[0.9375rem] leading-snug text-muted sm:text-base">{name}</dt><dd className="disp text-[clamp(1.9rem,4.4vw,4rem)] leading-none text-link tabular-nums">{n}</dd></div>)}</dl>
           <ul className="mt-9 rule-t">
             {steps.map((x) => <li key={x.to} className="rule-b2"><Link href={x.to} className="row-link min-h-15 rounded-none! py-3 text-lg font-medium lg:text-xl">{x.name}<ArrowRight size={20} aria-hidden className="go" /></Link></li>)}
           </ul>

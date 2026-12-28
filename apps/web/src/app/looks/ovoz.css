@@ -46,11 +46,11 @@
     & blockquote { border-radius: var(--r-card); }
     & h2 { font-size: clamp(1.4rem, 2.2vw, 2rem); line-height: 1.18; }
   }
-  /* Bosh sahifadagi salomlashuv: sahifa ochilganda bir marta suriladi va to'xtaydi */
+  /* Bosh sahifadagi salomlashuv: sahifa ochilganda bir marta suriladi va sayt tilidagi salomda to'xtaydi */
   & .hello { animation: hello 5s cubic-bezier(0.16, 0.6, 0.2, 1) both; }
   @media (prefers-reduced-motion: reduce) { & .hello { animation: none; } }
   & .reader-box { border-radius: 2rem; }
   & .chip { border-radius: 99rem; aspect-ratio: 1; align-self: center; }
 }
 html[data-look='ovoz'][data-contrast] :is(.wall > *, .card-link, .head-light, .tab, .btn-line) { box-shadow: inset 0 0 0 2px #000; }
-@keyframes hello { from { transform: translateX(6%); } to { transform: translateX(-14%); } }
+@keyframes hello { from { transform: translateX(-24%); } }

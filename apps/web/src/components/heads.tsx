@@ -57,19 +57,19 @@ export const Arcade = ({ id, size = 120, className = '' }: { id: string; size?: 
 /** Sarlavha kattaligi: uzunligiga qarab, eng uzun so'zi ustuniga sig'adigan qilib */
 const size = (title: string, l: Locale, k = 1) => { const n = title.length * (l === 'cn' ? 2.2 : 1), [top, cap] = n > 110 ? [2.1, 2.25] : n > 62 ? [2.9, 3.1] : n > 30 ? [4, 4.25] : [5.4, 5.75]; return { ...fit(title), '--top': `${top * k}vw`, '--cap': `${cap * k}rem` }; };
 
-/** Saroy: surat butun kenglikda, sarlavha uning pastki chetida. Odam va maqsad sahifasida yonida ravoq */
+/** Saroy: surat butun kenglikda, sarlavha uning pastki chetida. Odam va maqsad sahifasida yonida ravoq. «Talaba fest» suratidagi yirik yozuv sarlavha bilan aralashadi, o'rnida boshqa surat */
 export function HeadSaroy({ l, d, crumbs = [], title, lead, shot, src, big, plain, portrait, art, cover, tongues, children }: HeadProps) {
   const photo = cover || src, pic = !plain && (photo || shot), side = portrait || art, [a, b] = lettersFor(title, tongues).letters;
   return (
     <div className="on-dark relative isolate overflow-hidden bg-pine text-white">
       {pic ? (
         <div className="absolute inset-0 -z-10 [&>img]:size-full [&>img]:object-cover">
-          {photo ? <Img src={photo} alt="" eager sizes="100vw" className="object-[50%_30%]" /> : <Shoot shot={shot!} eager sizes="100vw" />}
-          <span aria-hidden className="absolute inset-0 bg-linear-to-b from-pine-deep/75 via-pine-deep/15 via-32% to-pine-deep/92" /><span aria-hidden className="absolute inset-0 bg-linear-to-tr from-pine-deep/70 via-pine-deep/20 via-45% to-transparent" />
+          {photo ? <Img src={photo} alt="" eager sizes="100vw" className="object-[50%_30%]" /> : <Shoot shot={shot === 'talaba' ? 'sayohat' : shot!} eager sizes="100vw" />}
+          <span aria-hidden className="absolute inset-0 bg-linear-to-b from-pine-deep/72 via-pine-deep/8 via-34% to-pine-deep/20" /><span aria-hidden className="absolute inset-0 bg-linear-to-r from-pine-deep/55 to-transparent to-62%" />
         </div>
       ) : <><span aria-hidden className="absolute inset-0 -z-10 bg-linear-to-br from-pine-deep via-pine to-link" /><Arcade id="bosh" className="-z-10 text-mint/16" /></>}
       <div className={`wrap flex flex-col justify-end ${plain ? 'pt-[calc(var(--bar)+2rem)] pb-10 lg:pb-14' : `pt-[calc(var(--bar)+3rem)] pb-10 lg:pb-16 ${cover ? 'min-h-[clamp(30rem,76svh,48rem)]' : big ? 'min-h-[clamp(28rem,70svh,43rem)]' : side ? '' : 'min-h-[clamp(23rem,54svh,33rem)]'}`}`}>
-        <div className={side ? 'grid items-end gap-x-16 gap-y-10 md:grid-cols-[minmax(0,1fr)_auto]' : ''}>
+        <div className={side ? 'grid items-end gap-x-16 gap-y-10 md:grid-cols-[minmax(0,1fr)_auto]' : pic ? 'veil-wide relative' : ''}>
           <div className="min-w-0 @container">
             <Crumbs l={l} d={d} items={crumbs} className="mb-5" />
             <h1 className="h-fit max-w-[22ch] break-words" style={size(title, l)}>{title}</h1>

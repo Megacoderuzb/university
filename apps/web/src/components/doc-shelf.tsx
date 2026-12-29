@@ -6,7 +6,7 @@ export type Doc = { title: string; url: string; type: string };
 type T = { view: string; download: string; newTab: string; loading: string; open: string; close: string; prev: string; next: string };
 
 const TONE: Record<string, string> = { PDF: 'bg-sand', DOC: 'bg-sky', XLS: 'bg-leaf', PPT: 'bg-mint', WEB: 'bg-line' };
-/** Fayl turi yozilgan rangli koshin */
+/** Fayl turi yozilgan rangli bo'lak */
 const Sheet = ({ type, big }: { type: string; big?: boolean }) => <span aria-hidden className={`grid shrink-0 place-items-center disp text-ink ${TONE[type] ?? 'bg-leaf'} ${big ? 'size-24 text-2xl sm:size-30 sm:text-3xl' : 'w-19 text-lg'}`}>{type}</span>;
 /** Brauzer PDF'ni sahifa ichida ko'rsata oladimi: telefon brauzerlarida bunday emas, ularda hujjat o'z oynasida ochiladi */
 const canShow = () => navigator.pdfViewerEnabled && matchMedia('(min-width: 60rem) and (pointer: fine)').matches;
@@ -58,7 +58,7 @@ export function DocShelf({ docs, t, inline }: { docs: Doc[]; t: T; inline?: bool
       <dialog ref={box} aria-label={now?.title} onClose={() => setAt(-1)} onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close(); }} className="reader-box one-pane m-auto h-[92dvh] max-h-none w-[min(72rem,94vw)] max-w-none overflow-hidden bg-paper p-0 text-ink">
         {now && (
           <div className="flex h-full flex-col">
-            <div className="flex items-center gap-3 rule-b py-2.5 pr-3 pl-5">
+            <div className="flex items-center gap-3 py-2.5 pr-3 pl-5">
               <p className="line-clamp-2 min-w-0 flex-1 leading-snug font-semibold">{now.title}</p>
               {list.length > 1 && <span className="flex items-center text-sm text-muted tabular-nums"><button type="button" aria-label={t.prev} disabled={at === 0} onClick={() => setAt(at - 1)} className="icon-btn disabled:opacity-30"><ChevronLeft aria-hidden /></button>{at + 1} / {list.length}<button type="button" aria-label={t.next} disabled={at === list.length - 1} onClick={() => setAt(at + 1)} className="icon-btn disabled:opacity-30"><ChevronRight aria-hidden /></button></span>}
               <a href={now.url} target="_blank" rel="noopener noreferrer" className="btn-line shrink-0">{t.newTab}<ArrowUpRight size={17} aria-hidden /></a>

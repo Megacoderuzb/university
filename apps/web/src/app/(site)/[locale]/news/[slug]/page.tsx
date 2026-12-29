@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Gallery } from '@/components/gallery';
+import { PageHead } from '@/components/heads';
 import { Share } from '@/components/share';
 import { read, Text } from '@/components/text';
-import { Img, PageHead } from '@/components/ui';
+import { Img } from '@/components/ui';
 import { api, loc, type LP, type PostFull } from '@/lib/api';
 import { date, dayTime, dict, href } from '@/lib/i18n';
 import { story } from '@/lib/prose';
@@ -19,7 +20,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
 export default async function Article({ params }: P) {
   const { l, p } = await load(params), d = dict(l);
   const kinds = { news: d.news, event: d.events, announcement: d.announcements, statement: d.statements };
-  const base = process.env.SITE_URL ?? 'http://localhost:3000', url = base + href(l, `/news/${p.slug}`, 'koshin');
+  const base = process.env.SITE_URL ?? 'http://localhost:3000', url = base + href(l, `/news/${p.slug}`);
   const ld = { '@context': 'https://schema.org', '@type': 'NewsArticle', headline: p.title, datePublished: p.publishedAt, inLanguage: l === 'cn' ? 'zh' : l, mainEntityOfPage: url, image: p.cover ? [base + p.cover] : undefined, publisher: { '@type': 'CollegeOrUniversity', name: d.uni, logo: `${base}/logo.webp` } };
   const { html, shots } = story(p.body), doc = read(html, l, p.title), poster = p.kind !== 'news' && p.cover, wide = !!p.cover && !poster, at = p.eventAt && dayTime(l, p.eventAt);
   // Surat matnning o'zi bo'lsa (skaner qilingan e'lon), u kesilmasdan chiqadi
@@ -34,7 +35,7 @@ export default async function Article({ params }: P) {
         <div className="grid gap-x-16 gap-y-14 panes lg:grid-cols-[minmax(0,1fr)_min(24rem,32%)]">
           <div className="min-w-0">
             {at && p.eventAt && (
-              <dl className="mb-9 flex max-w-[72ch] flex-wrap gap-x-14 gap-y-5 r-panel bg-mint p-6 saroy:bg-leaf sm:p-8">
+              <dl className="mb-9 flex max-w-[72ch] flex-wrap gap-x-14 gap-y-5 r-panel bg-mint p-6 sm:p-8">
                 <div><dt className="font-semibold">{d.when}</dt><dd className="mt-1 text-[clamp(1.6rem,2.6vw,2.5rem)] leading-tight disp">{date(l, p.eventAt)}</dd></div>
                 <div><dt className="font-semibold">{d.time}</dt><dd className="mt-1 text-[clamp(1.6rem,2.6vw,2.5rem)] leading-tight disp tabular-nums">{at.time}</dd></div>
               </dl>
@@ -48,7 +49,7 @@ export default async function Article({ params }: P) {
             {poster && !sheet.length && <a href={poster} target="_blank" rel="noopener noreferrer" className="block overflow-hidden rounded-xl bg-mist"><Img src={poster} alt={p.title} sizes="(min-width: 1024px) 320px, 100vw" className="h-auto w-full" /></a>}
             {p.more.length > 0 && (
               <section aria-labelledby="boshqa">
-                <h2 id="boshqa" className="rule-t pt-4 pb-4 text-2xl leading-tight">{d.more}</h2>
+                <h2 id="boshqa" className="pt-4 pb-4 text-2xl leading-tight">{d.more}</h2>
                 <ul className="wall">
                   {p.more.map((m) => (
                     <li key={m.slug} className="card-link group relative flex items-stretch">

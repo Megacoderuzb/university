@@ -13,10 +13,10 @@ export function Tongues({ l, d, langs }: { l: Locale; d: Dict; langs: ReturnType
   return (
     <section className="wrap sec">
       <h2 className="h-big mb-10 max-w-[14ch] lg:mb-14 [:lang(zh)_&]:max-w-none">{d.pickTongue}</h2>
-      <ul className="grid gap-x-[var(--gut)] rule-t md:grid-cols-2">
+      <ul className="grid gap-x-[var(--gut)] md:grid-cols-2">
         {list.map((t) => (
           <li key={t.code}>
-            <Link href={href(l, `/dasturlar?language=${t.code}`)} className="group flex h-full items-center gap-x-4 rule-b2 py-3.5 transition-[background-color,padding] duration-150 hover:bg-hover active:bg-hover sm:py-4 md:hover:px-5">
+            <Link href={href(l, `/dasturlar?language=${t.code}`)} className="group flex h-full items-center gap-x-4 border-b-2 border-line py-3.5 transition-[background-color,padding] duration-150 hover:bg-hover active:bg-hover sm:py-4 md:hover:px-5">
               <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-4"><span className="text-[clamp(1.7rem,3.3vw,3.4rem)] leading-[1.08] disp">{up(brief(d.tongue[t.code]))}</span>{NATIVE[t.code] !== up(brief(d.tongue[t.code])) && <span lang={t.code} className="text-lg font-medium text-muted group-hover:text-onhover">{NATIVE[t.code]}</span>}</span>
               <span className="shrink-0 text-right leading-tight font-medium max-sm:text-[0.9375rem]">{t.n}{l === 'cn' ? '' : ' '}{plural(l, t.n, d.tracks)}</span>
               <ArrowRight size={26} strokeWidth={2.2} aria-hidden className="shrink-0 transition-transform duration-200 group-hover:translate-x-1" />

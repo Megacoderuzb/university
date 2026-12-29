@@ -3,9 +3,9 @@ import { Check, CheckCircle2, Copy, Send } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
 import type { AppealText } from '@/lib/appeal-text';
-import { date, type Locale } from '@/lib/i18n';
+import { date, href, type Locale } from '@/lib/i18n';
 import { money } from '@/lib/live';
-import { useHref, useLive } from './look';
+import { useLive } from './live';
 import { Img } from './ui';
 
 export type Official = { key: string; name: string; role: string; photo: string | null };
@@ -53,13 +53,13 @@ const OK: Record<Field, (v: string) => boolean> = {
   fullName: (v) => v.length >= 5 && /\S\s+\S/.test(v), phone: (v) => /^\+?[\d\s()-]{7,20}$/.test(v), email: (v) => !v || /^\S+@\S+\.\S{2,}$/.test(v),
 };
 const MAX = 10_000;
-const Num = ({ n }: { n: number }) => <span aria-hidden className="grid size-14 place-items-center bg-mint text-3xl disp saroy:arch saroy:bg-pine saroy:pt-1 saroy:text-mint ovoz:rounded-full ovoz:text-2xl sm:size-20 sm:text-5xl saroy:sm:h-24 ovoz:sm:text-3xl">{n}</span>;
+const Num = ({ n }: { n: number }) => <span aria-hidden className="grid size-14 place-items-center bg-mint disp rounded-full text-2xl sm:size-20 sm:text-3xl">{n}</span>;
 const RADIO = 'size-5 shrink-0 scroll-mt-40 accent-[#0b3d36]';
 const CARD = 'flex cursor-pointer bg-mist transition-colors duration-150 hover:bg-leaf has-checked:bg-mint has-checked:[&_.text-muted]:text-ink has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-link';
 
 function SendForm({ l, t, bot, officials, onTrack }: Common & { bot: string; officials: Official[]; onTrack: (x: Ticket) => void }) {
   const [busy, setBusy] = useState(false), [error, setError] = useState(''), [bad, setBad] = useState<Field[]>([]), [size, setSize] = useState(0), [done, setDone] = useState<Done | null>(null);
-  const form = useRef<HTMLFormElement>(null), href = useHref();
+  const form = useRef<HTMLFormElement>(null);
   const mark = (names: Field[]) => { setBad(names); setError(t.fix); form.current?.querySelector<HTMLElement>(`[name="${names[0]}"]`)?.focus(); };
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -83,7 +83,7 @@ function SendForm({ l, t, bot, officials, onTrack }: Common & { bot: string; off
   return (
     <form ref={form} noValidate onSubmit={submit} onChange={(e) => { const n = (e.target as EventTarget as HTMLInputElement).name as Field; if (bad.includes(n)) setBad(bad.filter((x) => x !== n)); }}>
       <section className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 sm:gap-x-6">
-        <Num n={1} /><h2 className="h-sec self-center saroy:self-end">{t.what}</h2>
+        <Num n={1} /><h2 className="h-sec self-center">{t.what}</h2>
         <div className="@container mt-6 space-y-8 max-sm:col-span-2 sm:col-start-2">
           <fieldset {...at('type')}><legend className="label">{t.type}</legend>
             <div className="wall @min-[36rem]:grid-cols-3">
@@ -101,7 +101,7 @@ function SendForm({ l, t, bot, officials, onTrack }: Common & { bot: string; off
               {officials.map((o) => (
                 <label key={o.key} className={`${CARD} items-stretch pl-5`}>
                   <input type="radio" name="addressee" value={o.key} className={`${RADIO} self-center`} />
-                  {o.photo && <Img src={o.photo} alt="" sizes="88px" className="ml-4 min-h-24 w-20 shrink-0 bg-leaf object-cover object-top saroy:arch saroy:mt-3 saroy:h-24 saroy:w-18 saroy:self-end ovoz:my-3 ovoz:size-20 ovoz:min-h-0 ovoz:self-center ovoz:rounded-full" />}
+                  {o.photo && <Img src={o.photo} alt="" sizes="88px" className="ml-4 shrink-0 bg-leaf object-cover object-top my-3 size-20 min-h-0 self-center rounded-full" />}
                   <span className="min-w-0 self-center p-4 leading-snug wrap-anywhere">{o.name && <span className="block font-bold">{o.name}</span>}<span className={`block text-pretty ${o.name ? 'text-sm text-muted' : ''}`}>{o.role}</span></span>
                 </label>
               ))}
@@ -118,7 +118,7 @@ function SendForm({ l, t, bot, officials, onTrack }: Common & { bot: string; off
         </div>
       </section>
       <section className="mt-14 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 sm:gap-x-6">
-        <Num n={2} /><h2 className="h-sec self-center saroy:self-end">{t.who}</h2>
+        <Num n={2} /><h2 className="h-sec self-center">{t.who}</h2>
         <div className="@container mt-6 max-sm:col-span-2 sm:col-start-2">
           <div className="grid gap-x-6 gap-y-5 @min-[32rem]:grid-cols-2">
             {input('fullName', t.name, { maxLength: 200, autoComplete: 'name' }, '@min-[32rem]:col-span-2')}
@@ -194,7 +194,7 @@ function Progress({ l, t, r }: Common & { r: Status }) {
     { name: r.status === 'rejected' ? t.states.rejected : t.states.answered, text: r.answeredAt ? date(l, r.answeredAt) : '' },
   ];
   return (
-    <div role="status" className="mt-10 rule-t pt-8">
+    <div role="status" className="mt-10 pt-8">
       <ol className="grid gap-y-0 @min-[36rem]:grid-cols-3">
         {steps.map((s, i) => (
           <li key={i} aria-current={i === now ? 'step' : undefined} className={`relative pb-7 pl-10 last:pb-0 @min-[36rem]:pt-11 @min-[36rem]:pr-5 @min-[36rem]:pb-0 @min-[36rem]:pl-0 ${i > now ? 'text-muted' : ''}`}>

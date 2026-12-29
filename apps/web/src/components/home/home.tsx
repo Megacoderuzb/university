@@ -5,7 +5,7 @@ import { dial } from '@/lib/contacts';
 import { dayTime, href, plural, shortDate } from '@/lib/i18n';
 import { money } from '@/lib/page-text';
 import { Picture, Shoot } from '../heads';
-import { Letter, letterOf } from '../koshin';
+import { Letter, letterOf } from '../letters';
 import { Services } from '../services';
 import { Face, PostCard } from '../ui';
 import { halves, type HomeData } from './data';
@@ -18,8 +18,8 @@ const Head = ({ children, more, to }: { children: ReactNode; more?: string; to?:
 );
 const Go = ({ className = '' }: { className?: string }) => <span aria-hidden className={`grid size-11 shrink-0 place-items-center rounded-full bg-paper text-ink transition-transform duration-200 group-hover:translate-x-1 ${className}`}><ArrowRight size={19} /></span>;
 
-/** Ovoz: tillarda salomlashuv, cho'zinchoq suratlar, dumaloq tugmalar. Boshidagi o'lchamlar ekran balandligiga ham qaraydi: past noutbukda ham tugmalar birinchi oynaga sig'adi */
-export function HomeOvoz({ l, d, t, s, st, tongues, line, tasks, lead, stories, soon, notes, rector, seats, season, steps, faculties, lands , links, ranks, rankTitle }: HomeData) {
+/** Bosh sahifa: tillarda salomlashuv, cho'zinchoq suratlar, dumaloq tugmalar. Boshidagi o'lchamlar ekran balandligiga ham qaraydi: past noutbukda ham tugmalar birinchi oynaga sig'adi */
+export function HomeView({ l, d, t, s, st, tongues, line, tasks, lead, stories, soon, notes, rector, seats, season, steps, faculties, lands, links, ranks, rankTitle }: HomeData) {
   const oval = 'relative overflow-hidden rounded-full bg-link [&>img]:absolute [&>img]:inset-0 [&>img]:size-full [&>img]:object-cover';
   const facts: [string, string][] = [[String(st.founded), d.foundedIn], [money(st.students, l), d.facts.students], [money(st.partners, l), d.facts.partners], [`${money(st.staff, l)}+`, d.facts.staff]];
   return (

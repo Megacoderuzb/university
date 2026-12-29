@@ -8,7 +8,7 @@ export function AdmissionHelp({ a, l, d }: { a: Site['settings']['admission']; l
   if (!a) return null;
   const tel = a.phone.replace(/[^+\d]/g, ''), hours = a.hours[l] ?? a.hours.uz;
   return (
-    <section aria-labelledby="komissiya" className="on-dark @container r-panel bg-pine p-6 text-white saroy:self-start ovoz:self-start sm:p-7">
+    <section aria-labelledby="komissiya" className="on-dark @container r-panel bg-pine p-6 text-white self-start sm:p-7">
       <h2 id="komissiya" className="text-[1.75rem] leading-[1.05]">{d.committee}</h2>
       <p className="mt-3 flex gap-2.5"><Phone size={18} aria-hidden className="mt-[0.2em] shrink-0 text-mint" /><a href={dial(tel)} className="qlink text-xl disp inline-block hover:text-mint">{a.phone}</a></p>
       {hours && <p className="mt-1.5 flex gap-2.5 text-white/85"><Clock size={18} aria-hidden className="mt-[0.2em] shrink-0 text-mint" />{hours}</p>}

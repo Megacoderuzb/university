@@ -80,7 +80,7 @@ async function Portrait4({ l, d, settings: { stats: s } }: Ctx) {
         {([['bosh', 'aspect-[16/10] size-full'], ['darvoza', 'aspect-[16/10] size-full sm:aspect-auto sm:min-h-0 sm:absolute sm:inset-0']] as const).map(([k, size]) => <div key={k} className="relative overflow-hidden bg-mist"><Picture name={k} sizes="(min-width: 640px) 560px, 100vw" className={`${size} object-cover`} /></div>)}
       </div>
       <dl className="wall mt-[var(--gap)] grid-cols-2 lg:grid-cols-4">
-        {fact(String(s.founded), d.since.replace('{year}', String(s.founded)), 'bg-pine text-white')}{fact(String(chairs), d.facts.chairs, 'bg-leaf saroy:bg-mist')}{ranks.items.map((r, i) => <Fragment key={i}>{fact(r.value, `${ranks.short}, ${say(r.name, l)}`, i ? 'bg-sand saroy:bg-mist' : 'bg-sky saroy:bg-mist')}</Fragment>)}
+        {fact(String(s.founded), d.since.replace('{year}', String(s.founded)), 'bg-pine text-white')}{fact(String(chairs), d.facts.chairs, 'bg-leaf')}{ranks.items.map((r, i) => <Fragment key={i}>{fact(r.value, `${ranks.short}, ${say(r.name, l)}`, i ? 'bg-sand' : 'bg-sky')}</Fragment>)}
       </dl>
     </section>
   );

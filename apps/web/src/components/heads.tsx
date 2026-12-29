@@ -5,7 +5,7 @@ import { href, type Dict, type Locale } from '@/lib/i18n';
 import { live } from '@/lib/live';
 import { picture, thrifty, type Shot, type Still as StillName } from '@/lib/shots';
 import type { Tongue } from '@/lib/tongues';
-import { fit, Letter, lettersFor } from './koshin';
+import { fit, Letter, lettersFor } from './letters';
 import { Face, Img } from './ui';
 
 export type HeadProps = {
@@ -15,7 +15,6 @@ export type HeadProps = {
   /** Odam sahifasi */ portrait?: { src: string | null; name: string };
   /** Surat o'rnidagi boshqa bo'lak */ art?: ReactNode;
   /** Yangilik surati */ cover?: string;
-  tone?: 'pine' | 'link' | 'deep';
   /** Sahifa shu tillarga tegishli */ tongues?: Tongue[];
   children?: ReactNode;
 };
@@ -42,47 +41,12 @@ export const Picture = ({ name, eager, sizes, className }: { name: Shot | StillN
 );
 export const Shoot = ({ shot, className = 'object-[50%_35%]', ...x }: { shot: Shot; eager?: boolean; sizes: string; className?: string }) => <Picture name={shot} className={className} {...x} />;
 
-/** Ravoqlar qatori: Saroyning suratsiz joylaridagi naqshi */
-export const Arcade = ({ id, size = 120, className = '' }: { id: string; size?: number; className?: string }) => (
-  <svg aria-hidden className={`pointer-events-none absolute inset-0 size-full ${className}`}>
-    <defs><pattern id={`r-${id}`} width={size} height={size * 1.4} patternUnits="userSpaceOnUse" viewBox="0 0 100 140"><path d="M8 140V50a42 42 0 0 1 84 0v90M22 140V52a28 28 0 0 1 56 0v88M36 140V54a14 14 0 0 1 28 0v86M0 140h100" fill="none" stroke="currentColor" strokeWidth="1.1" /></pattern></defs>
-    <rect width="100%" height="100%" fill={`url(#r-${id})`} />
-  </svg>
-);
-
 /** Sarlavha kattaligi: uzunligiga qarab, eng uzun so'zi ustuniga sig'adigan qilib */
 const size = (title: string, l: Locale, k = 1) => { const n = title.length * (l === 'cn' ? 2.2 : 1), [top, cap] = n > 110 ? [2.1, 2.25] : n > 62 ? [2.9, 3.1] : n > 30 ? [4, 4.25] : [5.4, 5.75]; return { ...fit(title), '--top': `${top * k}vw`, '--cap': `${cap * k}rem` }; };
 
-/** Saroy: surat butun kenglikda, sarlavha uning pastki chetida. Odam va maqsad sahifasida yonida ravoq. «Talaba fest» suratidagi yirik yozuv sarlavha bilan aralashadi, o'rnida boshqa surat */
-export function HeadSaroy({ l, d, crumbs = [], title, lead, shot, src, big, plain, portrait, art, cover, tongues, children }: HeadProps) {
-  const photo = cover || src, pic = !plain && (photo || shot), side = portrait || art, [a, b] = lettersFor(title, tongues).letters;
-  return (
-    <div className="on-dark relative isolate overflow-hidden bg-pine text-white">
-      {pic ? (
-        <div className="absolute inset-0 -z-10 [&>img]:size-full [&>img]:object-cover">
-          {photo ? <Img src={photo} alt="" eager sizes="100vw" className="object-[50%_30%]" /> : <Shoot shot={shot === 'talaba' ? 'sayohat' : shot!} eager sizes="100vw" />}
-          <span aria-hidden className="absolute inset-0 bg-linear-to-b from-pine-deep/72 via-pine-deep/8 via-34% to-pine-deep/20" /><span aria-hidden className="absolute inset-0 bg-linear-to-r from-pine-deep/55 to-transparent to-62%" />
-        </div>
-      ) : <><span aria-hidden className="absolute inset-0 -z-10 bg-linear-to-br from-pine-deep via-pine to-link" /><Arcade id="bosh" className="-z-10 text-mint/16" /></>}
-      <div className={`wrap flex flex-col justify-end ${plain ? 'pt-[calc(var(--bar)+2rem)] pb-10 lg:pb-14' : `pt-[calc(var(--bar)+3rem)] pb-10 lg:pb-16 ${cover ? 'min-h-[clamp(30rem,76svh,48rem)]' : big ? 'min-h-[clamp(28rem,70svh,43rem)]' : side ? '' : 'min-h-[clamp(23rem,54svh,33rem)]'}`}`}>
-        <div className={side ? 'grid items-end gap-x-16 gap-y-10 md:grid-cols-[minmax(0,1fr)_auto]' : pic ? 'veil-wide relative' : ''}>
-          <div className="min-w-0 @container">
-            <Crumbs l={l} d={d} items={crumbs} className="mb-5" />
-            <h1 className="h-fit max-w-[22ch] break-words" style={size(title, l)}>{title}</h1>
-            {lead && <div className="mt-5 max-w-[56ch] text-lg text-pretty text-onsoft lg:text-xl">{lead}</div>}
-            {children}
-          </div>
-          {side && <div className="arch relative -mb-10 w-44 bg-leaf max-md:order-first max-md:mb-0 sm:w-56 lg:-mb-16 lg:w-72">{portrait ? <Face src={portrait.src} name={portrait.name} sizes="288px" eager className="aspect-[4/5] w-full" /> : <div className="relative aspect-[4/5] w-full [container-type:size]">{art}</div>}</div>}
-          {!side && !pic && !!tongues?.length && <div aria-hidden className="absolute right-[var(--gut)] bottom-0 flex items-end gap-3 max-lg:hidden">{[a, b].map((c, i) => <span key={i} className={`arch grid w-36 place-items-center bg-white/10 [container-type:size] ${i ? 'h-44' : 'h-56'}`}><Letter c={c} className="text-mint" /></span>)}</div>}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/** Ovoz: och yalpiz maydonda yirik sarlavha, yonida cho'zinchoq surat va tilning harfi yozilgan doira */
-export function HeadOvoz({ l, d, crumbs = [], title, lead, shot, src, big, plain, portrait, art, cover, tongues, children }: HeadProps) {
-  const { letters: [a, b] } = lettersFor(title, tongues), photo = cover || src, pic = !plain && !portrait && !art && (photo || shot);
+/** Har bir ichki sahifaning boshi: och yalpiz maydonda yirik sarlavha, yonida cho'zinchoq surat va tilning harfi yozilgan doira */
+export function PageHead({ l, d, crumbs = [], title, lead, shot, src, big, plain, portrait, art, cover, tongues, children }: HeadProps) {
+  const [a, b] = lettersFor(title, tongues), photo = cover || src, pic = !plain && !portrait && !art && (photo || shot);
   const bubble = 'absolute grid place-items-center rounded-full [container-type:size]';
   return (
     <div className="head-light relative isolate overflow-clip rounded-b-[2rem] bg-leaf text-ink lg:rounded-b-[3rem]">

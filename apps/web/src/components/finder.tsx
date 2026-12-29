@@ -8,8 +8,7 @@ import { fill, money, type Seats } from '@/lib/live';
 import type { PageText } from '@/lib/page-text';
 import type { Form, Track } from '@/lib/tracks';
 import type { Tongue } from '@/lib/tongues';
-import { HUE, Letter, letterOf, TONE } from './koshin';
-import { useLook } from './look';
+import { HUE, Letter, letterOf, TONE } from './letters';
 
 type D = Pick<Dict, 'bachelor' | 'master' | 'day' | 'evening' | 'external' | 'nothing' | 'tongue'>;
 type T = Pick<PageText, 'any' | 'clear' | 'showMore' | 'subject' | 'finder'>;
@@ -29,19 +28,19 @@ function Bar({ s, t, l }: { s: Seats; t: T['finder']; l: Locale }) {
 
 type Years = { quota: string; fee: string };
 function Card({ x, t, d, l, years }: { x: Track; t: T; d: D; l: Locale; years: Years }) {
-  const saroy = useLook() === 'saroy', f = t.finder, i = x.intake, rows = i ? ([[d.day, i.day], [d.evening, i.evening], [f.angren, i.angren]] as const).filter((r): r is [string, Seats] => !!r[1]) : [];
+  const f = t.finder, i = x.intake, rows = i ? ([[d.day, i.day], [d.evening, i.evening], [f.angren, i.angren]] as const).filter((r): r is [string, Seats] => !!r[1]) : [];
   const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
   return (
-    <li className="flex flex-col bg-mist saroy:border saroy:border-pine/18 saroy:bg-paper">
-      <div className={`flex min-h-44 items-stretch justify-between gap-3 ${saroy ? 'border-b border-pine/18' : TONE[(x.lang && HUE[x.lang]) || 'pine']}`}>
+    <li className="flex flex-col bg-mist">
+      <div className={`flex min-h-44 items-stretch justify-between gap-3 ${TONE[(x.lang && HUE[x.lang]) || 'pine']}`}>
         <div className="flex min-w-0 flex-1 flex-col justify-between gap-6 p-5 sm:p-6">
           <p className="text-[0.9375rem] leading-snug font-semibold">{d[x.level]}<span className="block font-normal tabular-nums">{x.code}</span></p>
           <div><h3 className="text-[1.75rem] leading-[1.04] disp text-pretty">{x.part || x.field}</h3>{x.part && <p className="mt-1.5 leading-snug">{x.field}</p>}</div>
         </div>
-        {x.lang && <span className="tile w-22 shrink-0 saroy:arch saroy:mr-5 saroy:h-26 saroy:self-end saroy:bg-leaf saroy:text-link ovoz:mt-5 ovoz:mr-5 ovoz:size-22 ovoz:rounded-full ovoz:bg-paper ovoz:text-ink"><Letter c={letterOf(x.lang as Tongue)} /></span>}
+        {x.lang && <span className="tile shrink-0 mt-5 mr-5 size-22 rounded-full bg-paper text-ink"><Letter c={letterOf(x.lang as Tongue)} /></span>}
       </div>
       <div className="flex-1 p-5 sm:p-6">
-        {!i && <p className="flex flex-wrap gap-1 ovoz:gap-1.5">{x.forms.map((k) => <span key={k} className="r-mark bg-paper px-3 saroy:bg-mist py-1.5 text-[0.9375rem] font-medium">{cap(d[k])}</span>)}</p>}
+        {!i && <p className="flex flex-wrap gap-1.5">{x.forms.map((k) => <span key={k} className="r-mark bg-paper px-3 py-1.5 text-[0.9375rem] font-medium">{cap(d[k])}</span>)}</p>}
         {i && (
           <dl className="space-y-5 text-[0.9375rem]">
             <div><dt className="text-sm text-muted">{f.exam}</dt><dd className="mt-1.5 space-y-1">{i.exam.map((s, n) => <span key={n} className="flex items-center gap-2.5"><span aria-hidden className="grid size-6 shrink-0 place-items-center r-mark bg-pine text-xs font-bold text-white">{n + 1}</span>{t.subject[s]}</span>)}</dd></div>
@@ -50,7 +49,7 @@ function Card({ x, t, d, l, years }: { x: Track; t: T; d: D; l: Locale; years: Y
           </dl>
         )}
       </div>
-      {x.files.length > 0 && <p className="flex flex-wrap gap-x-5 border-t-2 border-paper px-5 py-2 saroy:border-t saroy:border-line sm:px-6">{x.files.map(([n, u]) => <a key={n} href={u} target="_blank" rel="noopener noreferrer" aria-label={`${n}: ${x.field} ${x.part}`} className="tlink inline-flex min-h-11 items-center gap-1 text-[0.9375rem]">{n}<ArrowUpRight size={16} aria-hidden /></a>)}</p>}
+      {x.files.length > 0 && <p className="flex flex-wrap gap-x-5 border-t-2 border-paper px-5 py-2 sm:px-6">{x.files.map(([n, u]) => <a key={n} href={u} target="_blank" rel="noopener noreferrer" aria-label={`${n}: ${x.field} ${x.part}`} className="tlink inline-flex min-h-11 items-center gap-1 text-[0.9375rem]">{n}<ArrowUpRight size={16} aria-hidden /></a>)}</p>}
     </li>
   );
 }

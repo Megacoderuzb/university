@@ -1,6 +1,5 @@
 import { ChevronDown } from 'lucide-react';
-import { dict, href, type Dict, type Locale } from '@/lib/i18n';
-import { bare } from '@/lib/look';
+import { bare, dict, href, type Dict, type Locale } from '@/lib/i18n';
 import { fold, plain, prose, type Doc } from '@/lib/prose';
 import { Toc } from './toc';
 
@@ -40,5 +39,5 @@ export const TocTop = ({ doc, d }: { doc: Doc; d: Dict }) => hasToc(doc) && (
   </details>
 );
 export const TocSide = ({ doc, d }: { doc: Doc; d: Dict }) => hasToc(doc) && (
-  <nav aria-label={d.onPage} className="no-print hidden max-h-[calc(100dvh-8rem)] overflow-y-auto overscroll-contain rule-t lg:sticky lg:top-26 lg:block"><h2 className="pt-4 pb-3 text-xl leading-tight title">{d.onPage}</h2><Toc items={doc.toc} /></nav>
+  <nav aria-label={d.onPage} className="no-print hidden max-h-[calc(100dvh-8rem)] overflow-y-auto overscroll-contain lg:sticky lg:top-26 lg:block"><h2 className="pt-4 pb-3 text-xl leading-tight title">{d.onPage}</h2><Toc items={doc.toc} /></nav>
 );

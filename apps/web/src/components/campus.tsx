@@ -15,7 +15,7 @@ export const ha = (m2: number, l: Locale) => { const s = (m2 / 10_000).toFixed(1
 export function Campuses({ list, l, d }: { list: Building[]; l: Locale; d: Dict }) {
   const t = pageText(l).campus, gap = l === 'cn' ? '' : ' ';
   return (
-    <ul className="space-y-1 saroy:space-y-6 ovoz:space-y-3">
+    <ul className="space-y-3">
       {list.map((b, i) => {
         const name = b.name[l] || b.name.uz || '', share = b.area && b.green ? Math.round((b.green / b.area) * 100) : 0, count = ([[Building2, b.study, t.study], [BedDouble, b.dorm, t.dorm]] as const).filter((x) => x[1]);
         return (
@@ -25,7 +25,7 @@ export function Campuses({ list, l, d }: { list: Building[]; l: Locale; d: Dict 
               <h2 className="h-sec">{name}</h2>
               <address className="mt-3 space-y-1 text-lg not-italic"><p>{whole(b.address[l] || b.address.uz)}</p><p><a href={dial(b.phone.replace(/[^+\d]/g, ''))} className="tlink inline-flex min-h-11 items-center gap-2 font-medium"><Phone size={17} aria-hidden />{b.phone}</a></p></address>
               {count.length > 0 && (
-                  <ul className="mt-4 flex flex-wrap gap-1 saroy:gap-2 ovoz:gap-2">
+                  <ul className="mt-4 flex flex-wrap gap-2">
                     {count.map(([Icon, n, w]) => <li key={w[0]} className="flex items-center gap-2.5 r-mark bg-paper px-4 py-3 font-semibold"><Icon size={20} strokeWidth={1.75} aria-hidden />{n}{gap}{plural(l, n!, w)}</li>)}
                   </ul>
               )}

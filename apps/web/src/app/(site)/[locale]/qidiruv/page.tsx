@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Search } from 'lucide-react';
+import { PageHead } from '@/components/heads';
 import { Often } from '@/components/often';
 import { Courses } from '@/components/programs';
 import { Subpages } from '@/components/subpages';
-import { Band, PageHead, PEOPLE, PersonCard } from '@/components/ui';
+import { Band, PEOPLE, PersonCard } from '@/components/ui';
 import { api, loc, str, type LP, type Member, type Post, type Program } from '@/lib/api';
 import { simple } from '@/lib/find';
 import { date, dict, href, plural, type Locale } from '@/lib/i18n';
@@ -32,7 +33,7 @@ export default async function SearchPage({ params, searchParams }: LP) {
   return (
     <>
       <PageHead l={l} d={d} title={d.search} crumbs={[{ name: d.search }]} plain>
-        <form action={href(l, '/qidiruv')} role="search" className="mt-6 flex max-w-4xl saroy:gap-2 ovoz:gap-2">
+        <form action={href(l, '/qidiruv')} role="search" className="mt-6 flex max-w-4xl gap-2">
           <input name="q" type="search" defaultValue={q} autoFocus={!q} aria-label={d.search} placeholder={d.searchPh} className="field min-h-15 w-auto! min-w-0 flex-1 border-paper! text-lg" maxLength={100} />
           <button className="btn-mint min-h-15 shrink-0 text-lg max-sm:px-5 sm:px-8"><Search size={20} aria-hidden /><span className="max-sm:sr-only">{d.find}</span></button>
         </form>

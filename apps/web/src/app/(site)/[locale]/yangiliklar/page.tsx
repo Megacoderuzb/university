@@ -1,7 +1,8 @@
 import { Search } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { PageHead, Pager, PostCard, PostRow } from '@/components/ui';
+import { PageHead } from '@/components/heads';
+import { Pager, PostCard, PostRow } from '@/components/ui';
 import { api, loc, pageNo, str, type LP, type PostList } from '@/lib/api';
 import { dict, href } from '@/lib/i18n';
 
@@ -31,7 +32,7 @@ export default async function News({ params, searchParams }: LP) {
       <div className="wrap pt-10 lg:pt-14">
         {!r.items.length ? <p className="text-muted">{q ? d.nothing : d.noPosts}</p>
           : kind === 'news' ? <div className="wall sm:grid-cols-2 lg:grid-cols-3">{r.items.map((p, i) => <PostCard key={p.slug} p={p} l={l} big={!i && page === 1 && !q && r.items.length > 2} />)}</div>
-          : <ul className="koshin:rule-t saroy:rule-t">{r.items.map((p) => <PostRow key={p.slug} p={p} l={l} d={d} />)}</ul>}
+          : <ul>{r.items.map((p) => <PostRow key={p.slug} p={p} l={l} d={d} />)}</ul>}
         <Pager page={page} total={r.total} size={r.size} d={d} make={(p) => make(kind, p)} />
       </div>
     </>

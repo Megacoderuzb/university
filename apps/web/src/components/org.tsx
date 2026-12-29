@@ -10,9 +10,9 @@ import { Face } from './ui';
 
 type Man = Page['staff'][number];
 function Units({ list, l }: { list: Node[]; l: Locale }) {
-  return <ul className="mt-1">{list.map((u) => <li key={u.slug}><Link href={href(l, u.url ?? `/${u.slug}`)} className="row-link -mx-3 min-h-11 py-2 leading-snug font-medium">{u.title}<ArrowRight size={16} aria-hidden className="go" /></Link></li>)}</ul>;
+  return <ul className="mt-1">{list.map((u) => <li key={u.slug}><Link href={href(l, u.url ?? `/${u.slug}`)} className="row-link -mx-4 min-h-11 py-2 leading-snug font-medium">{u.title}<ArrowRight size={16} aria-hidden className="go" /></Link></li>)}</ul>;
 }
-const Head = ({ m }: { m: Man }) => <div className="flex min-h-36 items-stretch"><Face src={m.photo} name={m.name} sizes="140px" className="w-30 saroy:arch saroy:mt-5 saroy:ml-5 saroy:h-28 saroy:w-23 ovoz:mt-5 ovoz:ml-5 ovoz:size-24 ovoz:rounded-full" /><div className="min-w-0 self-center p-4 leading-snug"><p className="text-lg leading-[1.15] title">{m.name}</p><p className="mt-1.5 text-sm text-ink/75">{m.role}</p></div></div>;
+const Head = ({ m }: { m: Man }) => <div className="flex min-h-36 items-stretch"><Face src={m.photo} name={m.name} sizes="140px" className="mt-5 ml-5 size-24 rounded-full" /><div className="min-w-0 self-center p-4 leading-snug"><p className="text-lg leading-[1.15] title">{m.name}</p><p className="mt-1.5 text-sm text-ink/75">{m.role}</p></div></div>;
 
 /** Universitet tuzilmasi, kim kimga bo'ysunishi admin paneldagi «Tuzilma» sahifasida: rektor, prorektorlar va bo'limlari, pastda fakultetlar */
 export async function Org({ l, d }: { l: Locale; d: Dict }) {
@@ -32,7 +32,7 @@ export async function Org({ l, d }: { l: Locale; d: Dict }) {
       </ul>
       <h2 className="h-sec mt-14 mb-6">{t.faculties}</h2>
       <ul className="wall grid-cols-[repeat(auto-fill,minmax(min(100%,19rem),1fr))]">
-        {faculties.filter((f) => !f.office).map((f) => <li key={f.slug}><Link href={href(l, `/faculty/${f.slug}`)} className="card-link group flex h-full min-h-20 items-stretch"><Badge to="/fakultet" kind="people" className="koshin:w-16 koshin:bg-line/60 saroy:my-3 saroy:ml-3 saroy:size-13 ovoz:my-3 ovoz:ml-3 ovoz:size-14" /><span className="min-w-0 flex-1 self-center p-4 leading-snug"><span className="font-bold">{f.name}</span>{f.chairs.length > 0 && <span className="block text-sm text-muted">{f.chairs.length}{l === 'cn' ? '' : ' '}{plural(l, f.chairs.length, d.units.chairs)}</span>}</span></Link></li>)}
+        {faculties.filter((f) => !f.office).map((f) => <li key={f.slug}><Link href={href(l, `/faculty/${f.slug}`)} className="card-link group flex h-full min-h-20 items-stretch"><Badge to="/fakultet" kind="people" className="my-3 ml-3 size-14" /><span className="min-w-0 flex-1 self-center p-4 leading-snug"><span className="font-bold">{f.name}</span>{f.chairs.length > 0 && <span className="block text-sm text-muted">{f.chairs.length}{l === 'cn' ? '' : ' '}{plural(l, f.chairs.length, d.units.chairs)}</span>}</span></Link></li>)}
       </ul>
     </section>
   );

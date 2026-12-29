@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
-import { PageHead } from '@/components/ui';
 import { Cookie, FileText, Lock, Target, UserCheck } from 'lucide-react';
+import { PageHead } from '@/components/heads';
 import { loc, type LP } from '@/lib/api';
 import { dict } from '@/lib/i18n';
 import { privacyText } from '@/lib/privacy';

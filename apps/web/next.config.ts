@@ -11,12 +11,12 @@ export default {
     { source: '/api/:path*', destination: `${api}/v1/:path*` },
     { source: '/uploads/:path*', destination: `${api}/uploads/:path*` },
   ],
-  // Eski saytning maxsus manzillari, har tilda va har ko'rinishda (/v2, /v3)
-  redirects: async () => ['', '/v2', '/v3'].flatMap((v) => ['', '/ru', '/en', '/cn'].flatMap((l) => [
-    { source: `${v}${l}/news`, destination: `${v}${l}/yangiliklar`, permanent: true },
-    { source: `${v}${l}/contact`, destination: `${v}${l}/aloqa`, permanent: true },
-    { source: `${v}${l}/site/reception`, destination: `${v}${l}/murojaat`, permanent: true },
-  ])),
+  // Eski saytning maxsus manzillari, har tilda
+  redirects: async () => ['', '/ru', '/en', '/cn'].flatMap((l) => [
+    { source: `${l}/news`, destination: `${l}/yangiliklar`, permanent: true },
+    { source: `${l}/contact`, destination: `${l}/aloqa`, permanent: true },
+    { source: `${l}/site/reception`, destination: `${l}/murojaat`, permanent: true },
+  ]),
   headers: async () => [{
     source: '/:path*',
     headers: [

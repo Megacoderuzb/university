@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { ExternalLink } from 'lucide-react';
+import { PageHead } from '@/components/heads';
 import { Subpages } from '@/components/subpages';
-import { PageHead } from '@/components/ui';
 import { loc, pickPages, tree, type LP } from '@/lib/api';
 import { dict, href, plural } from '@/lib/i18n';
 

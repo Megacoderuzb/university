@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import { PageHead, PEOPLE, Pager, PersonCard } from '@/components/ui';
+import { PageHead } from '@/components/heads';
+import { PEOPLE, Pager, PersonCard } from '@/components/ui';
 import { api, loc, pageNo, str, type Faculty, type LP, type Member } from '@/lib/api';
 import { dict, href, plural } from '@/lib/i18n';
 
@@ -13,7 +14,7 @@ export default async function Staff({ params, searchParams }: LP) {
   return (
     <>
       <PageHead l={l} d={d} title={d.staffT} crumbs={[{ name: d.staffT }]} shot="kafedra">
-        <form action={href(l, '/staff')} role="search" className="mt-8 grid max-w-3xl gap-x-1 gap-y-4 saroy:gap-x-2.5 ovoz:gap-x-2.5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end">
+        <form action={href(l, '/staff')} role="search" className="mt-8 grid max-w-3xl gap-y-4 gap-x-2.5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end">
           <label><span className="label">{d.staffPh}</span><input name="q" type="search" defaultValue={q} className="field border-paper!" maxLength={100} /></label>
           <label><span className="label">{d.faculty}</span><select name="faculty" defaultValue={faculty} className="field border-paper!"><option value="">{d.allFaculties}</option>{list.map((f) => <option key={f.slug} value={f.slug}>{f.name}</option>)}</select></label>
           <button className="btn-mint">{d.find}</button>

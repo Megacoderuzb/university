@@ -2,7 +2,7 @@ import { ChevronRight, Phone, Scale } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { AppealDesk, type Official } from '@/components/appeal';
-import { PageHead } from '@/components/ui';
+import { PageHead } from '@/components/heads';
 import { api, loc, site, type LP } from '@/lib/api';
 import { appealText } from '@/lib/appeal-text';
 import { dial } from '@/lib/contacts';
@@ -26,7 +26,7 @@ export default async function Reception({ params }: LP) {
       <PageHead l={l} d={d} title={t.title} crumbs={[{ name: t.title }]} lead={t.intro} shot="hujjat" />
       <AppealDesk l={l} t={t} bot={d.bot} officials={people}>
         <section aria-labelledby="yol">
-          <h2 id="yol" className="rule-t pt-4 text-2xl leading-tight">{t.how}</h2>
+          <h2 id="yol" className="pt-4 text-2xl leading-tight">{t.how}</h2>
           <ol className="mt-5 wall">
             {t.hows.map((x, i) => <li key={i} className="flex min-h-16 items-stretch bg-mist"><span aria-hidden className="grid w-14 shrink-0 place-items-center bg-leaf text-2xl disp tabular-nums">{i + 1}</span><span className="min-w-0 self-center p-4 leading-snug wrap-anywhere">{x}</span></li>)}
           </ol>

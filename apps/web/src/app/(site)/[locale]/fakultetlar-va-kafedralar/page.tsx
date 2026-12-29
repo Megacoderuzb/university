@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Filter } from '@/components/filter';
-import { Facts, PageHead } from '@/components/ui';
+import { PageHead } from '@/components/heads';
+import { Facts } from '@/components/ui';
 import { FacultyRows } from '@/components/units';
 import { api, loc, type Faculty, type LP, type Program } from '@/lib/api';
 import { dict, plural } from '@/lib/i18n';

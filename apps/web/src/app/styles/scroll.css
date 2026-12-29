@@ -1,15 +1,13 @@
 /*
  * Scroll bar. Sahifani brauzerning o'zi suradi, faqat ko'rinishi saytniki: klaviatura, g'ildirak va ekran o'quvchisi odatdagidek ishlaydi.
  * Sichqonchali qurilmada chiqadi. Telefon va planshetda tizimning o'z chizig'i qoladi: u kontent ustida suzadi va joy egallamaydi.
- * Sahifaniki kengroq va ko'rinishga xos, oyna, menyu va jadvallar ichidagisi ingichka, rangi o'sha joyning yozuvidan.
+ * Sahifaniki kengroq, oyna, menyu va jadvallar ichidagisi ingichka, rangi o'sha joyning yozuvidan.
  */
 :root {
-  --sb: 14px; --sb-gap: 3px; --sb-r: 0;
-  --sb-track: var(--color-mist); --sb-thumb: var(--color-pine); --sb-hover: var(--color-link);
+  --sb: 16px; --sb-gap: 4px; --sb-r: 99px;
+  --sb-track: var(--color-leaf); --sb-thumb: var(--color-pine); --sb-hover: var(--color-link);
   --sb-in: color-mix(in srgb, currentColor 55%, transparent);
 }
-html[data-look='saroy'] { --sb: 13px; --sb-gap: 4px; --sb-r: 99px; --sb-thumb: color-mix(in srgb, var(--color-pine) 72%, var(--color-paper)); --sb-hover: var(--color-pine); }
-html[data-look='ovoz'] { --sb: 16px; --sb-gap: 4px; --sb-r: 99px; --sb-track: var(--color-leaf); }
 html[data-contrast] { --sb: 18px; --sb-gap: 2px; --sb-track: #fff; --sb-thumb: #000; --sb-hover: #00329e; --sb-in: currentColor; }
 
 @media (hover: hover) and (pointer: fine) and (forced-colors: none) {

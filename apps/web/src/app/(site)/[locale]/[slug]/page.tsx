@@ -6,23 +6,21 @@ import { notFound, permanentRedirect, redirect } from 'next/navigation';
 import { AdmissionHelp } from '@/components/admission';
 import { GoalArch, goalOf, GoalStrip } from '@/components/goal';
 import { DocList } from '@/components/docs';
+import { PageHead } from '@/components/heads';
 import { SideNav } from '@/components/side';
 import { special } from '@/components/special';
 import { childRow, Steps, Subpages, type Row } from '@/components/subpages';
 import { Directory, Lead, People, Team } from '@/components/team';
 import { hasToc, read, Text, TocSide, TocTop } from '@/components/text';
-import { Facts, PageHead } from '@/components/ui';
+import { Facts } from '@/components/ui';
 import { api, loc, pickPages, site, tree, type LP, type Page } from '@/lib/api';
-import { date, dict, href, plural, type Dict, type Locale } from '@/lib/i18n';
-import { bare } from '@/lib/look';
+import { bare as path, date, dict, href, plural, type Dict, type Locale } from '@/lib/i18n';
 import { pageText } from '@/lib/page-text';
 import { links } from '@/lib/prose';
 import { ROUTES } from '@/lib/routes';
 import { shotOf } from '@/lib/shots';
 
 type P = LP<{ slug: string }>;
-/** Bo'limning o'z rangi: sahifa boshidagi matnli koshin shu rangda */
-const TONE: Record<string, 'link' | 'deep'> = { applicants: 'link', students: 'link', activity: 'deep' };
 const load = async (params: P['params']) => {
   const { locale, slug } = await params, l = await loc(locale);
   if (!/^[\w-]+$/.test(slug)) notFound();
@@ -54,7 +52,7 @@ async function steps(p: Page, l: Locale, d: Dict) {
 /** Faqat havolalardan iborat matn: ichki sahifalar o'z nomi bilan qatorlarga, tashqi manzillar hujjatlarga qo'shiladi */
 async function sorted(refs: { title: string; url: string }[], l: Locale) {
   const inner = refs.filter((x) => /^\/(?!uploads\/)/.test(x.url)), all = inner.length ? await tree(l) : [];
-  const rows = inner.map((x) => { const slug = bare(x.url).slice(1), n = all.find((y) => y.slug === slug); return { title: n?.title ?? x.title, to: n?.url ? href(l, n.url) : x.url }; });
+  const rows = inner.map((x) => { const slug = path(x.url).slice(1), n = all.find((y) => y.slug === slug); return { title: n?.title ?? x.title, to: n?.url ? href(l, n.url) : x.url }; });
   return { rows, files: refs.filter((x) => !inner.includes(x)) };
 }
 
@@ -94,7 +92,7 @@ export default async function ContentPage({ params }: P) {
   const at = near ? near.items.findIndex((i) => i.slug === p.slug) : -1, next = near && at >= 0 ? near.items[at + 1] : undefined;
   return (
     <>
-      <PageHead l={l} d={d} title={goal?.name ?? p.title} lead={own.facts || goal ? undefined : sums} shot={goal ? undefined : shotOf(p.slug, section?.key)} src={(!goal && p.image) || undefined} big={!up && !goal} tone={TONE[section?.key ?? '']} art={goal && <GoalArch g={goal} />}
+      <PageHead l={l} d={d} title={goal?.name ?? p.title} lead={own.facts || goal ? undefined : sums} shot={goal ? undefined : shotOf(p.slug, section?.key)} src={(!goal && p.image) || undefined} big={!up && !goal} art={goal && <GoalArch g={goal} />}
         crumbs={[...(section?.key === 'sdg' ? [{ name: d.sdg, to: '/brm' }] : section && !section.hidden ? [{ name: section.title }] : []), ...p.trail.map((x) => ({ name: x.title, to: `/${x.slug}` })), { name: p.title }]}>
         {own.facts && <Facts list={own.facts} />}
         {own.actions && <div className="mt-8 flex flex-wrap gap-3">{own.actions}</div>}
@@ -115,7 +113,7 @@ export default async function ContentPage({ params }: P) {
           )}
           {people.late}
           <DocList docs={files} d={d} l={l} alone={bare && !own.wide} page={p.title} />
-          {(p.editedAt || next) && <p className="flex flex-wrap items-center justify-between gap-x-10 gap-y-4 rule-t pt-5">
+          {(p.editedAt || next) && <p className="flex flex-wrap items-center justify-between gap-x-10 gap-y-4 pt-5">
             {p.editedAt && <span className="text-sm text-muted">{d.updated}: {date(l, p.editedAt)}</span>}
             {next && <Link href={href(l, next.url ?? `/${next.slug}`)} className="tlink group ml-auto inline-flex min-h-11 items-center gap-2 text-right"><span><span className="block text-sm text-muted">{t.nextUp}</span><span className="font-semibold">{next.title}</span></span><ArrowRight size={18} aria-hidden className="go" /></Link>}
           </p>}

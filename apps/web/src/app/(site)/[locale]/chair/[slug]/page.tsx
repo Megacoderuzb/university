@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
+import { PageHead } from '@/components/heads';
 import { SideNav } from '@/components/side';
 import { Lead } from '@/components/team';
 import { hasToc, read, Text, TocSide, TocTop } from '@/components/text';
 import { TongueLinks } from '@/components/tongues';
-import { PageHead, PEOPLE, PersonCard, Tabs } from '@/components/ui';
+import { PEOPLE, PersonCard, Tabs } from '@/components/ui';
 import { api, loc, type Chair, type LP } from '@/lib/api';
 import { dict, href, position } from '@/lib/i18n';
 import { intro } from '@/lib/intro';
@@ -40,7 +41,7 @@ export default async function ChairPage({ params }: P) {
               <div className="space-y-10">
                 {groups.map((g) => (
                   <div key={g.title}>
-                    <h3 className="mb-4 flex items-baseline justify-between gap-3 rule-t pt-3 text-2xl title">{g.title}<span className="tabular-nums">{g.list.length}</span></h3>
+                    <h3 className="mb-4 flex items-baseline justify-between gap-3 pt-3 text-2xl title">{g.title}<span className="tabular-nums">{g.list.length}</span></h3>
                     <ul className={PEOPLE}>{g.list.map((m) => <PersonCard key={m.id} m={m} l={l} d={d} />)}</ul>
                   </div>
                 ))}

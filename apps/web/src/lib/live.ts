@@ -1,7 +1,7 @@
 /**
  * Admin panelda o'zgaradigan hamma narsa: sayt yozuvlari, qabul raqamlari, hamkorlar, suratlar, havolalar.
  * Har so'rov boshida `loc()` (lib/api.ts) API'dan yangilab turadi, server komponentlari shu yerdan o'qiydi.
- * Brauzerdagi komponentlarga kerakli bo'lagi `useLive()` (components/look.tsx) orqali boradi.
+ * Brauzerdagi komponentlarga kerakli bo'lagi `useLive()` (components/live.tsx) orqali boradi.
  */
 export type Locale = 'uz' | 'ru' | 'en' | 'cn';
 export type T4 = Partial<Record<Locale, string>>;

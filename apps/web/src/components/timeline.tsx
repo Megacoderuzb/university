@@ -26,8 +26,8 @@ export function Timeline({ doc, lang }: { doc: Doc; lang?: string }) {
     {intro && prose(intro.blocks)}
     <ol className="@container">
       {(intro ? all : points(years)).map((x, i) => (
-        <li key={i} className="grid gap-x-10 rule-t pt-4 pb-12 last:pb-0 @min-[44rem]:grid-cols-[minmax(9rem,1fr)_minmax(0,3fr)]">
-          <p className="self-start text-[clamp(3.25rem,9cqw,6.5rem)] leading-[0.9] disp koshin:tracking-[-0.05em] text-link tabular-nums ovoz:w-fit ovoz:rounded-full ovoz:bg-mint ovoz:px-6 ovoz:py-4 ovoz:text-[clamp(1.75rem,4.4cqw,2.75rem)] ovoz:text-ink @min-[44rem]:sticky @min-[44rem]:top-24">{x.years.map((y) => <span key={y} className="block">{y}</span>)}</p>
+        <li key={i} className="grid gap-x-10 pt-4 pb-12 last:pb-0 @min-[44rem]:grid-cols-[minmax(9rem,1fr)_minmax(0,3fr)]">
+          <p className="self-start leading-[0.9] disp tabular-nums w-fit rounded-full bg-mint px-6 py-4 text-[clamp(1.75rem,4.4cqw,2.75rem)] text-ink @min-[44rem]:sticky @min-[44rem]:top-24">{x.years.map((y) => <span key={y} className="block">{y}</span>)}</p>
           {prose(x.blocks, 'mt-5 @min-[44rem]:mt-2')}
         </li>
       ))}

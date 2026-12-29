@@ -1,15 +1,15 @@
 import { NextResponse, type NextRequest } from 'next/server';
 
-/** Manzil boshi: ko'rinish (/v2, /v3) va til (/ru, /en, /cn), ikkalasi ham bo'lmasligi mumkin */
+/** Manzil boshidagi til (/ru, /en, /cn). Undan oldin /v2 yoki /v3 bo'lsa, sayt uch xil dizaynda ko'rsatilgan paytdagi havola */
 const HEAD = /^(?:\/(v[123])(?=\/|$))?(?:\/(uz|ru|en|cn)(?=\/|$))?/;
 
-/** O'zbekcha sahifalar eski saytdagidek prefikssiz ochiladi: /universitet-haqida → ichkarida /uz/universitet-haqida, /v2/ru/rektorat → /ru-v2/rektorat */
+/** O'zbekcha sahifalar eski saytdagidek prefikssiz ochiladi: /universitet-haqida → ichkarida /uz/universitet-haqida */
 export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl, [head, view, lang] = HEAD.exec(pathname)!, path = pathname.slice(head.length).replace(/^\/+/, '/') || '/';
-  // Asosiy ko'rinish va o'zbek tili manzilda yozilmaydi
-  if (view === 'v1' || lang === 'uz') {
+  // O'zbek tili manzilda yozilmaydi, dizayn raqami yozilgan eski havola ham shu sahifaga keladi
+  if (view || lang === 'uz') {
     const u = req.nextUrl.clone();
-    u.pathname = `${view && view !== 'v1' ? `/${view}` : ''}${lang && lang !== 'uz' ? `/${lang}` : ''}${path === '/' ? '' : path}` || '/';
+    u.pathname = `${lang && lang !== 'uz' ? `/${lang}` : ''}${path === '/' ? '' : path}` || '/';
     return NextResponse.redirect(u, 308);
   }
   const nonce = btoa(crypto.randomUUID());
@@ -30,8 +30,8 @@ export function proxy(req: NextRequest) {
   headers.set('x-path', path);
   headers.set('content-security-policy', csp);
 
-  const own = (!view && lang) || /^\/admin(\/|$)/.test(pathname), u = req.nextUrl.clone();
-  if (!own) u.pathname = `/${lang ?? 'uz'}${view ? `-${view}` : ''}${path === '/' ? '' : path}`;
+  const own = lang || /^\/admin(\/|$)/.test(pathname), u = req.nextUrl.clone();
+  if (!own) u.pathname = `/uz${path === '/' ? '' : path}`;
   const res = own ? NextResponse.next({ request: { headers } }) : NextResponse.rewrite(u, { request: { headers } });
   res.headers.set('content-security-policy', csp);
   return res;

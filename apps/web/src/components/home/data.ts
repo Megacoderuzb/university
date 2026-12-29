@@ -13,7 +13,7 @@ const up = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 /** Son va so'z: xitoychada orasi ochilmaydi */
 export const count = (l: Locale, n: number, forms: string[]) => `${money(n, l)}${l === 'cn' ? '' : ' '}${plural(l, n, forms)}`;
 
-/** Bosh sahifaning mazmuni: uchala ko'rinishda bir xil, faqat chizilishi boshqa (koshin.tsx, saroy.tsx, ovoz.tsx) */
+/** Bosh sahifaning mazmuni. Chizilishi home.tsx da */
 export async function homeData(l: Locale) {
   const d = dict(l), t = pageText(l), { intake, links, ranks } = live();
   const [s, programs, life, soon, ann, office, units] = await Promise.all([

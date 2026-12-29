@@ -41,7 +41,7 @@ export function Fees({ l }: { l: Locale }) {
       <h2 className="h-sec">{fill(t.title, { year: live().intake.feeYear })}</h2><p className="mt-3 max-w-[60ch] text-muted">{t.lead}</p>
       {groups.map((g) => (
         <div key={g.title} className="mt-9">
-          <h3 className="mb-4 rule-t pt-3 text-2xl leading-tight title">{g.title}</h3>
+          <h3 className="mb-4 pt-3 text-2xl leading-tight title">{g.title}</h3>
           <ul className="wall hues grid-cols-[repeat(auto-fill,minmax(min(100%,19rem),1fr))]">
             {g.rows.map(([name, f]) => (
               <li key={name} className="flex flex-col justify-between gap-8 bg-[var(--hue)] p-6 sm:p-7">
@@ -74,7 +74,7 @@ export function Grants({ l, d, programs }: P) {
         <tbody>
           {list.map((x) => {
             const [a, b] = x.intake!.grant!;
-            return <tr key={x.id} className="rule-t2 align-top"><td className={`${cell} w-full pl-0`}>{x.part ? <><span className="font-medium">{x.part}</span><span className="block text-sm text-muted">{x.field}</span></> : <span className="font-medium">{x.field}</span>}<span aria-hidden className="mt-2.5 flex h-3.5 overflow-clip r-mark"><span className="bg-link" style={{ width: `${(a / max) * 100}%` }} /><span className="bg-mint" style={{ width: `${(b / max) * 100}%` }} /></span></td><td className={`${cell} text-right font-semibold tabular-nums`}>{a}</td><td className={`${cell} pr-0 text-right tabular-nums`}>{b}</td></tr>;
+            return <tr key={x.id} className="border-t-2 border-line align-top"><td className={`${cell} w-full pl-0`}>{x.part ? <><span className="font-medium">{x.part}</span><span className="block text-sm text-muted">{x.field}</span></> : <span className="font-medium">{x.field}</span>}<span aria-hidden className="mt-2.5 flex h-3.5 overflow-clip r-mark"><span className="bg-link" style={{ width: `${(a / max) * 100}%` }} /><span className="bg-mint" style={{ width: `${(b / max) * 100}%` }} /></span></td><td className={`${cell} text-right font-semibold tabular-nums`}>{a}</td><td className={`${cell} pr-0 text-right tabular-nums`}>{b}</td></tr>;
           })}
         </tbody>
       </table>

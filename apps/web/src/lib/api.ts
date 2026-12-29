@@ -1,9 +1,8 @@
 import 'server-only';
 import { notFound } from 'next/navigation';
-import type { Locale } from './i18n';
+import { isLocale, type Locale } from './i18n';
 import { keeper } from './keep';
 import { setLive, type Live, type T4 } from './live';
-import { place, setLook } from './look';
 
 const API = process.env.API_URL ?? 'http://localhost:4000';
 
@@ -71,8 +70,8 @@ export async function refresh() {
   const r = await read(`${API}/v1/live`).catch(() => null);
   if (r?.status === 200 && r.text !== last) { setLive(JSON.parse(r.text) as Live); last = r.text; }
 }
-/** Manzildagi til. Ko'rinishini ham shu yerda eslab qoladi: har sahifa ishni shundan boshlaydi */
-export async function loc(s: string): Promise<Locale> { const at = place(s); if (!at) notFound(); await refresh(); setLook(at.look); return at.l; }
+/** Manzildagi til. Har sahifa ishni shundan boshlaydi: admin panelda o'zgarganini ham olib keladi */
+export async function loc(s: string): Promise<Locale> { if (!isLocale(s)) notFound(); await refresh(); return s; }
 export const str = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? '';
 export const pageNo = (v: string | string[] | undefined) => Math.min(10_000, Math.max(1, Number.parseInt(str(v), 10) || 1));
 export const site = (l: Locale) => api<Site>('/site', l);

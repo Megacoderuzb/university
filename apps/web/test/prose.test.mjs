@@ -108,3 +108,16 @@ test('kartalarni takrorlagan kafedralar ro‘yxati sarlavhasi bilan tushib qolad
   assert.deepEqual(without(doc, ['Rus tili kafedrasi', 'Koreys tili kafedrasi']).toc.map((h) => h.text), ['Tarix', 'Hamkorlik']);
   assert.equal(without(doc, ['Rus tili kafedrasi']), doc);
 });
+test('nomi va sanasi ketma-ket yozilgan anjumanlar kartalarga aylanadi, mundarijaga tushmaydi', () => {
+  const one = (n, when) => `<p><strong>“Tilşunoslik masalalari ${n}”</strong></p><p>${when}, 2026-yil<br>\nXalqaro anjuman<br>\n<a href="https://x.uz/${n}">Batafsil</a></p>`;
+  const d = prose(`<p>Kirish matni shu yerda.</p>${one(1, '19-fevral')}${one(2, '22–23-aprel')}${one(3, '4-mart')}<p><strong>Aloqa uchun</strong></p><p>Matn</p>`);
+  assert.equal(d.blocks.length, 4);
+  assert.match(d.blocks[1], /^<ul class="talks"><li><p class="when"><b>19<\/b> fevral<\/p><div><h3>“Tilşunoslik masalalari 1”<\/h3><p>Xalqaro anjuman<\/p><p><a /);
+  assert.match(d.blocks[1], /<b>22–23<\/b> aprel/);
+  assert.deepEqual(d.toc.map((x) => x.text), ['Aloqa uchun']);
+  assert.equal(prose(`<p>Kirish.</p>${one(1, '19-fevral')}${one(2, '4-mart')}`).toc.length, 2);
+});
+test('so‘z o‘rtasida uzilgan qalin yozuv so‘z oxirigacha cho‘ziladi', () => {
+  assert.equal(prose('<p>Talaba <strong>Umirzakov Esenkeldiyevi</strong>ç oltin medal oldi.</p>').blocks[0], '<p>Talaba <strong>Umirzakov Esenkeldiyeviç</strong> oltin medal oldi.</p>');
+  assert.equal(prose('<p><strong>Dekan</strong> Azzamov</p>').blocks[0], '<p><strong>Dekan</strong> Azzamov</p>');
+});

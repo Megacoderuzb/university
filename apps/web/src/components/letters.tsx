@@ -5,8 +5,8 @@ import type { Tongue } from '@/lib/tongues';
 /** Bo'lak ranglari: sayt palitrasidan, yozuvi har birida o'qiladi */
 export const TONE = { pine: 'on-dark bg-pine text-white', deep: 'on-dark bg-pine-deep text-white', link: 'on-dark bg-link text-white', mint: 'bg-mint text-ink', leaf: 'bg-leaf text-ink', sky: 'bg-sky text-ink', sand: 'bg-sand text-ink', mist: 'bg-mist text-ink' };
 export type Tone = keyof typeof TONE;
-/** Har tilning o'z rangi: dastur kartasida tilning harfi shu rangda turadi */
-export const HUE: Partial<Record<string, Tone>> = { en: 'sky', ru: 'sand', de: 'leaf', fr: 'mint', ar: 'sand', zh: 'mint', es: 'sky', ja: 'leaf', ko: 'sand', it: 'sky', tr: 'mint' };
+/** Har tilning o'z rangi: bosh sahifada ham, dastur kartalarida ham bir xil. Yorqin yashil bu yerda yo'q, u ustiga kelganda chiqadi */
+export const HUE: Partial<Record<string, Tone>> = { en: 'sky', ru: 'sand', de: 'leaf', fr: 'sky', ar: 'sand', zh: 'leaf', es: 'sky', ja: 'sand', ko: 'leaf', it: 'sky', tr: 'sand' };
 
 /** Tillarning o'ziga xos harflari. O'zbekcha harflar umumiy to'plamda */
 const LETTERS: Record<Tongue, string[]> = { en: ['W', 'th'], ru: ['Ж', 'Щ'], de: ['ß', 'ü'], fr: ['é', 'ç'], ar: ['ع', 'ض'], zh: ['语', '文'], es: ['ñ', '¿'], ja: ['あ', 'の'], ko: ['한', '글'], it: ['è', 'gli'], tr: ['ğ', 'ı'] };

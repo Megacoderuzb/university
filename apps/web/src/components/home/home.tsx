@@ -5,7 +5,7 @@ import { dial } from '@/lib/contacts';
 import { dayTime, href, plural, shortDate } from '@/lib/i18n';
 import { money } from '@/lib/page-text';
 import { Picture, Shoot } from '../heads';
-import { Letter, letterOf } from '../letters';
+import { HUE, Letter, letterOf, TONE } from '../letters';
 import { Services } from '../services';
 import { Face, PostCard } from '../ui';
 import { halves, type HomeData } from './data';
@@ -46,17 +46,17 @@ export function HomeView({ l, d, t, s, st, tongues, line, tasks, lead, stories, 
 
       <section className={block}>
         <Head>{d.pickTongue}</Head>
-        <ul className="flex flex-wrap gap-2.5 lg:gap-3.5">
-          {tongues.map((x, i) => (
-            <li key={x.code} className="max-sm:w-full">
-              <Link href={x.to} className={`group flex items-center gap-3.5 rounded-full p-2 pr-5 transition-colors duration-200 hover:bg-mint active:bg-mint ${TINT[(i * 3 + 1) % 4]}`}>
-                <span className="grid size-15 shrink-0 place-items-center rounded-full bg-paper [container-type:size] lg:size-18"><Letter c={letterOf(x.code)} /></span>
-                <span className="min-w-0 flex-1 leading-tight"><span className="disp block text-xl lg:text-2xl">{x.name}</span><span className="mt-1 block text-[0.9375rem] font-medium text-ink/78">{x.n}{l === 'cn' ? '' : ' '}{plural(l, x.n, d.tracks)}</span></span>
-                <ArrowRight size={22} aria-hidden className="shrink-0 transition-transform duration-200 group-hover:translate-x-1" />
+        <ul className="grid grid-cols-2 gap-2 max-[21rem]:grid-cols-1 sm:flex sm:flex-wrap sm:gap-2.5 lg:gap-3.5">
+          {tongues.map((x) => (
+            <li key={x.code} className="min-w-0">
+              <Link href={x.to} className={`group flex h-full items-center gap-2.5 rounded-full p-1.5 pr-3 sm:gap-3.5 sm:p-2 sm:pr-5 transition-colors duration-200 hover:bg-mint active:bg-mint ${TONE[HUE[x.code] ?? 'mist']}`}>
+                <span className="grid size-12 shrink-0 place-items-center rounded-full bg-paper [container-type:size] sm:size-15 lg:size-18"><Letter c={letterOf(x.code)} /></span>
+                <span className="min-w-0 flex-1 leading-tight"><span className="disp block text-[min(0.9375rem,4.1vw)] sm:text-xl lg:text-2xl">{x.name}</span><span className="mt-1 block text-[0.8125rem] font-medium text-ink/78 sm:text-[0.9375rem]">{x.n}{l === 'cn' ? '' : ' '}{plural(l, x.n, d.tracks)}</span></span>
+                <ArrowRight size={22} aria-hidden className="shrink-0 transition-transform duration-200 group-hover:translate-x-1 max-sm:hidden" />
               </Link>
             </li>
           ))}
-          <li className="max-sm:w-full"><Link href={href(l, '/dasturlar')} className="group flex min-h-19 items-center justify-between gap-4 rounded-full bg-pine px-8 text-white transition-colors duration-200 hover:bg-mint hover:text-ink active:bg-mint active:text-ink lg:min-h-22"><span className="disp text-xl lg:text-2xl">{d.allPrograms}</span><ArrowRight size={22} aria-hidden className="transition-transform duration-200 group-hover:translate-x-1" /></Link></li>
+          <li className="max-sm:col-span-full"><Link href={href(l, '/dasturlar')} className="group flex min-h-15 sm:min-h-19 items-center justify-between gap-4 rounded-full bg-pine px-8 text-white transition-colors duration-200 hover:bg-mint hover:text-ink active:bg-mint active:text-ink lg:min-h-22"><span className="disp text-xl lg:text-2xl">{d.allPrograms}</span><ArrowRight size={22} aria-hidden className="transition-transform duration-200 group-hover:translate-x-1" /></Link></li>
         </ul>
       </section>
 
@@ -65,7 +65,7 @@ export function HomeView({ l, d, t, s, st, tongues, line, tasks, lead, stories, 
           <div className="grid gap-x-14 gap-y-9 @min-[60rem]:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
             <div className="flex flex-col justify-between gap-9">
               <div><h2 className="h-big">{d.admission}</h2><p className="mt-5 max-w-[46ch] text-lg text-pretty">{season.line} <span className="text-white/80">{season.data}</span></p></div>
-              <dl className="grid gap-2.5 @min-[34rem]:grid-cols-3">{seats.map(([n, name], i) => <div key={name} className={`flex flex-col-reverse justify-center rounded-full px-5 py-7 text-center @min-[34rem]:py-10 ${['bg-mint text-ink', 'bg-leaf text-ink', 'bg-sand text-ink'][i]}`}><dt className="mt-1.5 leading-snug font-semibold">{name}</dt><dd className="disp text-[clamp(1.9rem,3.4cqw,3rem)] leading-none tabular-nums">{n}</dd></div>)}</dl>
+              <dl className="grid grid-cols-3 gap-2 @max-[15rem]:grid-cols-1 @min-[34rem]:gap-2.5">{seats.map(([n, name], i) => <div key={name} className={`flex flex-col-reverse justify-center rounded-[1.75rem] px-1.5 py-5 text-center @min-[34rem]:rounded-full @min-[34rem]:px-5 @min-[34rem]:py-10 ${['bg-mint text-ink', 'bg-leaf text-ink', 'bg-sand text-ink'][i]}`}><dt className="mt-1.5 text-[0.8125rem] leading-snug font-semibold @min-[34rem]:text-base">{name}</dt><dd className="disp text-[clamp(1.25rem,6cqw,1.9rem)] whitespace-nowrap @min-[34rem]:text-[clamp(1.9rem,3.4cqw,3rem)] leading-none tabular-nums">{n}</dd></div>)}</dl>
               {s.admission && <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1"><Phone size={18} aria-hidden className="text-mint" />{d.committee}: <a href={dial(s.admission.phone.replace(/[^+\d]/g, ''))} className="qlink py-1.5 font-bold underline decoration-white/40 hover:text-mint">{s.admission.phone}</a></p>}
             </div>
             <ul className="grid grid-cols-1 content-center gap-2.5">{steps.map((x) => <li key={x.to}><Link href={x.to} className="group flex min-h-16 items-center justify-between gap-4 rounded-[2rem] bg-white/10 py-2.5 pr-2.5 pl-6 text-lg leading-snug font-bold transition-colors duration-200 hover:bg-mint hover:text-ink active:bg-mint active:text-ink"><span className="min-w-0 hyphens-auto wrap-break-word">{x.name}</span><Go /></Link></li>)}</ul>
@@ -101,7 +101,7 @@ export function HomeView({ l, d, t, s, st, tongues, line, tasks, lead, stories, 
             )}
             <div className="flex flex-col rounded-[2.25rem] bg-sky p-5 sm:p-9 lg:rounded-[3rem]">
               <h2 className="h-sec mb-6 px-1">{d.announcements}</h2>
-              {notes.length ? <ul className="space-y-2.5">{notes.map((p) => <li key={p.slug} className="group relative rounded-[2rem] rounded-bl-md bg-paper px-6 py-5 transition-colors duration-200 hover:bg-mint"><h3 className="title text-lg leading-[1.28] text-pretty"><Link href={href(l, `/news/${p.slug}`)} className="line-clamp-3 after:absolute after:inset-0">{p.title}</Link></h3><time dateTime={p.publishedAt} className="mt-2 block text-[0.9375rem] text-ink/78">{shortDate(l, p.publishedAt)}</time></li>)}</ul> : <p>{d.noPosts}</p>}
+              {notes.length ? <ul className={`grid gap-2.5 ${soon.length ? '' : 'lg:grid-cols-2'}`}>{notes.map((p) => <li key={p.slug} className="group relative rounded-[2rem] rounded-bl-md bg-paper px-6 py-5 transition-colors duration-200 hover:bg-mint"><h3 className="title text-lg leading-[1.28] text-pretty"><Link href={href(l, `/news/${p.slug}`)} className="line-clamp-3 after:absolute after:inset-0">{p.title}</Link></h3><time dateTime={p.publishedAt} className="mt-2 block text-[0.9375rem] text-ink/78">{shortDate(l, p.publishedAt)}</time></li>)}</ul> : <p>{d.noPosts}</p>}
               <p className="mt-auto pt-6"><Link href={href(l, '/yangiliklar?kind=announcement')} className="btn bg-paper hover:bg-mint active:bg-mint">{d.allAnn}<ArrowRight size={18} aria-hidden /></Link></p>
             </div>
           </div>
@@ -110,7 +110,7 @@ export function HomeView({ l, d, t, s, st, tongues, line, tasks, lead, stories, 
 
       <section className={block}>
         <Head more={d.facultiesAll} to={href(l, '/fakultetlar-va-kafedralar')}>{t.org.faculties}</Head>
-        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <ul className="deck grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {faculties.map((f) => (
             <li key={f.slug}>
               <Link href={f.to} className="group flex h-full items-center gap-4 rounded-[2.5rem] bg-mist p-3 pr-6 transition-colors duration-200 hover:bg-mint active:bg-mint">

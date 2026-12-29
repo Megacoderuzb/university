@@ -33,11 +33,11 @@ export const Body = ({ html, l, d, untranslated, name }: { html: string; l: Loca
 /** Kamida uchta sarlavhasi bor matngagina mundarija kerak. Telefonda matn ustida yig'ilgan holda, keng ekranda yonda turadi. */
 export const hasToc = (doc: Doc) => doc.toc.length > 2;
 export const TocTop = ({ doc, d }: { doc: Doc; d: Dict }) => hasToc(doc) && (
-  <details className="unfold no-print group mb-8 rounded-lg bg-mist lg:hidden">
+  <details className="unfold no-print group mb-8 overflow-clip rounded-lg bg-mist lg:hidden">
     <summary className="flex min-h-12 list-none items-center justify-between gap-3 px-4 font-semibold">{d.onPage}<ChevronDown size={18} aria-hidden className="shrink-0 text-link transition-transform duration-200 group-open:rotate-180" /></summary>
     <nav aria-label={d.onPage} className="pb-4"><Toc items={doc.toc} /></nav>
   </details>
 );
 export const TocSide = ({ doc, d }: { doc: Doc; d: Dict }) => hasToc(doc) && (
-  <nav aria-label={d.onPage} className="no-print hidden max-h-[calc(100dvh-8rem)] overflow-y-auto overscroll-contain lg:sticky lg:top-26 lg:block"><h2 className="pt-4 pb-3 text-xl leading-tight title">{d.onPage}</h2><Toc items={doc.toc} /></nav>
+  <nav aria-label={d.onPage} className="no-print r-card hidden max-h-[calc(100dvh-8rem)] overflow-y-auto overscroll-contain bg-mist pt-2 pb-4 lg:sticky lg:top-26 lg:block"><h2 className="px-4 pt-4 pb-3 text-xl leading-tight title">{d.onPage}</h2><Toc items={doc.toc} /></nav>
 );

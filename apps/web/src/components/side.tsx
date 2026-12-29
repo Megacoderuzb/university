@@ -14,3 +14,11 @@ export function SideNav({ title, to, items: all, more }: { title: string; to?: s
     </nav>
   );
 }
+
+/** Keng sahifaning (tuzilma, binolar) oxirida qo'shni sahifalar: yon ustun o'rniga butun qatorda tugmalar */
+export const NearRow = ({ title, items }: { title: string; items: { title: string; to: string; on: boolean }[] }) => (
+  <nav aria-label={title} className="no-print r-panel bg-mist p-6 sm:p-9">
+    <h2 className="h-sec">{title}</h2>
+    <ul className="mt-6 flex flex-wrap gap-2">{items.map((i) => <li key={i.to} className="max-w-full"><Link href={i.to} aria-current={i.on ? 'page' : undefined} className="flex min-h-11 items-center rounded-3xl bg-paper px-5 py-2 leading-snug font-semibold transition-colors duration-150 hover:bg-hover hover:text-onhover active:bg-hover aria-[current]:bg-pine aria-[current]:text-white">{i.title}</Link></li>)}</ul>
+  </nav>
+);

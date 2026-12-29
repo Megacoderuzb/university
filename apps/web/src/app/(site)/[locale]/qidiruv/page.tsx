@@ -1,11 +1,12 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Search } from 'lucide-react';
+import { ArrowRight, Search } from 'lucide-react';
 import { PageHead } from '@/components/heads';
+import { Logo } from '@/components/logo';
 import { Often } from '@/components/often';
 import { Courses } from '@/components/programs';
 import { Subpages } from '@/components/subpages';
-import { Band, PEOPLE, PersonCard } from '@/components/ui';
+import { Band, Img, PEOPLE, PersonCard } from '@/components/ui';
 import { api, loc, str, type LP, type Member, type Post, type Program } from '@/lib/api';
 import { simple } from '@/lib/find';
 import { date, dict, href, plural, type Locale } from '@/lib/i18n';
@@ -58,13 +59,13 @@ export default async function SearchPage({ params, searchParams }: LP) {
         {named && people}
         {r && r.pages.length > 0 && (
           <Band id="sahifa" name={d.pagesT} n={r.pages.length}>
-            <ul className="space-y-6">{r.pages.map((p) => <li key={p.slug}><Link href={href(l, `/${p.slug}`)} className="tlink text-xl leading-snug font-bold!">{p.title}</Link>{p.excerpt && <p className="mt-1 text-muted"><Mark text={p.excerpt} terms={terms} /></p>}</li>)}</ul>
+            <ul className="wall sm:grid-cols-2">{r.pages.map((p) => <li key={p.slug}><Link href={href(l, `/${p.slug}`)} className="card-link flex h-full items-start justify-between gap-4 px-6 py-5"><span className="min-w-0"><span className="title block text-lg leading-snug text-pretty">{p.title}</span>{p.excerpt && <span className="mt-1.5 line-clamp-3 text-[0.9375rem] leading-normal text-muted"><Mark text={p.excerpt} terms={terms} /></span>}</span><ArrowRight size={20} aria-hidden className="go mt-1" /></Link></li>)}</ul>
           </Band>
         )}
         {!named && people}
         {r && r.posts.length > 0 && (
           <Band id="xabar" name={d.news} n={r.posts.length}>
-            <ul className="space-y-6">{r.posts.map((p) => <li key={p.slug}><time dateTime={p.publishedAt} className="text-sm text-muted">{date(l, p.publishedAt)}</time><p className="mt-0.5"><Link href={href(l, `/news/${p.slug}`)} className="tlink text-xl leading-snug font-bold!">{p.title}</Link></p></li>)}</ul>
+            <ul className="wall sm:grid-cols-2">{r.posts.map((p) => <li key={p.slug} className="card-link relative flex items-center gap-4 p-3 pr-5">{p.cover ? <Img src={p.cover} alt="" sizes="112px" className="h-20 w-28 shrink-0 rounded-[1.5rem] object-cover" /> : <span aria-hidden className="grid h-20 w-28 shrink-0 place-items-center rounded-[1.5rem] bg-leaf"><Logo className="size-11" /></span>}<div className="min-w-0"><h3 className="leading-snug font-bold text-pretty"><Link href={href(l, `/news/${p.slug}`)} className="line-clamp-3 after:absolute after:inset-0">{p.title}</Link></h3><time dateTime={p.publishedAt} className="mt-1 block text-sm text-muted">{date(l, p.publishedAt)}</time></div></li>)}</ul>
           </Band>
         )}
       </div>

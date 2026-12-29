@@ -12,7 +12,8 @@ import { HUE, Letter, letterOf, TONE } from './letters';
 
 type D = Pick<Dict, 'bachelor' | 'master' | 'day' | 'evening' | 'external' | 'nothing' | 'tongue'>;
 type T = Pick<PageText, 'any' | 'clear' | 'showMore' | 'subject' | 'finder'>;
-const SIZE = 12;
+/** Birinchi ko'rinadigan kartalar soni. Telefonda ham pastdagi bo'limlar uzoqda qolib ketmaydi */
+const SIZE = 6;
 const sum = (s?: Seats) => (s ? s[0] + s[1] : 0);
 
 /** O'rinlar o'zbek va rus guruhlariga bo'lingan: chiziq ulushini, ostidagi yozuv sonini ko'rsatadi */
@@ -63,7 +64,8 @@ export function Finder({ tracks, t, d, l, years, lang = '', admission }: { track
   const list = useMemo(() => {
     const words = simple(on.q).split(' ').filter(Boolean);
     const has = (x: Track) => (admission && x.intake ? (on.form === 'evening' ? !!x.intake.evening : on.form !== 'external') : !on.form || x.forms.includes(on.form as Form));
-    return tracks.filter((x) => (!on.lang || x.lang === (on.lang === 'x' ? '' : on.lang)) && (!on.level || x.level === on.level) && has(x) && (!on.subject || x.intake?.exam.includes(on.subject as Subject)) && words.every((w) => simple(`${x.field} ${x.part} ${x.code}`).includes(w)));
+    // Bu yil qabul raqamlari bor yo'nalishlar oldinda
+    return tracks.toSorted((a, b) => Number(!a.intake) - Number(!b.intake)).filter((x) => (!on.lang || x.lang === (on.lang === 'x' ? '' : on.lang)) && (!on.level || x.level === on.level) && has(x) && (!on.subject || x.intake?.exam.includes(on.subject as Subject)) && words.every((w) => simple(`${x.field} ${x.part} ${x.code}`).includes(w)));
   }, [on, tracks, admission]);
   const pick = (name: string, key: keyof typeof start, items: [string, string][]) => (
     <label key={key} className="min-w-0 flex-1 basis-33"><span className="label">{name}</span><select value={on[key]} onChange={(e) => set({ [key]: e.target.value })} className="field border-paper!"><option value="">{t.any}</option>{items.map(([v, n]) => <option key={v} value={v}>{n}</option>)}</select></label>

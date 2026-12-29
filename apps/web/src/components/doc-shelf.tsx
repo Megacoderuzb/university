@@ -41,7 +41,8 @@ export function DocShelf({ docs, t, inline }: { docs: Doc[]; t: T; inline?: bool
   }
   return (
     <>
-      <ul className="wall grid-cols-[repeat(auto-fill,minmax(min(100%,21rem),1fr))]">
+      {/* Nomi uzun hujjatlar kengroq kartada: tor joyda besh-olti qatorga bo'linib ketadi */}
+      <ul className={`wall ${docs.some((x) => x.title.length > 60) ? 'grid-cols-[repeat(auto-fill,minmax(min(100%,24rem),1fr))]' : 'grid-cols-[repeat(auto-fill,minmax(min(100%,21rem),1fr))]'}`}>
         {docs.map((x, i) => {
           const Icon = readable(x) ? Eye : x.type === 'WEB' || !own(x.url) ? ArrowUpRight : Download;
           return (

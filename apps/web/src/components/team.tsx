@@ -81,13 +81,13 @@ export function Leaders({ list, l, d, hours }: { list: Member[]; l: Locale; d: D
 /** Suratli jamoa: ism, lavozim, aloqa */
 export function Team({ list, l, d }: { list: Mate[]; l: Locale; d: Dict }) {
   return (
-    <ul className="wall hues grid-cols-[repeat(auto-fill,minmax(min(100%,26rem),1fr))]">
+    <ul className="wall grid-cols-[repeat(auto-fill,minmax(min(100%,26rem),1fr))]">
       {list.map((m, i) => {
         const c = card(m);
         return (
-          <li key={i} className="flex min-h-48 bg-[var(--hue)] items-center pl-5">
+          <li key={i} className="flex min-h-48 items-center bg-mist pl-5 max-[22rem]:flex-col max-[22rem]:items-start max-[22rem]:pt-6 max-[22rem]:pl-0 max-[22rem]:[&>:first-child]:ml-5">
             <Face src={m.photo} name={m.name} sizes="176px" className="size-26 rounded-full sm:size-32" />
-            <div className="min-w-0 self-center p-5">
+            <div className="min-w-0 self-center px-5 py-7 max-[22rem]:self-start max-[22rem]:pt-4">
               <h2 className="title text-xl leading-[1.15] text-pretty"><Name m={m} l={l} className="qlink" /></h2>
               <p className="mt-2 text-[0.9375rem] leading-snug text-ink/75">{m.role}{c.rest && c.rest !== m.role && <><br />{c.rest}</>}</p>
               <Lines c={c} d={d} className="mt-3" />

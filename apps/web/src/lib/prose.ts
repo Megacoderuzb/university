@@ -176,10 +176,26 @@ function frames(list: string[], name: string): string[] {
   return out;
 }
 
+const HEAD = /^(?:<h[2-4](?: id="([^"]+)")?>|<p>\s*<strong>)((?:(?!<\/?strong>)[\s\S])*)(?:<\/h[2-4]>|<\/strong>\s*<\/p>)$/, WHEN = /^<p>\s*(\d{1,2}(?:\s*[–-]\s*\d{1,2})?)\s*[-\s]\s*(\p{L}{3,})[^<]{0,20}<br\s*\/?>([\s\S]*)<\/p>$/u;
+/** «Nomi», ostida «19-fevral, 2026-yil / Xalqaro anjuman / Batafsil»: ketma-ket kelsa, tadbirlar jadvali. Kartalarga aylanadi, nomlari mundarijadan tushadi */
+function talks(list: string[], toc: Heading[]): Doc {
+  const pair = (i: number) => { const h = HEAD.exec(list[i] ?? ''), w = WHEN.exec(list[i + 1] ?? ''); return h && w && { id: h[1], name: h[2]!, day: w[1]!.replace(/\s*[–-]\s*/, '–'), month: w[2]!, rows: w[3]!.split(BR).filter((x) => plain(x)) }; };
+  const out: string[] = [], gone: (string | undefined)[] = [];
+  for (let i = 0; i < list.length;) {
+    const run: Exclude<ReturnType<typeof pair>, null>[] = [];
+    for (let x = pair(i); x; x = pair(i + run.length * 2)) run.push(x);
+    if (run.length < 3 || !run.every((x) => x.rows.every(even))) { out.push(list[i++]!); continue; }
+    out.push(`<ul class="talks">${run.map((x) => `<li><p class="when"><b>${x.day}</b> ${x.month}</p><div><h3>${x.name}</h3>${x.rows.map((r) => `<p>${r.trim()}</p>`).join('')}</div></li>`).join('')}</ul>`);
+    gone.push(...run.map((x) => x.id));
+    i += run.length * 2;
+  }
+  return { blocks: out, toc: toc.filter((h) => !gone.includes(h.id)) };
+}
+
 /** `names`: sahifa va universitet nomi. Matn shu nomlar bilan boshlansa, takrori chiqmaydi */
 export function prose(html: string, ...names: string[]): Doc {
-  // Manzilsiz havola va tagiga chizilgan yozuv bosiladigan joydek ko'rinadi; qavs ichidagi ortiqcha bo'shliq ham olinadi
-  const clean = html.replace(/<a\b(?![^>]*\shref=)[^>]*>([\s\S]*?)<\/a>/g, '$1').replace(/<\/?u>/g, '').replace(/\((?:\s|&nbsp;)+(?=\S)/g, '(').replace(/(?<=\S)(?:\s|&nbsp;)+\)/g, ')');
+  // Manzilsiz havola va tagiga chizilgan yozuv bosiladigan joydek ko'rinadi; qavs ichidagi ortiqcha bo'shliq ham olinadi, so'z o'rtasida uzilgan qalin yozuv so'z oxirigacha cho'ziladi
+  const clean = html.replace(/<a\b(?![^>]*\shref=)[^>]*>([\s\S]*?)<\/a>/g, '$1').replace(/<\/?u>/g, '').replace(/<\/(strong|em)>(\p{L}{1,3})(?!\p{L})/gu, '$2</$1>').replace(/\((?:\s|&nbsp;)+(?=\S)/g, '(').replace(/(?<=\S)(?:\s|&nbsp;)+\)/g, ')');
   let list = lists(frames(blocks(clean).flatMap(table).flatMap(split).flatMap(airy), names[0] ?? '')).map(terms).map(flow);
   while (list[1] && (level(list[0]!) || title(list[0]!)) && repeats(plain(list[0]!), names)) list = list.slice(1);
   // Butun matn qalin bo'lsa, bu sarlavha emas, muallifning uslubi
@@ -202,7 +218,7 @@ export function prose(html: string, ...names: string[]): Doc {
     toc.push({ id, text: plain(body) });
     return `<h2 id="${id}">${body}</h2>`;
   });
-  return { blocks: out, toc };
+  return talks(out, toc);
 }
 
 /** Matndagi ro'yxat `names`ni qaytarsa (masalan, kafedralar kartalar bo'lib chiqqan sahifada), sarlavhasi bilan tushib qoladi */

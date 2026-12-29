@@ -7,7 +7,7 @@ import { AdmissionHelp } from '@/components/admission';
 import { GoalArch, goalOf, GoalStrip } from '@/components/goal';
 import { DocList } from '@/components/docs';
 import { PageHead } from '@/components/heads';
-import { SideNav } from '@/components/side';
+import { NearRow, SideNav } from '@/components/side';
 import { special } from '@/components/special';
 import { childRow, Steps, Subpages, type Row } from '@/components/subpages';
 import { Directory, Lead, People, Team } from '@/components/team';
@@ -75,10 +75,11 @@ export default async function ContentPage({ params }: P) {
   // Yon ro'yxat: ichki sahifada qo'shni sahifalar, menyudagi sahifada shu guruhning o'zi
   const up = p.trail.at(-1), group = section && [section, ...section.groups].find((g) => g.key === p.sectionKey);
   const side = up ? { title: up.title, to: `/${up.slug}`, items: p.siblings } : group && { title: group.title, to: section?.key === 'sdg' ? '/brm' : '', items: group.items };
+  const beside = (items: { slug: string; title: string; url?: string | null }[]) => items.map((i) => ({ title: i.title, to: href(l, i.url ?? `/${i.slug}`), on: i.slug === p.slug }));
   const goal = section?.key === 'sdg' ? goalOf(p.title) : null, near = !goal && side && side.items.length > 1 ? side : null;
   const { list: refs, doc } = links(read(p.body, l, p.title)), help = section?.key === 'applicants' && settings.admission;
   const [route, extra, own] = await Promise.all([steps(p, l, d), sorted(refs, l), special({ p, l, d, doc, settings })]);
-  const people = staff(p, l, d), words = own.text === 'hide' ? null : doc, toc = words && own.text !== 'fold' && hasToc(words) ? words : null, aside = near || help || toc;
+  const people = staff(p, l, d), words = own.text === 'hide' ? null : doc, toc = words && own.text !== 'fold' && hasToc(words) ? words : null;
   // Bo'limlar kartalarida yoki bosqichlarda bor sahifalar pastda takrorlanmaydi
   const directory = isDirectory(p), listed = new Set([...(directory ? p.staff.map((s) => s.href && href(l, s.href)) : []), ...(route ?? []).flatMap((s) => s.rows.map((r) => r.to))]);
   const kids = p.children.map((c) => childRow(c, l, d)), more = [...kids, ...extra.rows.filter((r) => !kids.some((k) => k.to === r.to))].filter((r) => !listed.has(r.to));
@@ -89,6 +90,8 @@ export default async function ContentPage({ params }: P) {
   const n = (k: 'docs' | 'pages', x: number) => (x > 1 ? [`${x}${l === 'cn' ? '' : ' '}${plural(l, x, d.inside[k])}`] : []), sums = [...n('pages', p.children.length), ...n('docs', files.filter((x) => /\.(?:pdf|docx?|xlsx?|pptx?)(?:[?#]|$)/i.test(x.url)).length)].join(l === 'cn' ? '，' : ', ');
   // Asosiy mazmuni keng ko'rinishning o'zi bo'lsa, u tepada turadi
   const top = !!own.wide && (!text || own.text === 'fold') && !own.main && !route && !p.staff.length, wide = own.wide && <div className={`wrap space-y-18 lg:space-y-24 ${top ? 'pt-10 lg:pt-14' : 'pt-18 lg:pt-24'}`}>{own.wide}</div>;
+  // Keng mazmunli sahifada yon ustun yolg'iz qolib, chapi bo'sh turardi: qo'shni sahifalar pastda butun qatorda
+  const row = top && near && !help && !toc ? near : null, aside = (!row && near) || help || toc;
   const at = near ? near.items.findIndex((i) => i.slug === p.slug) : -1, next = near && at >= 0 ? near.items[at + 1] : undefined;
   return (
     <>
@@ -113,15 +116,16 @@ export default async function ContentPage({ params }: P) {
           )}
           {people.late}
           <DocList docs={files} d={d} l={l} alone={bare && !own.wide} page={p.title} />
-          {(p.editedAt || next) && <p className="flex flex-wrap items-center justify-between gap-x-10 gap-y-4 pt-5">
+          {row && <NearRow title={row.title} items={beside(row.items)} />}
+          {(p.editedAt || (next && !row)) && <p className="flex flex-wrap items-center justify-between gap-x-10 gap-y-4">
             {p.editedAt && <span className="text-sm text-muted">{d.updated}: {date(l, p.editedAt)}</span>}
-            {next && <Link href={href(l, next.url ?? `/${next.slug}`)} className="tlink group ml-auto inline-flex min-h-11 items-center gap-2 text-right"><span><span className="block text-sm text-muted">{t.nextUp}</span><span className="font-semibold">{next.title}</span></span><ArrowRight size={18} aria-hidden className="go" /></Link>}
+            {next && !row && <Link href={href(l, next.url ?? `/${next.slug}`)} className="group ml-auto flex max-w-full items-center gap-5 rounded-[2rem] bg-mist py-3 pr-3 pl-6 leading-snug transition-colors duration-150 hover:bg-hover hover:text-onhover active:bg-hover"><span className="min-w-0"><span className="block text-sm text-muted group-hover:text-onhover">{t.nextUp}</span><span className="block font-bold">{next.title}</span></span><span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-full bg-paper text-ink transition-transform duration-200 group-hover:translate-x-1"><ArrowRight size={19} /></span></Link>}
           </p>}
         </div>
         {aside && (
           <div className="flex flex-col gap-y-6">
             {help && <div className="max-lg:order-first"><AdmissionHelp a={help} l={l} d={d} /></div>}
-            {near && <SideNav title={near.title} to={near.to && href(l, near.to)} items={near.items.map((i) => ({ title: i.title, to: href(l, i.url ?? `/${i.slug}`), on: i.slug === p.slug }))} more={d.all} />}
+            {near && !row && <SideNav title={near.title} to={near.to && href(l, near.to)} items={beside(near.items)} more={d.all} />}
             {toc && <TocSide doc={toc} d={d} />}
           </div>
         )}

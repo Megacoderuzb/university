@@ -3,6 +3,7 @@
 @import '@fontsource-variable/golos-text';
 @import '@fontsource-variable/manrope';
 @import './looks/tokens.css';
+@import './looks/scroll.css';
 @import './looks/saroy.css' layer(components);
 @import './looks/ovoz.css' layer(components);
 
@@ -51,6 +52,8 @@
   /* Ustuni ko'rsatilmagan grid eng uzun so'z bo'yicha kengayib ketmasin */
   :where(.grid) { grid-template-columns: minmax(0, 1fr); }
   html { font-size: calc(100% * var(--text-scale, 1)); scroll-padding-top: 6.5rem; }
+  /* Yuqori menyu doim ko'rinib turadi: Tab bilan unga o'tganda sahifa tepaga surilmasin */
+  header :is(a, button, input) { scroll-margin-top: -6.5rem; }
   body { @apply bg-paper text-ink font-sans antialiased wrap-break-word; }
   h1, h2 { font-family: var(--font-display); font-weight: var(--disp-w); letter-spacing: var(--disp-t); }
   h3 { letter-spacing: -0.015em; }
@@ -132,7 +135,7 @@
   .wall { display: grid; gap: var(--gap); grid-template-columns: minmax(0, 1fr); & > *, & > li > * { min-width: 0; } }
   /* Telefonda yonga suriladigan qator: keyingi kartaning cheti ko'rinib turadi */
   @media (width < 40rem) {
-    .rail { display: flex; margin-inline: calc(-1 * var(--gut)); padding: 0 var(--gut) 0.75rem; scroll-padding-inline: var(--gut); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: thin;
+    .rail { display: flex; margin-inline: calc(-1 * var(--gut)); padding: 0 var(--gut) 0.75rem; scroll-padding-inline: var(--gut); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory;
       & > * { flex: none; width: 82%; scroll-snap-align: start; }
     }
   }
@@ -171,7 +174,7 @@
   /* Sarlavha pastidagi bo'lim tugmalari: Murojaat, Yangiliklar */
   .tab { @apply inline-flex min-h-15 flex-none items-center px-5 text-left leading-tight font-semibold transition-colors duration-150 hover:bg-hover active:bg-hover sm:px-6 sm:text-lg; &:is([aria-selected='true'], [aria-pressed='true'], [aria-current]) { @apply bg-paper text-ink shadow-[inset_0_5px_var(--color-mint)]; } }
   .tabbar { @apply bg-mist; }
-  .tabs { @apply flex overflow-x-auto bg-mist; padding-inline: max(0px, calc(var(--gut) - 1.5rem)); scrollbar-width: none; }
+  .tabs { @apply flex overflow-x-auto bg-mist; padding-inline: max(0px, calc(var(--gut) - 1.5rem)); }
   [data-row] { transition: box-shadow 150ms; &[data-drag] { box-shadow: 0 0 0 2px var(--color-link); background: var(--color-tint); } }
   .label { @apply mb-1.5 block text-sm font-medium; }
 }
@@ -226,7 +229,6 @@ html[data-contrast] {
 html[data-noimg] main img { visibility: hidden; }
 
 /* Ochiladigan menyu paneli va yon oyna */
-html:has(dialog[open]) { overflow: hidden; }
 .reader-box::backdrop { background: rgb(7 43 38 / 0.7); }
 .mega { visibility: hidden; opacity: 0; transition: opacity 0.16s ease, visibility 0s 0.16s; }
 .mega[data-open] { visibility: visible; opacity: 1; transition-delay: 0s; }

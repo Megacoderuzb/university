@@ -1,0 +1,41 @@
+/*
+ * Scroll bar. Sahifani brauzerning o'zi suradi, faqat ko'rinishi saytniki: klaviatura, g'ildirak va ekran o'quvchisi odatdagidek ishlaydi.
+ * Sichqonchali qurilmada chiqadi. Telefon va planshetda tizimning o'z chizig'i qoladi: u kontent ustida suzadi va joy egallamaydi.
+ * Sahifaniki kengroq va ko'rinishga xos, oyna, menyu va jadvallar ichidagisi ingichka, rangi o'sha joyning yozuvidan.
+ */
+:root {
+  --sb: 14px; --sb-gap: 3px; --sb-r: 0;
+  --sb-track: var(--color-mist); --sb-thumb: var(--color-pine); --sb-hover: var(--color-link);
+  --sb-in: color-mix(in srgb, currentColor 55%, transparent);
+}
+html[data-look='saroy'] { --sb: 13px; --sb-gap: 4px; --sb-r: 99px; --sb-thumb: color-mix(in srgb, var(--color-pine) 72%, var(--color-paper)); --sb-hover: var(--color-pine); }
+html[data-look='ovoz'] { --sb: 16px; --sb-gap: 4px; --sb-r: 99px; --sb-track: var(--color-leaf); }
+html[data-contrast] { --sb: 18px; --sb-gap: 2px; --sb-track: #fff; --sb-thumb: #000; --sb-hover: #00329e; --sb-in: currentColor; }
+
+@media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+  /* Yo'lagi doim turadi: qisqa sahifaga o'tganda yoki oyna ochilganda sahifa yonga sakramaydi */
+  html { overflow-y: scroll; }
+  ::-webkit-scrollbar { width: 11px; height: 11px; }
+  ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+  ::-webkit-scrollbar-thumb { min-width: 48px; min-height: 48px; border: 3px solid transparent; border-radius: var(--sb-r); background: var(--sb-in) padding-box; }
+  ::-webkit-scrollbar-thumb:hover, ::-webkit-scrollbar-thumb:active { background-color: currentColor; }
+  /* Sahifa yo'lagining ko'rinishini Chrome body'dan, Safari html'dan oladi */
+  :is(html, body)::-webkit-scrollbar { width: var(--sb); }
+  :is(html, body)::-webkit-scrollbar-track { background: var(--sb-track); }
+  :is(html, body)::-webkit-scrollbar-thumb { min-height: 64px; border-width: var(--sb-gap); background-color: var(--sb-thumb); }
+  :is(html, body)::-webkit-scrollbar-thumb:hover, :is(html, body)::-webkit-scrollbar-thumb:active { background-color: var(--sb-hover); }
+
+  /* Firefox: shakli tizimniki, rangi saytniki */
+  @supports not selector(::-webkit-scrollbar) {
+    html { scrollbar-color: var(--sb-thumb) var(--sb-track); }
+    body * { scrollbar-width: thin; scrollbar-color: var(--sb-in) transparent; }
+  }
+}
+.tabs { scrollbar-width: none; &::-webkit-scrollbar { display: none; } }
+
+/* Oyna ochiq payt orqadagi sahifa surilmaydi. Yo'lakning joyi qoladi va orqa fon bilan birga qorayadi */
+html { transition: background-color 0.26s; }
+html:has(dialog[open]) body { min-height: 100dvh; }
+html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; background-color: color-mix(in srgb, var(--color-pine-deep) 60%, var(--sb-track)); }
+/* Galereya butun ekranni egallaydi: yo'lak ham o'shaning rangida */
+html:has(.whole[open]) { background-color: var(--color-pine-deep); }

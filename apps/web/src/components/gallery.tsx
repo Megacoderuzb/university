@@ -19,7 +19,7 @@ export function Gallery({ shots, name, d, sheets }: { shots: string[]; name: str
           </li>
         ))}
       </ul>
-      <dialog ref={box} aria-label={d.photos} onClick={(e) => e.target === e.currentTarget && box.current?.close()} onKeyDown={(e) => { if (e.key === 'ArrowLeft') go(-1); if (e.key === 'ArrowRight') go(1); }} className="on-dark m-0 size-full max-h-none max-w-none bg-pine-deep text-white backdrop:bg-pine-deep">
+      <dialog ref={box} aria-label={d.photos} onClick={(e) => e.target === e.currentTarget && box.current?.close()} onKeyDown={(e) => { if (e.key === 'ArrowLeft') go(-1); if (e.key === 'ArrowRight') go(1); }} className="whole on-dark m-0 size-full max-h-none max-w-none bg-pine-deep text-white backdrop:bg-pine-deep">
         <div className="grid h-full grid-rows-[auto_minmax(0,1fr)] gap-3 p-3 sm:p-5">
           <div className="flex items-center justify-between gap-4"><p aria-live="polite" className="pl-2 tabular-nums">{at + 1} / {n}</p>
             <div className="flex gap-1">

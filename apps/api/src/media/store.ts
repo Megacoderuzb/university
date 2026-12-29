@@ -8,6 +8,9 @@ import { config } from '../config.js';
 import type { Db } from '../db/db.module.js';
 import { media } from '../db/schema.js';
 
+/** Kesh asl faylni ochiq ushlab turadi: Windows'da bunday faylni o'chirib bo'lmaydi */
+sharp.cache(false);
+
 export const UPLOAD_ROOT = resolve(config.UPLOAD_DIR);
 const DOCS: Record<string, string> = {
   'application/pdf': 'pdf',

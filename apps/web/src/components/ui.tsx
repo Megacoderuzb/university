@@ -2,8 +2,9 @@ import Link from 'next/link';
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import type { CSSProperties, ReactNode } from 'react';
 import type { Member, Post } from '@/lib/api';
-import { date, dayTime, dict, href, position, type Dict, type Locale } from '@/lib/i18n';
+import { date, dayTime, href, position, type Dict, type Locale } from '@/lib/i18n';
 import { look } from '@/lib/look';
+import { sizes as widths, thrifty } from '@/lib/shots';
 import { Crumbs, HeadOvoz, HeadSaroy, Shoot, type HeadProps } from './heads';
 import { fit, lettersFor, LetterTile, StarTile, TONE } from './koshin';
 import { Logo } from './logo';
@@ -14,7 +15,7 @@ export function Img({ src, alt, className, sizes = '100vw', eager }: { src: stri
     // Rasmlar API'da allaqachon webp qilib siqilgan: next/image kerak emas.
     // eslint-disable-next-line @next/next/no-img-element
     <img src={src} alt={alt} className={className} loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : undefined} decoding="async"
-      {...(local ? { srcSet: `${src.replace(/\.webp$/, '-640.webp')} 640w, ${src} 1920w`, sizes } : {})} />
+      {...(local ? { srcSet: widths(src), sizes: thrifty(sizes) } : {})} />
   );
 }
 
@@ -145,19 +146,19 @@ export function PostRow({ p, l, d }: { p: Post; l: Locale; d: Dict }) {
 /** Surati yo'q odamning ismidan ikki harf: "Azizova Nodira" → "AN" */
 export const initials = (name: string) => name.split(/\s+/).filter((w) => /^\p{L}/u.test(w)).slice(0, 2).map((w) => w[0]!.toUpperCase()).join('');
 /** Odam surati. Surati yo'qda ismining bosh harflari */
-export function Face({ src, name, sizes = '96px', className }: { src: string | null; name: string; sizes?: string; className: string }) {
-  return src ? <Img src={src} alt="" sizes={sizes} className={`${className} shrink-0 bg-leaf object-cover object-top`} />
+export function Face({ src, name, sizes = '96px', eager, className }: { src: string | null; name: string; sizes?: string; eager?: boolean; className: string }) {
+  return src ? <Img src={src} alt="" sizes={sizes} eager={eager} className={`${className} shrink-0 bg-leaf object-cover object-top`} />
     : <span aria-hidden className={`${className} @container grid shrink-0 place-items-center bg-pine text-mint`}><span className="text-[max(1.125rem,36cqw)] leading-none disp">{initials(name)}</span></span>;
 }
 
 /** Xodim kartasi: surati, ismi, lavozimi. Butun karta uning sahifasini ochadi, email alohida bosiladi */
-export function PersonCard({ m, l }: { m: Member & { unit?: string }; l: Locale }) {
-  const post = m.position && position(dict(l), m.position);
+export function PersonCard({ m, l, d }: { m: Omit<Member, 'id'> & { id: number | null; unit?: string; href?: string }; l: Locale; d: Dict }) {
+  const post = m.position && position(d, m.position);
   return (
     <li className="card-link group relative flex min-h-30 items-stretch leading-snug ovoz:items-center ovoz:pl-4">
       <Face src={m.photo} name={m.name} sizes="120px" className="w-26 saroy:arch saroy:mt-4 saroy:ml-4 saroy:h-28 saroy:w-23 saroy:self-end ovoz:size-22 ovoz:rounded-full" />
       <div className="flex min-w-0 flex-1 flex-col justify-center p-4">
-        <Link href={href(l, `/teacher/${m.id}`)} className="block text-[1.0625rem] leading-[1.2] title text-pretty after:absolute after:inset-0">{m.name}</Link>
+        <Link href={href(l, m.href ?? `/teacher/${m.id}`)} className="block text-[1.0625rem] leading-[1.2] title text-pretty after:absolute after:inset-0">{m.name}</Link>
         {post && <p className="mt-1.5 text-[0.9375rem] leading-snug text-muted">{post}</p>}
         {m.unit && <p className="mt-0.5 line-clamp-2 text-sm text-muted">{m.unit}</p>}
         {m.email && <a href={`mailto:${m.email}`} className="qlink relative mt-1 block py-0.5 text-sm leading-snug text-link wrap-anywhere"><Email>{m.email}</Email></a>}

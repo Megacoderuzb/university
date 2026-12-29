@@ -22,6 +22,13 @@
       "when": 1798225319685,
       "tag": "0002_menu_groups_events",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798524020987,
+      "tag": "0003_statements_edited_image",
+      "breakpoints": true
     }
   ]
 }

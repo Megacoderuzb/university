@@ -2,14 +2,15 @@ import 'server-only';
 import { notFound } from 'next/navigation';
 import type { Locale } from './i18n';
 import { keeper } from './keep';
+import { setLive, type Live, type T4 } from './live';
 import { place, setLook } from './look';
 
 const API = process.env.API_URL ?? 'http://localhost:4000';
 
-export type Post = { slug: string; kind: 'news' | 'event' | 'announcement'; title: string; excerpt: string; cover: string | null; publishedAt: string; eventAt: string | null };
+export type Kind = 'news' | 'event' | 'announcement' | 'statement';
+export type Post = { slug: string; kind: Kind; title: string; excerpt: string; cover: string | null; publishedAt: string; eventAt: string | null };
 export type PostList = { items: Post[]; total: number; page: number; size: number };
 export type PostFull = Post & { body: string; untranslated: boolean; author: string | null; more: Post[] };
-type T4 = Partial<Record<Locale, string>>;
 export type MenuItem = { slug: string; title: string; url: string | null };
 export type MenuGroup = { key: string; title: string; items: MenuItem[] };
 export type Site = {
@@ -19,13 +20,17 @@ export type Site = {
     hotline: { phone: string; ext: string }; emails: string[];
     /** Qabul komissiyasi: `lines` ichki raqamlari */
     admission?: { phone: string; hours: T4; telegram: string; lines: { name: T4; ext: string }[] };
-    stats: { faculties: number; staff: number; chairs: number; students: number; founded: number; partners: number };
-    buildings: { name: T4; address: T4; phone: string; map: string; photo?: string | null }[];
-    services: { name: string; url: string; key: string }[]; social: Record<string, string>;
+    stats: { staff: number; students: number; founded: number; partners: number };
+    buildings: { name: T4; address: T4; phone: string; map: string; photo?: string | null; study?: number | null; dorm?: number | null; area?: number | null; green?: number | null }[];
+    services: { name: string; url: string; key: string; title?: T4; hint?: T4 }[]; social: Record<string, string>;
+    footer: { useful: { name: T4; url: string }[]; state: { name: T4; url: string }[] };
   };
 };
 export type Page = {
-  slug: string; title: string; body: string; untranslated: boolean; sectionKey: string | null; updatedAt: string;
+  slug: string; title: string; body: string; untranslated: boolean; sectionKey: string | null;
+  /** Matni admin panelda oxirgi marta o'zgartirilgan sana, tegilmagan bo'lsa null */
+  editedAt: string | null; image: string | null;
+  /** Oldingi manzillari */ aka: string[];
   documents: { title: string; url: string }[];
   /** `unit`: kartadagi havola ochadigan sahifaning nomi */
   staff: { name: string; role: string; note: string; photo: string | null; href: string | null; unit: string }[];
@@ -60,13 +65,19 @@ export async function api<T>(path: string, locale: Locale, params: Record<string
 }
 
 export type LP<P = object> = { params: Promise<{ locale: string } & P>; searchParams: Promise<Record<string, string | string[] | undefined>> };
+let last = '';
+/** Admin panelda o'zgargan yozuv, raqam va suratlarni olib keladi */
+export async function refresh() {
+  const r = await read(`${API}/v1/live`).catch(() => null);
+  if (r?.status === 200 && r.text !== last) { setLive(JSON.parse(r.text) as Live); last = r.text; }
+}
 /** Manzildagi til. Ko'rinishini ham shu yerda eslab qoladi: har sahifa ishni shundan boshlaydi */
-export function loc(s: string): Locale { const at = place(s); if (!at) notFound(); setLook(at.look); return at.l; }
+export async function loc(s: string): Promise<Locale> { const at = place(s); if (!at) notFound(); await refresh(); setLook(at.look); return at.l; }
 export const str = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? '';
 export const pageNo = (v: string | string[] | undefined) => Math.min(10_000, Math.max(1, Number.parseInt(str(v), 10) || 1));
 export const site = (l: Locale) => api<Site>('/site', l);
 
-export type Node = { id: number; slug: string; title: string; parentId: number | null; section: string | null; url: string | null; docs: number };
+export type Node = { id: number; slug: string; title: string; parentId: number | null; section: string | null; url: string | null; docs: number; aka: string[] };
 export const tree = (l: Locale) => api<Node[]>('/tree', l);
 /** Berilgan sahifalardan borlarini, shu tartibda, joriy tildagi nomi bilan qaytaradi */
-export const pickPages = (all: Node[], slugs: string[]) => slugs.flatMap((s) => { const n = all.find((x) => x.slug === s); return n ? [{ title: n.title, to: n.url ?? `/${n.slug}`, docs: n.docs }] : []; });
+export const pickPages = (all: Node[], slugs: string[]) => slugs.flatMap((s) => { const n = all.find((x) => x.slug === s || x.aka.includes(s)); return n ? [{ title: n.title, to: n.url ?? `/${n.slug}`, docs: n.docs }] : []; });

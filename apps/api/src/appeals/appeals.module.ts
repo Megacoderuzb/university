@@ -12,9 +12,9 @@ import { AuditService } from '../common/audit.service.js';
 import { decrypt, encrypt, safeEqual, sha256 } from '../common/crypto.js';
 import { Zod } from '../common/http.js';
 import { DB, type Db } from '../db/db.module.js';
-import { appeals, LOCALES } from '../db/schema.js';
+import { withDefaults } from '../common/site-data.js';
+import { appeals, LOCALES, settings } from '../db/schema.js';
 
-export const ADDRESSEES = ['study', 'youth', 'science', 'international', 'finance'] as const;
 const DAY = 86_400_000;
 /** O‘RQ-445, 28-modda: ariza va shikoyat — 15 kun, taklif — bir oygacha */
 export const dueDate = (type: 'ariza' | 'shikoyat' | 'taklif', from = new Date()) => new Date(+from + (type === 'taklif' ? 30 : 15) * DAY);
@@ -22,7 +22,7 @@ const OPEN = ['new', 'in_review', 'extended'] as const;
 
 const createSchema = z.object({
   type: z.enum(['ariza', 'shikoyat', 'taklif']),
-  addressee: z.enum(ADDRESSEES),
+  addressee: z.string().regex(/^[a-z][a-z0-9-]{0,39}$/),
   fullName: z.string().trim().min(5).max(200).refine((s) => s.split(/\s+/).length >= 2, 'Familiya, ism va şarifni töliq yozing'),
   address: z.string().trim().min(5).max(400),
   phone: z.string().trim().regex(/^\+?[\d\s()-]{7,20}$/, 'Telefon raqamini tekşiring'),
@@ -48,8 +48,12 @@ const newCode = () => Array.from({ length: 10 }, () => ALPHABET[randomInt(ALPHAB
 export class AppealsService {
   constructor(@Inject(DB) private readonly db: Db, @Inject(AuditService) private readonly audit: AuditService) {}
 
+  /** Murojaat yuborsa bo'ladigan rahbarlar: admin paneldagi ro'yxat */
+  private async addressees() { return withDefaults(await this.db.select().from(settings).where(eq(settings.key, 'addressees'))).addressees; }
+
   async create(b: z.output<typeof createSchema>) {
     if (b.website) throw new BadRequestException('Söröv qabul qilinmadi');
+    if (!(await this.addressees()).some((x) => x.key === b.addressee)) throw new BadRequestException({ message: 'Murojaat kimga yuborilişini tanlang', fields: { addressee: 'Murojaat kimga yuborilişini tanlang' } });
     const code = newCode();
     const [r] = await this.db.insert(appeals).values({
       type: b.type, addressee: b.addressee, locale: b.locale, codeHash: sha256(code), consentAt: new Date(), dueAt: dueDate(b.type),
@@ -70,13 +74,14 @@ export class AppealsService {
     const open = inArray(appeals.status, [...OPEN]);
     const where = f.status === 'open' ? open : f.status === 'overdue' ? and(open, lt(appeals.dueAt, new Date())) : inArray(appeals.status, ['answered', 'rejected']);
     const size = 20;
+    const names = await this.addressees(), to = (k: string) => names.find((x) => x.key === k)?.name.uz ?? k;
     const [rows, total] = await Promise.all([
       this.db.select().from(appeals).where(where).orderBy(f.status === 'closed' ? desc(appeals.answeredAt) : asc(appeals.dueAt)).limit(size).offset((f.page - 1) * size),
       this.db.select({ n: count() }).from(appeals).where(where),
     ]);
     return {
       total: total[0]!.n, page: f.page, size,
-      items: rows.map((a) => ({ id: a.id, number: a.number, type: a.type, addressee: a.addressee, status: a.status, name: decrypt(a.nameEnc), createdAt: a.createdAt, dueAt: a.dueAt })),
+      items: rows.map((a) => ({ id: a.id, number: a.number, type: a.type, addressee: to(a.addressee), status: a.status, name: decrypt(a.nameEnc), createdAt: a.createdAt, dueAt: a.dueAt })),
     };
   }
 
@@ -86,7 +91,7 @@ export class AppealsService {
     // Shaxsiy ma'lumot ochilgani har safar jurnalga yoziladi.
     await this.audit.log({ userId: user.id, action: 'appeal_viewed', entity: 'appeal', entityId: a.number, ip });
     return {
-      id: a.id, number: a.number, type: a.type, addressee: a.addressee, status: a.status, createdAt: a.createdAt, dueAt: a.dueAt, answeredAt: a.answeredAt,
+      id: a.id, number: a.number, type: a.type, addressee: (await this.addressees()).find((x) => x.key === a.addressee)?.name.uz ?? a.addressee, status: a.status, createdAt: a.createdAt, dueAt: a.dueAt, answeredAt: a.answeredAt,
       name: decrypt(a.nameEnc), address: decrypt(a.addressEnc), phone: decrypt(a.phoneEnc), email: a.emailEnc && decrypt(a.emailEnc),
       text: decrypt(a.textEnc), answer: a.answerEnc && decrypt(a.answerEnc),
     };

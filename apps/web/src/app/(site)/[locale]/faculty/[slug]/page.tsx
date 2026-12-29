@@ -13,7 +13,7 @@ import { facultyShot } from '@/lib/shots';
 import { courses, taughtAt } from '@/lib/tongues';
 
 type P = LP<{ slug: string }>;
-const load = async (params: P['params']) => { const { locale, slug } = await params, l = loc(locale); return { l, f: await api<FacultyFull>(`/faculties/${encodeURIComponent(slug)}`, l) }; };
+const load = async (params: P['params']) => { const { locale, slug } = await params, l = await loc(locale); return { l, f: await api<FacultyFull>(`/faculties/${encodeURIComponent(slug)}`, l) }; };
 export const generateMetadata = async ({ params }: P): Promise<Metadata> => ({ title: (await load(params)).f.name });
 
 export default async function FacultyPage({ params }: P) {
@@ -36,7 +36,7 @@ export default async function FacultyPage({ params }: P) {
         </section>
       )}
       <Leaders list={f.staff} l={l} d={d} hours={card?.hours} />
-      <div className={`wrap grid gap-x-16 gap-y-14 pt-14 lg:pt-20 ${hasToc(doc) ? 'lg:grid-cols-[minmax(0,1fr)_min(20rem,30%)]' : ''}`}>
+      <div className={`wrap grid gap-x-16 gap-y-14 pt-14 lg:pt-20 ${hasToc(doc) ? 'panes lg:grid-cols-[minmax(0,1fr)_min(20rem,30%)]' : ''}`}>
         {doc.blocks.length > 0 && <section id="haqida" className="min-w-0 scroll-mt-24">{f.chairs.length > 0 && <h2 className="h-big mb-8 lg:mb-10">{d.aboutFaculty}</h2>}<TocTop doc={doc} d={d} /><Text doc={doc} d={d} untranslated={f.untranslated} short={f.chairs.length > 0} /></section>}
         <TocSide doc={doc} d={d} />
         {levels.length > 0 && <section id="dasturlar" className="col-span-full scroll-mt-24 space-y-9"><h2 className="h-big">{d.programs}</h2>{levels.map((x) => <div key={x.lv}><h3 className="mb-4 rule-t pt-3 text-2xl title">{d[x.lv]}</h3><Courses d={d} list={x.list} /></div>)}</section>}

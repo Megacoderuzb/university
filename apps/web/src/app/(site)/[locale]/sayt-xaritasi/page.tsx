@@ -6,7 +6,7 @@ import { PageHead } from '@/components/ui';
 import { api, loc, site, tree, type Faculty, type LP, type Node, type Site } from '@/lib/api';
 import { dict, href, plural, type Dict, type Locale } from '@/lib/i18n';
 
-export const generateMetadata = async ({ params }: LP): Promise<Metadata> => ({ title: dict(loc((await params).locale)).siteMap });
+export const generateMetadata = async ({ params }: LP): Promise<Metadata> => ({ title: dict(await loc((await params).locale)).siteMap });
 
 type Leaf = { key: string | number; title: string; to: string; kids?: Leaf[] };
 
@@ -30,7 +30,7 @@ function Branch({ items, l, d, forms, deep }: { items: Leaf[]; l: Locale; d: Dic
 }
 
 export default async function SiteMap({ params }: LP) {
-  const l = loc((await params).locale), d = dict(l);
+  const l = await loc((await params).locale), d = dict(l);
   const [s, nodes, faculties] = await Promise.all([site(l), tree(l), api<Faculty[]>('/faculties', l)]);
   const all = Map.groupBy(nodes, (n) => n.parentId), top = all.get(null) ?? [];
   const leaf = (n: Node): Leaf => ({ key: n.id, title: n.title, to: n.url ?? `/${n.slug}`, kids: all.get(n.id)?.map(leaf) });

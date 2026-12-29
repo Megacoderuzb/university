@@ -10,7 +10,7 @@ import { contacts } from '@/lib/contacts';
 import { dict, href, position } from '@/lib/i18n';
 
 type P = LP<{ id: string }>;
-const load = async (params: P['params']) => { const { locale, id } = await params, l = loc(locale); if (!/^\d{1,9}$/.test(id)) notFound(); return { l, p: await api<Person>(`/people/${id}`, l) }; };
+const load = async (params: P['params']) => { const { locale, id } = await params, l = await loc(locale); if (!/^\d{1,9}$/.test(id)) notFound(); return { l, p: await api<Person>(`/people/${id}`, l) }; };
 export const generateMetadata = async ({ params }: P): Promise<Metadata> => ({ title: (await load(params)).p.name });
 
 export default async function PersonPage({ params }: P) {
@@ -32,7 +32,7 @@ export default async function PersonPage({ params }: P) {
                 <h2 className="h-sec">{d.mates}</h2>
                 {chair && <Link href={href(l, chair.href)} className="tlink group inline-flex min-h-11 items-center gap-2">{d.allMates}<ArrowRight size={18} aria-hidden className="go" /></Link>}
               </div>
-              <ul className={PEOPLE}>{p.mates.map((m) => <PersonCard key={m.id} m={m} l={l} />)}</ul>
+              <ul className={PEOPLE}>{p.mates.map((m) => <PersonCard key={m.id} m={m} l={l} d={d} />)}</ul>
             </section>
           )}
         </div>

@@ -2,17 +2,19 @@ import { Controller, Get, Header, Inject, NotFoundException, Param, ParseIntPipe
 import { and, asc, type AnyColumn, count, desc, eq, gt, ilike, inArray, isNotNull, isNull, lte, ne, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { Lang, Zod } from '../common/http.js';
+import { fillNumbers, numbersOf, withDefaults, type SettingKey } from '../common/site-data.js';
 import { around, cut, normalize, pick, stripHtml } from '../common/text.js';
 import { DB, type Db } from '../db/db.module.js';
 import {
-  chairs, chairStaff, faculties, facultyStaff, pages, people, posts, programs, sections, settings, slugAliases, type I18n, type Locale,
+  chairs, chairStaff, faculties, facultyStaff, pages, people, postKindEnum, posts, programs, sections, settings, slugAliases, type I18n, type Locale,
 } from '../db/schema.js';
 import { FILE_PAGES, programFiles } from './program-files.js';
+import { hinted, nearest, vocabOf, type Vocab } from './words.js';
 
 const page = z.coerce.number().int().min(1).max(10_000).default(1);
 const q = z.string().trim().max(100).default('');
 const listSchema = z.object({
-  kind: z.enum(['news', 'event', 'announcement']).default('news'), page, q, size: z.coerce.number().int().min(1).max(24).default(12),
+  kind: z.enum(postKindEnum.enumValues).default('news'), page, q, size: z.coerce.number().int().min(1).max(24).default(12),
 }).loose();
 const calendarSchema = z.object({ size: z.coerce.number().int().min(1).max(24).default(4) }).loose();
 const staffSchema = z.object({ page, q, faculty: z.string().trim().max(120).default('') }).loose();
@@ -36,9 +38,17 @@ const mentions = (html: string | undefined, name: string) => {
   return key(stripHtml(html ?? '').slice(0, 600)).includes(key(surname).slice(0, 7));
 };
 
+/** Hajmi katta yoki faqat shakllar uchun kerak sozlamalar /site bilan emas, /live bilan boradi */
+const LIVE = ['intake', 'partners', 'ranks', 'links', 'addressees', 'org', 'shots', 'texts'] as const satisfies SettingKey[];
+
 @Controller()
 export class PublicController {
   constructor(@Inject(DB) private readonly db: Db) {}
+  private words: { at: number; key: string; vocab: Promise<Vocab> } | null = null;
+
+  private async sets() { return withDefaults(await this.db.select().from(settings)); }
+  /** Matndagi {founded}, {partners} kabi belgilarni to'ldiradi */
+  private async filler(l: Locale) { const n = numbersOf(await this.sets()); return (s: string) => fillNumbers(s, n, l); }
 
   @Get('health') health() { return this.db.execute(sql`select 1`).then(() => ({ ok: true })); }
 
@@ -48,7 +58,7 @@ export class PublicController {
       this.db.select().from(sections).orderBy(asc(sections.order)),
       this.db.select({ slug: pages.slug, title: pages.title, sectionKey: pages.sectionKey, externalUrl: pages.externalUrl })
         .from(pages).where(and(eq(pages.status, 'published'), isNotNull(pages.sectionKey))).orderBy(asc(pages.order), asc(pages.id)),
-      this.db.select().from(settings),
+      this.sets(),
     ]);
     const block = (s: typeof secs[number]) => ({
       key: s.key, title: pick(s.title, l),
@@ -56,8 +66,15 @@ export class PublicController {
     });
     return {
       menu: secs.filter((s) => !s.parentKey).map((s) => ({ ...block(s), hidden: s.hidden, groups: secs.filter((g) => g.parentKey === s.key && !g.hidden).map(block) })),
-      settings: Object.fromEntries(sets.filter((s) => !s.key.startsWith('_')).map((s) => [s.key, s.value])),
+      settings: { ...Object.fromEntries(Object.entries(sets).filter(([k]) => k !== 'hints' && !(LIVE as readonly string[]).includes(k))), stats: { ...sets.stats, partners: sets.partners.length } },
     };
+  }
+
+  /** Sayt matnlari, suratlari va raqamlari: hamma tilda bitta javob */
+  @Get('live') @Header('cache-control', 'public, max-age=60')
+  async live() {
+    const all = await this.sets();
+    return { ...Object.fromEntries(LIVE.map((k) => [k, all[k]])), numbers: numbersOf(all) };
   }
 
   @Get('pages/:slug')
@@ -78,14 +95,16 @@ export class PublicController {
     const under = <T extends object>(id: number, more: T) => this.db.select({ ...row, ...more }).from(pages)
       .where(and(eq(pages.parentId, id), eq(pages.status, 'published'))).orderBy(asc(pages.order), asc(pages.id));
     const links = p.staff.flatMap((s) => /^\/([\w-]+)$/.exec(s.href ?? '')?.[1] ?? []);
-    const [children, siblings, trail, units] = await Promise.all([
+    const [children, siblings, trail, units, aka, fill] = await Promise.all([
       under(p.id, inside), p.parentId ? under(p.parentId, {}) : [], this.trail(p.parentId),
       links.length ? this.db.select({ slug: pages.slug, title: pages.title }).from(pages).where(and(inArray(pages.slug, links), eq(pages.status, 'published'))) : [],
+      this.db.select({ alias: slugAliases.alias }).from(slugAliases).where(eq(slugAliases.slug, p.slug)), this.filler(l),
     ]);
     const name = <T extends { title: I18n }>(x: T) => ({ ...x, title: pick(x.title, l) });
     return {
-      slug: p.slug, title: pick(p.title, l), body: pick(p.body, l), untranslated: untranslated(p.body, l),
-      sectionKey: p.sectionKey ?? trail[0]?.sectionKey ?? null, updatedAt: p.updatedAt,
+      slug: p.slug, title: pick(p.title, l), body: fill(pick(p.body, l)), untranslated: untranslated(p.body, l),
+      /** Oldingi manzillari: sahifaning maxsus ko'rinishi manzili o'zgarsa ham saqlanadi */
+      aka: aka.map((x) => x.alias), sectionKey: p.sectionKey ?? trail[0]?.sectionKey ?? null, editedAt: p.editedAt, image: p.image,
       documents: p.documents.map((d) => ({ title: pick(d.title, l), url: d.url })),
       staff: p.staff.map((s) => ({ name: pick(s.name, l), role: pick(s.role, l), note: pick(s.note, l), photo: s.photo, href: s.href, unit: pick(units.find((u) => `/${u.slug}` === s.href)?.title, l) })),
       children: children.map(name), siblings: siblings.map(name), trail: trail.map(({ slug, title }) => name({ slug, title })),
@@ -277,32 +296,77 @@ export class PublicController {
     return rows.filter(keep).map((p) => ({ code: p.code, level: p.level, form: p.form, language: p.language, name: pick(p.name, l), ...programFiles(p, docs) }));
   }
 
+  /** Saytdagi so'zlar: imlo xatosini topish uchun. Sahifa o'zgarganda, qolganlari 10 daqiqada bir yangilanadi */
+  private async vocab(): Promise<Vocab> {
+    const [v] = await this.db.select({ key: sql<string>`concat(count(*), ' ', max(${pages.updatedAt}))` }).from(pages), key = v!.key;
+    if (!this.words || this.words.key !== key || Date.now() - this.words.at > 600_000) {
+      const vocab = Promise.all([
+        this.db.select({ t: pages.search }).from(pages).where(eq(pages.status, 'published')), this.db.select({ t: people.search }).from(people),
+        this.db.select({ n: posts.title }).from(posts).where(published), this.db.select({ n: chairs.name }).from(chairs), this.db.select({ n: faculties.name }).from(faculties), this.db.select({ n: programs.name }).from(programs),
+      ]).then(([a, b, ...c]) => vocabOf([...a, ...b].map((x) => x.t).concat(c.flat().map((x) => normalize(Object.values(x.n).join(' '))))));
+      this.words = { at: Date.now(), key, vocab };
+      vocab.catch(() => { this.words = null; });
+    }
+    return this.words.vocab;
+  }
+
   @Get('search')
   async search(@Query(new Zod(searchSchema)) f: z.output<typeof searchSchema>, @Lang() l: Locale) {
-    const terms = termsOf(f.q), none = { units: [], programs: [], pages: [], posts: [], people: [] };
-    if (!terms.length) return none;
-    // Nomi `search` ustunining boshida turadi: so'zlar qancha oldinda uchrasa, sahifa shuncha mos
-    const near = sql.join(terms.map((t) => sql`position(${t} in ${pages.search})`), sql` + `);
-    const hit = (...names: (I18n | string | null)[]) => { const all = normalize(names.flatMap((n) => (n && typeof n === 'object' ? Object.values(n) : [n ?? ''])).join(' ')); return terms.every((t) => all.includes(t)); };
-    const [fc, ch, pr, pg, ps, pp] = await Promise.all([
+    const typed = termsOf(f.q);
+    if (!typed.length) return { fixed: null, units: [], programs: [], pages: [], posts: [], people: [] };
+    const exact = await this.find(f.q, typed, typed, l);
+    if ([exact.units, exact.programs, exact.pages, exact.posts, exact.people].some((x) => x.length)) return exact;
+    // Hech narsa topilmadi: hech bir so'z bunday boshlanmasa, u xato yozilgan deb olinadi va eng yaqini qidiriladi
+    const vocab = await this.vocab(), known = [...vocab.keys()];
+    const terms = typed.map((t) => (known.some((w) => w.startsWith(t)) || /[^\p{sc=Latin}]/u.test(t) ? t : nearest(t, vocab) ?? t));
+    return terms.join() === typed.join() ? exact : this.find(f.q, typed, terms, l);
+  }
+
+  private async find(typedText: string, typed: string[], terms: string[], l: Locale) {
+    const [sets, all] = await Promise.all([
+      this.sets(),
+      this.db.select({ id: pages.id, slug: pages.slug, title: pages.title, sectionKey: pages.sectionKey, parentId: pages.parentId, order: pages.order, url: pages.externalUrl, staff: pages.staff, search: pages.search }).from(pages).where(eq(pages.status, 'published')).orderBy(asc(pages.order), asc(pages.id)),
+    ]);
+    const fixed = terms.some((t, i) => t !== typed[i]) ? terms.join(' ') : null;
+    const flat = (...names: (I18n | string | null)[]) => normalize(names.flatMap((n) => (n && typeof n === 'object' ? Object.values(n) : [n ?? ''])).join(' ')), hit = (...names: (I18n | string | null)[]) => { const x = flat(...names); return terms.every((t) => x.includes(t)); };
+
+    // Avval admin belgilagan sahifalar, keyin nomi mos kelganlari: menyudagisi ichkisidan oldin. Oxirida so'z faqat matnida uchraganlari
+    const first = hinted(terms.join(' '), sets.hints).concat(hinted(typedText, sets.hints)).filter((x, i, a) => a.indexOf(x) === i), q = terms.join(' ');
+    const rank = (p: typeof all[number]) => {
+      const at = first.indexOf(p.slug);
+      if (at >= 0) return 1000 - at;
+      if (!terms.every((t) => p.search.includes(t))) return -1;
+      const names = Object.values(p.title).map(normalize), near = terms.reduce((n, t) => n + p.search.indexOf(t), 0);
+      return (names.includes(q) ? 300 : names.some((n) => n.startsWith(q)) ? 200 : names.some((n) => terms.every((t) => n.includes(t))) ? 100 : 0) + (p.sectionKey ? 40 : p.parentId ? 0 : 20) + Math.max(0, 19 - near / 100);
+    };
+    const best = all.map((p) => ({ p, n: rank(p) })).filter((x) => x.n >= 0).sort((a, b) => b.n - a.n).slice(0, 20).map((x) => x.p);
+    // Rahbariyat va bo'lim boshliqlari sahifalardagi kartalarda turadi
+    const cards = all.flatMap((p) => p.staff.filter((s) => hit(s.name)).map((s) => ({ id: null, href: `/${p.slug}`, name: pick(s.name, l), key: normalize(s.name.uz ?? ''), photo: s.photo, position: pick(s.role, l), unit: pick(p.title, l) })))
+      .filter((x, i, a) => a.findIndex((y) => y.key === x.key) === i);
+    const [fc, ch, pr, bodies, ps, pp, fill] = await Promise.all([
       this.db.select({ id: faculties.id, slug: faculties.slug, name: faculties.name }).from(faculties).orderBy(asc(faculties.order)),
       this.db.select({ slug: chairs.slug, name: chairs.name, facultyId: chairs.facultyId }).from(chairs).orderBy(asc(chairs.order)),
       this.programs(l, (p) => hit(p.name, p.code)),
-      this.db.select({ slug: pages.slug, title: pages.title, body: pages.body }).from(pages)
-        .where(and(eq(pages.status, 'published'), isNull(pages.externalUrl), hasAll(pages.search, terms))).orderBy(near).limit(20),
+      best.length ? this.db.select({ id: pages.id, body: pages.body }).from(pages).where(inArray(pages.id, best.map((p) => p.id))) : [],
       this.db.select().from(posts).where(and(published, hasAll(posts.search, terms))).orderBy(desc(posts.publishedAt)).limit(12),
       this.db.select().from(people).where(hasAll(people.search, terms)).orderBy(asc(people.name)).limit(12),
+      this.filler(l),
     ]);
     const pos = await this.positions(pp.map((p) => p.id), l), names = new Map(fc.map((x) => [x.id, pick(x.name, l)]));
     return {
+      /** So'z xato yozilgan bo'lsa, qaysi so'z bo'yicha qidirilgani */
+      fixed,
       units: [
         ...fc.filter((x) => hit(x.name)).map((x) => ({ href: `/faculty/${x.slug}`, name: pick(x.name, l), of: '' })),
         ...ch.filter((x) => hit(x.name)).map((x) => ({ href: `/chair/${x.slug}`, name: pick(x.name, l), of: names.get(x.facultyId ?? 0) ?? '' })),
       ].slice(0, 12),
       programs: pr,
-      pages: pg.map((p) => ({ slug: p.slug, title: pick(p.title, l), excerpt: around(stripHtml(pick(p.body, l)), terms, 200) })),
+      pages: best.map((p) => ({ slug: p.slug, title: pick(p.title, l), excerpt: around(stripHtml(fill(pick(bodies.find((b) => b.id === p.id)?.body, l))), terms, 200) })),
       posts: ps.map((p) => this.card(p, l)),
-      people: pp.map((p) => ({ id: p.id, name: p.name, photo: p.photo, position: pos.get(p.id)?.[0]?.position ?? '', unit: pos.get(p.id)?.[0]?.unit ?? '' })),
+      people: [
+        ...cards.map(({ key: _, ...x }) => x),
+        ...pp.filter((p) => !cards.some((c) => c.key === normalize(p.name))).map((p) => ({ id: p.id, href: `/teacher/${p.id}`, name: p.name, photo: p.photo, position: pos.get(p.id)?.[0]?.position ?? '', unit: pos.get(p.id)?.[0]?.unit ?? '' })),
+      ].slice(0, 12),
     };
   }
 
@@ -311,7 +375,8 @@ export class PublicController {
   async tree(@Lang() l: Locale) {
     const rows = await this.db.select({ id: pages.id, slug: pages.slug, title: pages.title, parentId: pages.parentId, section: pages.sectionKey, url: pages.externalUrl, docs: sql<number>`jsonb_array_length(${pages.documents})` })
       .from(pages).where(eq(pages.status, 'published')).orderBy(pages.order);
-    return rows.map((p) => ({ ...p, title: pick(p.title, l) }));
+    const aka = await this.db.select().from(slugAliases);
+    return rows.map((p) => ({ ...p, title: pick(p.title, l), aka: aka.filter((a) => a.slug === p.slug).map((a) => a.alias) }));
   }
 
   /** sitemap.xml uchun */

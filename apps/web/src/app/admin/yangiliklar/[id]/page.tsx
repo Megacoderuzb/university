@@ -23,7 +23,7 @@ export default function EditPost() {
       <EditLayout msg={r.msg} busy={r.busy} onDelete={!r.isNew && (() => r.remove('Xabar butunlay öçirilsinmi?'))}
         actions={<><button type="button" className="btn-main" disabled={r.busy} onClick={() => save('published')}>{live ? 'Saqlaş' : 'Çop etiş'}</button><button type="button" className="btn-line" disabled={r.busy} onClick={() => save('draft')}>{live ? 'Saytdan oliş' : 'Qoralama saqlaş'}</button></>}
         side={<>
-          <Select label="Turi" value={p.kind} options={[['news', 'Yangilik'], ['event', 'Tadbir'], ['announcement', 'E’lon']]} onChange={(kind) => set({ kind })} />
+          <Select label="Turi" value={p.kind} options={[['news', 'Yangilik'], ['event', 'Tadbir'], ['announcement', 'E’lon'], ['statement', 'Rasmiy munosabat']]} onChange={(kind) => set({ kind })} />
           <ImageField label="Asosiy rasm" value={p.cover} onChange={(cover) => set({ cover })} onError={r.fail} />
           <div><label className="label" htmlFor="at">Sana (Toşkent vaqti)</label><input id="at" type="datetime-local" className="field" value={toLocal(p.publishedAt)} onChange={(e) => e.target.value && set({ publishedAt: fromLocal(e.target.value) })} /><p className="mt-1 text-sm text-muted">Kelajakdagi sana qöyilsa, xabar öşa vaqtda çiqadi.</p></div>
           <div><label className="label" htmlFor="event">Tadbir yoki himoya vaqti (ixtiyoriy)</label><input id="event" type="datetime-local" className="field" value={p.eventAt ? toLocal(p.eventAt) : ''} onChange={(e) => set({ eventAt: e.target.value ? fromLocal(e.target.value) : null })} /><p className="mt-1 text-sm text-muted">Yozilsa, boş sahifadagi “Yaqin kunlarda” taqvimiga çiqadi va vaqti ötgaç özi tuşadi.</p></div>

@@ -1,5 +1,5 @@
 'use client';
-import { BookOpen, Contact, FileText, GraduationCap, Images, Inbox, Landmark, LayoutDashboard, ListTree, LogOut, Menu, Newspaper, Settings, UserCog, Users } from 'lucide-react';
+import { BookOpen, CalendarCheck, Contact, FileText, GraduationCap, Handshake, Image, Images, Inbox, Landmark, Languages, LayoutDashboard, ListTree, LogOut, Menu, Network, Newspaper, Search, Settings, UserCog, Users } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
@@ -13,13 +13,19 @@ const NAV = [
   { group: '', to: '/admin', name: 'Boş sahifa', icon: LayoutDashboard, roles: ALL },
   { group: 'Kontent', to: '/admin/yangiliklar', name: 'Yangiliklar', icon: Newspaper, roles: EDIT },
   { group: 'Kontent', to: '/admin/sahifalar', name: 'Sahifalar', icon: FileText, roles: EDIT },
+  { group: 'Kontent', to: '/admin/yozuvlar', name: 'Sayt yozuvlari', icon: Languages, roles: ADMIN },
+  { group: 'Kontent', to: '/admin/suratlar', name: 'Sayt suratlari', icon: Image, roles: ADMIN },
   { group: 'Kontent', to: '/admin/fayllar', name: 'Fayllar', icon: Images, roles: EDIT },
+  { group: 'Universitet', to: '/admin/qabul', name: 'Qabul va kontrakt', icon: CalendarCheck, roles: ADMIN },
   { group: 'Universitet', to: '/admin/xodimlar', name: 'Xodimlar', icon: Contact, roles: EDIT },
   { group: 'Universitet', to: '/admin/fakultetlar', name: 'Fakultetlar', icon: Landmark, roles: EDIT },
   { group: 'Universitet', to: '/admin/kafedralar', name: 'Kafedralar', icon: BookOpen, roles: EDIT },
   { group: 'Universitet', to: '/admin/dasturlar', name: 'Ta’lim dasturlari', icon: GraduationCap, roles: EDIT },
+  { group: 'Universitet', to: '/admin/tuzilma', name: 'Tuzilma', icon: Network, roles: ADMIN },
+  { group: 'Universitet', to: '/admin/hamkorlar', name: 'Xalqaro hamkorlar', icon: Handshake, roles: ADMIN },
   { group: 'Boşqaruv', to: '/admin/murojaatlar', name: 'Murojaatlar', icon: Inbox, roles: ['admin', 'reception'] },
   { group: 'Boşqaruv', to: '/admin/menyu', name: 'Menyu bölimlari', icon: ListTree, roles: ADMIN },
+  { group: 'Boşqaruv', to: '/admin/qidiruv', name: 'Qidiruv sözlari', icon: Search, roles: ADMIN },
   { group: 'Boşqaruv', to: '/admin/sozlamalar', name: 'Sayt sozlamalari', icon: Settings, roles: ADMIN },
   { group: 'Boşqaruv', to: '/admin/foydalanuvchilar', name: 'Foydalanuvçilar', icon: Users, roles: ADMIN },
   { group: 'Boşqaruv', to: '/admin/hisob', name: 'Hisobim', icon: UserCog, roles: ALL },

@@ -3,8 +3,9 @@ import { ArrowUpRight, RotateCcw, Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { simple } from '@/lib/find';
 import { plural, type Dict, type Locale } from '@/lib/i18n';
-import { FEE_YEAR, YEAR, type Seats, type Subject } from '@/lib/intake';
-import { fill, money, type PageText } from '@/lib/page-text';
+import type { Subject } from '@/lib/intake';
+import { fill, money, type Seats } from '@/lib/live';
+import type { PageText } from '@/lib/page-text';
 import type { Form, Track } from '@/lib/tracks';
 import type { Tongue } from '@/lib/tongues';
 import { HUE, Letter, letterOf, TONE } from './koshin';
@@ -16,17 +17,18 @@ const SIZE = 12;
 const sum = (s?: Seats) => (s ? s[0] + s[1] : 0);
 
 /** O'rinlar o'zbek va rus guruhlariga bo'lingan: chiziq ulushini, ostidagi yozuv sonini ko'rsatadi */
-function Bar({ s, t }: { s: Seats; t: T['finder'] }) {
+function Bar({ s, t, l }: { s: Seats; t: T['finder']; l: Locale }) {
   const parts = ([[t.uzbek, s[0], 'bg-link'], [t.russian, s[1], 'bg-mint']] as const).filter(([, n]) => n);
   return (
     <>
       <span aria-hidden className="mt-1.5 flex h-1.5 gap-0.5 overflow-hidden r-mark">{parts.map(([name, n, c]) => <span key={name} className={c} style={{ width: `${(n / sum(s)) * 100}%` }} />)}</span>
-      <span className="mt-1.5 flex flex-wrap gap-x-4 text-sm text-muted">{parts.map(([name, n, c]) => <span key={name} className="inline-flex items-center gap-1.5"><span aria-hidden className={`size-2.5 r-mark ${c}`} />{name}{parts.length > 1 && <span className="tabular-nums">{money(n)}</span>}</span>)}</span>
+      <span className="mt-1.5 flex flex-wrap gap-x-4 text-sm text-muted">{parts.map(([name, n, c]) => <span key={name} className="inline-flex items-center gap-1.5"><span aria-hidden className={`size-2.5 r-mark ${c}`} />{name}{parts.length > 1 && <span className="tabular-nums">{money(n, l)}</span>}</span>)}</span>
     </>
   );
 }
 
-function Card({ x, t, d }: { x: Track; t: T; d: D }) {
+type Years = { quota: string; fee: string };
+function Card({ x, t, d, l, years }: { x: Track; t: T; d: D; l: Locale; years: Years }) {
   const saroy = useLook() === 'saroy', f = t.finder, i = x.intake, rows = i ? ([[d.day, i.day], [d.evening, i.evening], [f.angren, i.angren]] as const).filter((r): r is [string, Seats] => !!r[1]) : [];
   const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
   return (
@@ -43,8 +45,8 @@ function Card({ x, t, d }: { x: Track; t: T; d: D }) {
         {i && (
           <dl className="space-y-5 text-[0.9375rem]">
             <div><dt className="text-sm text-muted">{f.exam}</dt><dd className="mt-1.5 space-y-1">{i.exam.map((s, n) => <span key={n} className="flex items-center gap-2.5"><span aria-hidden className="grid size-6 shrink-0 place-items-center r-mark bg-pine text-xs font-bold text-white">{n + 1}</span>{t.subject[s]}</span>)}</dd></div>
-            <div><dt className="text-sm text-muted">{f.quota}, {YEAR}</dt><dd className="mt-1.5 space-y-2.5">{rows.map(([name, s]) => <span key={name} className="block"><span className="flex justify-between gap-3"><span>{cap(name)}</span><span className="font-semibold tabular-nums">{money(sum(s))}</span></span><Bar s={s} t={f} /></span>)}</dd></div>
-            <div className="flex flex-wrap items-baseline justify-between gap-x-3"><dt className="text-sm text-muted">{f.fee}, {FEE_YEAR}</dt><dd className="font-semibold tabular-nums">{fill(f.from, { sum: money(i.fee.without) })}</dd></div>
+            <div><dt className="text-sm text-muted">{f.quota}, {years.quota}</dt><dd className="mt-1.5 space-y-2.5">{rows.map(([name, s]) => <span key={name} className="block"><span className="flex justify-between gap-3"><span>{cap(name)}</span><span className="font-semibold tabular-nums">{money(sum(s), l)}</span></span><Bar s={s} t={f} l={l} /></span>)}</dd></div>
+            {i.fee && <div className="flex flex-wrap items-baseline justify-between gap-x-3"><dt className="text-sm text-muted">{f.fee}, {years.fee}</dt><dd className="font-semibold tabular-nums">{fill(f.from, { sum: money(i.fee.without, l) })}</dd></div>}
           </dl>
         )}
       </div>
@@ -54,7 +56,7 @@ function Card({ x, t, d }: { x: Track; t: T; d: D }) {
 }
 
 /** Dastur tanlash: til, bosqich, shakl va fan bo'yicha saralanadigan kartalar. `admission`: faqat shu yilgi qabul, fan bo'yicha ham saralanadi */
-export function Finder({ tracks, t, d, l, lang = '', admission }: { tracks: Track[]; t: T; d: D; l: Locale; lang?: string; admission?: boolean }) {
+export function Finder({ tracks, t, d, l, years, lang = '', admission }: { tracks: Track[]; t: T; d: D; l: Locale; years: Years; lang?: string; admission?: boolean }) {
   const start = { q: '', lang, form: '', level: '', subject: '' }, [on, setOn] = useState(start), [shown, setShown] = useState(SIZE);
   const set = (x: Partial<typeof start>) => { setOn({ ...on, ...x }); setShown(SIZE); };
   const langs = [...new Set(tracks.map((x) => x.lang).filter(Boolean))], other = tracks.some((x) => !x.lang);
@@ -78,10 +80,10 @@ export function Finder({ tracks, t, d, l, lang = '', admission }: { tracks: Trac
         {admission && pick(t.finder.subject, 'subject', subjects.map((s) => [s, t.subject[s]]))}
       </div>
       <div className="mt-6 flex min-h-11 flex-wrap items-center justify-between gap-x-6">
-        <p role="status" className="text-xl title">{n ? `${n}${l === 'cn' ? '' : ' '}${plural(l, n, t.finder.found)}` : d.nothing}</p>
+        <h2 className="text-xl title"><span role="status">{n ? `${n}${l === 'cn' ? '' : ' '}${plural(l, n, t.finder.found)}` : d.nothing}</span></h2>
         {Object.values(on).some(Boolean) && <button type="button" onClick={() => set({ q: '', lang: '', form: '', level: '', subject: '' })} className="tlink inline-flex min-h-11 items-center gap-2"><RotateCcw size={16} aria-hidden />{t.clear}</button>}
       </div>
-      <ul className="wall mt-4 grid-cols-[repeat(auto-fill,minmax(min(100%,20rem),1fr))]">{list.slice(0, shown).map((x) => <Card key={x.id} x={x} t={t} d={d} />)}</ul>
+      <ul className="wall mt-4 grid-cols-[repeat(auto-fill,minmax(min(100%,20rem),1fr))]">{list.slice(0, shown).map((x) => <Card key={x.id} x={x} t={t} d={d} l={l} years={years} />)}</ul>
       {n > shown && <p className="mt-7 text-center"><button type="button" onClick={() => setShown(n)} className="btn-main">{t.showMore}: {n - shown}</button></p>}
     </div>
   );

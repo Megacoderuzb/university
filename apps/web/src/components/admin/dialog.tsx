@@ -20,7 +20,7 @@ export function DialogHost() {
   const end = (v: string | null) => { done.current(v); done.current = () => {}; box.current?.close(); };
   const submit = (e: FormEvent<HTMLFormElement>) => { e.preventDefault(); end(String(new FormData(e.currentTarget).get('value') ?? '').trim()); };
   return (
-    <dialog ref={box} aria-labelledby="ask-title" onClose={() => { end(null); setQ(null); }} onClick={(e) => e.target === e.currentTarget && end(null)} className="m-auto w-[min(28rem,calc(100vw-2rem))] rounded-xl bg-paper p-0 text-ink shadow-2xl backdrop:bg-pine-deep/60">
+    <dialog ref={box} aria-labelledby="ask-title" onClose={() => { end(null); setQ(null); }} onClick={(e) => e.target === e.currentTarget && end(null)} className="one-pane m-auto w-[min(28rem,calc(100vw-2rem))] rounded-xl bg-paper p-0 text-ink shadow-2xl backdrop:bg-pine-deep/60">
       {q && (
         <form onSubmit={submit} className="space-y-4 p-6">
           <h2 id="ask-title" className="font-sans text-xl leading-snug font-semibold wrap-anywhere">{q.title}</h2>

@@ -1,7 +1,7 @@
 import { eq } from 'drizzle-orm';
 import { fileTypeFromBuffer } from 'file-type';
 import { randomBytes } from 'node:crypto';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { access, mkdir, rename, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import sharp from 'sharp';
 import { config } from '../config.js';
@@ -22,9 +22,30 @@ const IMAGES = ['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/gi
 /** Rasmni webp qilib qayta kodlaydi */
 export const encodeImage = (buf: Buffer) => sharp(buf, { limitInputPixels: 60_000_000 }).rotate()
   .resize({ width: 1920, height: 1920, fit: 'inside', withoutEnlargement: true }).webp({ quality: 80 }).toBuffer({ resolveWithObject: true });
-/** Kartochkalar uchun kichik nusxa: <nom>-640.webp */
-export const writeThumb = async (file: string, img: Buffer) =>
-  writeFile(file.replace(/\.webp$/, '-640.webp'), await sharp(img).resize({ width: 640, withoutEnlargement: true }).webp({ quality: 76 }).toBuffer());
+/** Rasmning kichik nusxalari: <nom>-320.webp (kichik karta), -640 (karta, telefon), -1080 (telefonda butun kenglik, planshet) */
+export const SIZES = [320, 640, 800, 1080] as const;
+const COPY = new RegExp(`^/uploads/([0-9a-f]{2}/[0-9a-f]{32})-(${SIZES.join('|')})\\.webp$`);
+export const copies = (file: string) => (file.endsWith('.webp') ? [file, ...SIZES.map((w) => file.replace(/\.webp$/, `-${w}.webp`))] : [file]);
+const resize = async (from: string | Buffer, to: string, width: number) => {
+  // Yarim yozilgan rasm hech kimga ko'rinmasin: avval yoniga yoziladi, keyin nomi almashadi
+  const temp = `${to}.${randomBytes(4).toString('hex')}.tmp`;
+  await writeFile(temp, await sharp(from).resize({ width, withoutEnlargement: true }).webp({ quality: width > 640 ? 74 : 72, effort: 5 }).toBuffer());
+  await rename(temp, to);
+};
+export const writeThumb = (file: string, img: Buffer) => resize(img, file.replace(/\.webp$/, '-640.webp'), 640);
+
+const busy = new Map<string, Promise<void>>();
+let line: Promise<unknown> = Promise.resolve();
+/** Kichik nusxa birinchi so'ralganda yasaladi: eskidan yuklangan rasmlarga ham qo'lda hech narsa qilish kerak emas. Bir vaqtda bittadan, faqat shu uch o'lchamda */
+export async function ensureSize(url: string): Promise<void> {
+  const m = COPY.exec(url.split('?')[0]!);
+  if (!m) return;
+  const to = join(UPLOAD_ROOT, `${m[1]}-${m[2]}.webp`), from = join(UPLOAD_ROOT, `${m[1]}.webp`), there = (p: string) => access(p).then(() => true, () => false);
+  if (await there(to) || !(await there(from))) return;
+  const work = busy.get(to) ?? line.then(() => resize(from, to, Number(m[2]))).catch(() => undefined).finally(() => busy.delete(to));
+  busy.set(to, work); line = work;
+  await work;
+}
 
 /**
  * Fayl turi nomidan emas, tarkibidan aniqlanadi. Rasm qayta kodlanadi (EXIF/GPS va

@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import '../globals.css';
 import { AdminShell } from '@/components/admin/shell';
 
-export const metadata: Metadata = { title: 'Boşqaruv | ÖzDJTU', robots: { index: false, follow: false }, icons: { icon: '/logo.webp' } };
+export const metadata: Metadata = { title: 'Boşqaruv | ÖzDJTU', robots: { index: false, follow: false }, icons: { icon: '/logo-128.webp' } };
 
 export default async function AdminLayout({ children }: { children: ReactNode }) {
   await connection();

@@ -2,7 +2,8 @@ import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { href, type Dict, type Locale } from '@/lib/i18n';
-import type { Shot } from '@/lib/shots';
+import { live } from '@/lib/live';
+import { picture, thrifty, type Shot, type Still as StillName } from '@/lib/shots';
 import type { Tongue } from '@/lib/tongues';
 import { fit, Letter, lettersFor } from './koshin';
 import { Face, Img } from './ui';
@@ -34,17 +35,12 @@ export function Crumbs({ l, d, items, className = '' }: { l: Locale; d: Dict; it
   );
 }
 
-/** Saytning o'z suratlari: public/surat */
-export const Shoot = ({ shot, eager, sizes, className = 'object-[50%_35%]' }: { shot: Shot; eager?: boolean; sizes: string; className?: string }) => (
+/** Saytning tayyor surati. Admin paneldagi «Suratlar»da almashtirilgan bo'lsa, o'sha chiqadi */
+export const Picture = ({ name, eager, sizes, className }: { name: Shot | StillName; eager?: boolean; sizes: string; className?: string }) => (
   // eslint-disable-next-line @next/next/no-img-element
-  <img src={`/surat/${shot}-1400.webp`} srcSet={`/surat/${shot}-700.webp 700w, /surat/${shot}-1400.webp 1400w`} sizes={sizes} alt="" loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : undefined} decoding="async" className={className} />
+  <img {...picture(name, live().shots)} sizes={thrifty(sizes)} alt="" loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : undefined} decoding="async" className={className} />
 );
-
-/** Universitet binosining katta suratlari: public/campus, public/bino */
-export const Still = ({ name, sizes, eager, className }: { name: 'campus' | 'bino'; sizes: string; eager?: boolean; className?: string }) => (
-  // eslint-disable-next-line @next/next/no-img-element
-  <img src={`/${name}-1200.webp`} srcSet={`/${name}-640.webp 640w, /${name}-1200.webp 1200w, /${name}-2400.webp 2400w`} sizes={sizes} alt="" loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : undefined} decoding="async" className={className} />
-);
+export const Shoot = ({ shot, className = 'object-[50%_35%]', ...x }: { shot: Shot; eager?: boolean; sizes: string; className?: string }) => <Picture name={shot} className={className} {...x} />;
 
 /** Ravoqlar qatori: Saroyning suratsiz joylaridagi naqshi */
 export const Arcade = ({ id, size = 120, className = '' }: { id: string; size?: number; className?: string }) => (
@@ -76,7 +72,7 @@ export function HeadSaroy({ l, d, crumbs = [], title, lead, shot, src, big, plai
             {lead && <div className="mt-5 max-w-[56ch] text-lg text-pretty text-onsoft lg:text-xl">{lead}</div>}
             {children}
           </div>
-          {side && <div className="arch relative -mb-10 w-44 bg-leaf max-md:order-first max-md:mb-0 sm:w-56 lg:-mb-16 lg:w-72">{portrait ? <Face src={portrait.src} name={portrait.name} sizes="288px" className="aspect-[4/5] w-full" /> : <div className="relative aspect-[4/5] w-full [container-type:size]">{art}</div>}</div>}
+          {side && <div className="arch relative -mb-10 w-44 bg-leaf max-md:order-first max-md:mb-0 sm:w-56 lg:-mb-16 lg:w-72">{portrait ? <Face src={portrait.src} name={portrait.name} sizes="288px" eager className="aspect-[4/5] w-full" /> : <div className="relative aspect-[4/5] w-full [container-type:size]">{art}</div>}</div>}
           {!side && !pic && !!tongues?.length && <div aria-hidden className="absolute right-[var(--gut)] bottom-0 flex items-end gap-3 max-lg:hidden">{[a, b].map((c, i) => <span key={i} className={`arch grid w-36 place-items-center bg-white/10 [container-type:size] ${i ? 'h-44' : 'h-56'}`}><Letter c={c} className="text-mint" /></span>)}</div>}
         </div>
       </div>
@@ -104,7 +100,7 @@ export function HeadOvoz({ l, d, crumbs = [], title, lead, shot, src, big, plain
             </div>
             {!cover && <><span aria-hidden className={`${bubble} -bottom-3 left-0 bg-mint ${big ? 'size-24 lg:size-32' : 'size-20 lg:size-24'}`}><Letter c={a} /></span>{big && <span aria-hidden className={`${bubble} top-0 right-1 size-16 bg-sand lg:size-20`}><Letter c={b} /></span>}</>}
           </div>
-        ) : portrait ? <Face src={portrait.src} name={portrait.name} sizes="256px" className="size-40 rounded-full max-sm:order-first sm:size-52 lg:size-64" />
+        ) : portrait ? <Face src={portrait.src} name={portrait.name} sizes="256px" eager className="size-40 rounded-full max-sm:order-first sm:size-52 lg:size-64" />
           : art ? <div className="relative size-40 overflow-hidden rounded-full max-sm:order-first [container-type:size] sm:size-52 lg:size-64">{art}</div>
           : <div aria-hidden className="flex -space-x-4 max-sm:hidden">{([[a, 'bg-mint'], [b, 'bg-paper']] as const).map(([c, tone], i) => <span key={i} className={`grid size-24 place-items-center rounded-full [container-type:size] lg:size-32 ${tone}`}><Letter c={c} /></span>)}</div>}
       </div>

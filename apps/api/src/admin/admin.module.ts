@@ -4,22 +4,23 @@ import {
 } from '@nestjs/common';
 import { and, count, desc, eq, ilike, sql } from 'drizzle-orm';
 import type { MultipartFile } from '@fastify/multipart';
+import { isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
 import { AuthGuard, Roles, User, type AuthedRequest } from '../auth/auth.guard.js';
 import { passwordSchema } from '../auth/auth.module.js';
 import { hashPassword, type SessionUser } from '../auth/auth.service.js';
 import { AuditService } from '../common/audit.service.js';
 import { i18nSchema, Zod } from '../common/http.js';
-import { normalize, searchText } from '../common/text.js';
+import { normalize, pageSearch, searchText } from '../common/text.js';
 import { DB, type Db } from '../db/db.module.js';
-import { auditLogs, pages, posts, sections, sessions, users, type I18n } from '../db/schema.js';
+import { auditLogs, pages, postKindEnum, posts, sections, sessions, slugAliases, users, type I18n } from '../db/schema.js';
 import { storeFile } from '../media/store.js';
 import { cleanBody, conflict, like, listSchema, localUrl, slug, title } from './shared.js';
 
 const status = z.enum(['draft', 'published']);
 
 const postSchema = z.object({
-  slug: slug.optional(), kind: z.enum(['news', 'event', 'announcement']), title, body: i18nSchema, cover: localUrl.nullable(), status, publishedAt: z.coerce.date(),
+  slug: slug.optional(), kind: z.enum(postKindEnum.enumValues), title, body: i18nSchema, cover: localUrl.nullable(), status, publishedAt: z.coerce.date(),
   eventAt: z.coerce.date().nullable().default(null), featured: z.boolean().default(false),
 });
 // Manzil keyin o'zgarmaydi: havolalar buzilmasin. Eski saytdan ko'chgan juda uzun yoki "--" li manzillar ham saqlashga to'sqinlik qilmaydi.
@@ -29,9 +30,9 @@ const pageSlug = z.string().regex(/^[\w-]+$/, 'Faqat lotin harflari, raqam va ç
 const pageSchema = z.object({
   slug: pageSlug, sectionKey: z.string().max(40).nullable(), parentId: z.number().int().nullable(), externalUrl: localUrl.nullable(), title, body: i18nSchema,
   documents: z.array(z.object({ title, url: localUrl })).max(200),
-  staff: z.array(z.object({ name: title, role: i18nSchema, note: i18nSchema, photo: localUrl.nullable(), href: z.string().regex(/^(\/(?!\/)|https?:\/\/|mailto:)/, 'Havola / yoki https:// bilan boşlansin').max(1000).nullable() })).max(200).optional(), order: z.number().int().min(0).max(10_000), status,
+  staff: z.array(z.object({ name: title, role: i18nSchema, note: i18nSchema, photo: localUrl.nullable(), href: z.string().regex(/^(\/(?!\/)|https?:\/\/|mailto:)/, 'Havola / yoki https:// bilan boşlansin').max(1000).nullable() })).max(200).optional(), image: localUrl.nullable().default(null), order: z.number().int().min(0).max(10_000), status,
 });
-const postList = listSchema.extend({ kind: z.enum(['news', 'event', 'announcement']).optional(), status: status.optional() });
+const postList = listSchema.extend({ kind: z.enum(postKindEnum.enumValues).optional(), status: status.optional() });
 const userSchema = z.object({ email: z.email().toLowerCase(), fullName: z.string().trim().min(3).max(200), role: z.enum(['admin', 'editor', 'reception']), password: passwordSchema });
 const userPatch = z.object({
   active: z.boolean(), role: z.enum(['admin', 'editor', 'reception']), fullName: z.string().trim().min(3).max(200), password: passwordSchema,
@@ -39,6 +40,8 @@ const userPatch = z.object({
   resetTotp: z.literal(true),
 }).partial();
 
+/** Solishtirish uchun: bo'sh maydonlar hisobga olinmaydi */
+const filled = (v: unknown): unknown => JSON.parse(JSON.stringify(v, (_, x: unknown) => (x === '' || x === null ? undefined : x)));
 const makeSlug = (t: string) => `${normalize(t).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 100) || 'post'}-${Math.floor(Date.now() / 1000)}`;
 
 @Controller('admin') @UseGuards(AuthGuard) @Roles('admin', 'editor')
@@ -99,7 +102,7 @@ export class AdminController {
 
   /** Ota sahifani tanlash uchun: barcha sahifalarning nomi */
   @Get('pages/options')
-  pageOptions() { return this.db.select({ id: pages.id, title: pages.title, parentId: pages.parentId }).from(pages).orderBy(sql`${pages.title}->>'uz'`); }
+  pageOptions() { return this.db.select({ id: pages.id, slug: pages.slug, title: pages.title, parentId: pages.parentId }).from(pages).orderBy(sql`${pages.title}->>'uz'`); }
 
   @Get('pages/:id')
   async page(@Param('id', ParseIntPipe) id: number) {
@@ -122,7 +125,9 @@ export class AdminController {
   async createPage(@Body(new Zod(pageSchema)) b: z.output<typeof pageSchema>, @User() u: SessionUser, @Ip() ip: string) {
     await this.checkParent(null, b.parentId);
     const body = cleanBody(b.body);
-    const [p] = await this.db.insert(pages).values({ ...b, body, search: searchText(b.title, body) }).returning({ id: pages.id, slug: pages.slug }).catch(conflict);
+    const [p] = await this.db.insert(pages).values({ ...b, body, editedAt: new Date(), search: pageSearch({ ...b, body }) }).returning({ id: pages.id, slug: pages.slug }).catch(conflict);
+    // Bu manzil ilgari boshqa sahifaga yo'naltirilgan bo'lsa, endi yangi sahifaning o'zi ochiladi
+    await this.db.delete(slugAliases).where(eq(slugAliases.alias, b.slug));
     await this.audit.log({ userId: u.id, action: 'page_created', entity: 'page', entityId: p!.id, ip });
     return p;
   }
@@ -131,8 +136,20 @@ export class AdminController {
   async updatePage(@Param('id', ParseIntPipe) id: number, @Body(new Zod(pageSchema)) b: z.output<typeof pageSchema>, @User() u: SessionUser, @Ip() ip: string) {
     await this.checkParent(id, b.parentId);
     const body = cleanBody(b.body);
-    const r = await this.db.update(pages).set({ ...b, body, search: searchText(b.title, body) }).where(eq(pages.id, id)).returning({ id: pages.id }).catch(conflict);
-    if (!r.length) throw new NotFoundException();
+    await this.db.transaction(async (tx) => {
+      const [old] = await tx.select({ slug: pages.slug, title: pages.title, body: pages.body, documents: pages.documents, staff: pages.staff }).from(pages).where(eq(pages.id, id));
+      if (!old) throw new NotFoundException();
+      const next = { ...b, body, staff: b.staff ?? old.staff };
+      // «Yangilangan» sanasi faqat mazmuni o'zgarganda yuradi: tartibi yoki menyudagi joyi o'zgarsa, matn yangilangan bo'lmaydi
+      const was = { ...old, body: cleanBody(old.body) }, edited = (['title', 'body', 'documents', 'staff'] as const).some((k) => !isDeepStrictEqual(filled(next[k]), filled(was[k])));
+      await tx.update(pages).set({ ...next, ...(edited ? { editedAt: new Date() } : {}), search: pageSearch(next) }).where(eq(pages.id, id));
+      // Manzil o'zgarsa, eskisi yangisiga yo'naltiradi: tarqalgan havolalar va saytning o'z havolalari buzilmaydi
+      if (old.slug !== b.slug) {
+        await tx.delete(slugAliases).where(eq(slugAliases.alias, b.slug));
+        await tx.update(slugAliases).set({ slug: b.slug }).where(eq(slugAliases.slug, old.slug));
+        await tx.insert(slugAliases).values({ alias: old.slug, slug: b.slug }).onConflictDoUpdate({ target: slugAliases.alias, set: { slug: b.slug } });
+      }
+    }).catch(conflict);
     await this.audit.log({ userId: u.id, action: 'page_updated', entity: 'page', entityId: id, ip });
   }
 

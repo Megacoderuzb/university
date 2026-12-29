@@ -37,6 +37,16 @@ Bitta sayt, bitta kontent, uch xil ko‘rinish: asosiy manzilda **Koshin**, `/v2
 
 Asosiysini almashtirish yoki ortiqchasini olib tashlash: `apps/web/src/lib/look.ts` va `apps/web/src/proxy.ts`. Rang, shrift va shakllar: `apps/web/src/app/looks/`.
 
+## Admin panel: nima qayerdan o‘zgaradi
+
+- **Sayt sozlamalari**: talaba va xodimlar soni, tashkil etilgan yil, reytinglar, binolar, aloqa, havolalar, elektron xizmatlar. Matndagi `{founded}`, `{partners}` kabi belgilar shu sonlarni oladi: son bitta joyda turadi.
+- **Qabul va kontrakt**: mavsum sanalari, kvota, kontrakt miqdori, fanlar. Sana yozilmasa sayt “qabul yopiq” deydi.
+- **Xalqaro hamkorlar**: ro‘yxat. Saytdagi hamkorlar va davlatlar soni shundan sanaladi.
+- **Sayt suratlari**, **Tuzilma**, **Qidiruv so‘zlari**: bo‘lim suratlari, tuzilma sxemasi, qidiruvdagi sinonim va takliflar.
+- **Sayt yozuvlari**: tugma, sarlavha va izohlarning hammasi, 4 tilda.
+
+O‘zgarish saytda bir daqiqa ichida chiqadi. Kodda faqat boshlang‘ich qiymatlar bor: `apps/api/src/common/site-data.ts` va `partners.ts`.
+
 ## Dasturchi uchun: Docker’siz ishga tushirish
 
 Kerak: Node.js 22+, PostgreSQL 16+.

@@ -10,17 +10,25 @@ import { simple } from '@/lib/find';
 import { date, dict, href, plural, type Locale } from '@/lib/i18n';
 import { courses } from '@/lib/tongues';
 
-export const generateMetadata = async ({ params }: LP): Promise<Metadata> => ({ title: dict(loc((await params).locale)).search, robots: { index: false } });
-type Result = { units: { href: string; name: string; of: string }[]; programs: Program[]; pages: { slug: string; title: string; excerpt: string }[]; posts: Post[]; people: Member[] };
+export const generateMetadata = async ({ params }: LP): Promise<Metadata> => ({ title: dict(await loc((await params).locale)).search, robots: { index: false } });
+type Result = { /** So'z xato yozilgan bo'lsa, qaysi so'z bo'yicha qidirilgani */ fixed: string | null; units: { href: string; name: string; of: string }[]; programs: Program[]; pages: { slug: string; title: string; excerpt: string }[]; posts: Post[]; people: (Omit<Member, 'id'> & { id: number | null; href: string; unit: string })[] };
 
 /** Qidirilgan so'zlar matnda qalin chiqadi */
 const Mark = ({ text, terms }: { text: string; terms: string[] }) => text.split(/(\s+)/).map((w, i) => (w.trim() && terms.some((t) => simple(w).includes(t)) ? <mark key={i} className="bg-transparent font-semibold text-ink">{w}</mark> : w));
 
 export default async function SearchPage({ params, searchParams }: LP) {
-  const l: Locale = loc((await params).locale), d = dict(l), q = str((await searchParams).q).trim().slice(0, 100);
-  const r = q.length >= 2 ? await api<Result>('/search', l, { q }) : null, terms = simple(q).split(' ').filter(Boolean);
+  const l: Locale = await loc((await params).locale), d = dict(l), q = str((await searchParams).q).trim().slice(0, 100);
+  const r = q.length >= 2 ? await api<Result>('/search', l, { q }) : null, terms = simple(r?.fixed ?? q).split(' ').filter(Boolean);
   const list = r ? courses(r.programs) : [], shown = list.slice(0, 8);
   const groups = r ? ([['bolinma', d.facultiesAll, r.units.length], ['dastur', d.programs, list.length], ['sahifa', d.pagesT, r.pages.length], ['xodim', d.people, r.people.length], ['xabar', d.news, r.posts.length]] as const).filter((g) => g[2]) : [];
+  const people = r && r.people.length > 0 && (
+    <Band key="xodim" id="xodim" name={d.people} n={r.people.length}>
+      <ul className={PEOPLE}>{r.people.map((m) => <PersonCard key={m.href + m.name} m={m} l={l} d={d} />)}</ul>
+      {r.people.length === 12 && <Link href={`${href(l, '/staff')}?q=${encodeURIComponent(r.fixed ?? q)}`} className="btn-line mt-4">{d.staffT}</Link>}
+    </Band>
+  );
+  // Ism qidirilganda avval odamlar, mavzu qidirilganda avval sahifalar
+  const named = !!r && !r.pages.some((p) => terms.some((t) => simple(p.title).includes(t)));
   return (
     <>
       <PageHead l={l} d={d} title={d.search} crumbs={[{ name: d.search }]} plain>
@@ -33,6 +41,7 @@ export default async function SearchPage({ params, searchParams }: LP) {
       </PageHead>
       <div className="wrap space-y-12 pt-10 lg:pt-14">
         {r && !groups.length && <div role="status"><p className="h-sec disp wrap-anywhere">{d.nothingFor.replace('{q}', q)}</p><p className="mt-2 text-muted">{d.tryThis}</p></div>}
+        {r?.fixed && groups.length > 0 && <div role="status"><p className="h-sec disp wrap-anywhere">{d.byWord.replace('{q}', r.fixed)}</p><p className="mt-2 text-muted">{d.typed.replace('{q}', q)}</p></div>}
         {!groups.length && <Often l={l} d={d} />}
         {r && r.units.length > 0 && (
           <Band id="bolinma" name={d.facultiesAll} n={r.units.length}>
@@ -45,17 +54,13 @@ export default async function SearchPage({ params, searchParams }: LP) {
             {list.length > shown.length && <Link href={href(l, '/dasturlar')} className="btn-line mt-4">{d.allPrograms}: {list.length}</Link>}
           </Band>
         )}
+        {named && people}
         {r && r.pages.length > 0 && (
           <Band id="sahifa" name={d.pagesT} n={r.pages.length}>
             <ul className="space-y-6">{r.pages.map((p) => <li key={p.slug}><Link href={href(l, `/${p.slug}`)} className="tlink text-xl leading-snug font-bold!">{p.title}</Link>{p.excerpt && <p className="mt-1 text-muted"><Mark text={p.excerpt} terms={terms} /></p>}</li>)}</ul>
           </Band>
         )}
-        {r && r.people.length > 0 && (
-          <Band id="xodim" name={d.people} n={r.people.length}>
-            <ul className={PEOPLE}>{r.people.map((m) => <PersonCard key={m.id} m={m} l={l} />)}</ul>
-            {r.people.length === 12 && <Link href={`${href(l, '/staff')}?q=${encodeURIComponent(q)}`} className="btn-line mt-4">{d.staffT}</Link>}
-          </Band>
-        )}
+        {!named && people}
         {r && r.posts.length > 0 && (
           <Band id="xabar" name={d.news} n={r.posts.length}>
             <ul className="space-y-6">{r.posts.map((p) => <li key={p.slug}><time dateTime={p.publishedAt} className="text-sm text-muted">{date(l, p.publishedAt)}</time><p className="mt-0.5"><Link href={href(l, `/news/${p.slug}`)} className="tlink text-xl leading-snug font-bold!">{p.title}</Link></p></li>)}</ul>

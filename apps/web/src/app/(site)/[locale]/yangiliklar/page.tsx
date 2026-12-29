@@ -5,13 +5,13 @@ import { PageHead, Pager, PostCard, PostRow } from '@/components/ui';
 import { api, loc, pageNo, str, type LP, type PostList } from '@/lib/api';
 import { dict, href } from '@/lib/i18n';
 
-export const generateMetadata = async ({ params }: LP): Promise<Metadata> => ({ title: dict(loc((await params).locale)).news });
+export const generateMetadata = async ({ params }: LP): Promise<Metadata> => ({ title: dict(await loc((await params).locale)).news });
 // Eski havolalar: /yangiliklar?tab=2
 const TAB: Record<string, string> = { 1: 'news', 2: 'event', 3: 'announcement' };
 
 export default async function News({ params, searchParams }: LP) {
-  const l = loc((await params).locale), d = dict(l), sp = await searchParams;
-  const kinds = { news: d.news, event: d.events, announcement: d.announcements };
+  const l = await loc((await params).locale), d = dict(l), sp = await searchParams;
+  const kinds = { news: d.news, event: d.events, announcement: d.announcements, statement: d.statements };
   const asked = str(sp.kind) || TAB[str(sp.tab)] || 'news';
   const kind = asked in kinds ? (asked as keyof typeof kinds) : 'news';
   const q = str(sp.q).slice(0, 100), page = pageNo(sp.page);

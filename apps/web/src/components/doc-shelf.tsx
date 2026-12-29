@@ -55,7 +55,7 @@ export function DocShelf({ docs, t, inline }: { docs: Doc[]; t: T; inline?: bool
           );
         })}
       </ul>
-      <dialog ref={box} aria-label={now?.title} onClose={() => setAt(-1)} onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close(); }} className="reader-box m-auto h-[92dvh] max-h-none w-[min(72rem,94vw)] max-w-none overflow-hidden bg-paper p-0 text-ink">
+      <dialog ref={box} aria-label={now?.title} onClose={() => setAt(-1)} onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close(); }} className="reader-box one-pane m-auto h-[92dvh] max-h-none w-[min(72rem,94vw)] max-w-none overflow-hidden bg-paper p-0 text-ink">
         {now && (
           <div className="flex h-full flex-col">
             <div className="flex items-center gap-3 rule-b py-2.5 pr-3 pl-5">

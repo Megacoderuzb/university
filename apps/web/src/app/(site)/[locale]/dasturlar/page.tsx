@@ -8,17 +8,17 @@ import { Facts, PageHead } from '@/components/ui';
 import { api, loc, pickPages, str, tree, type Faculty, type LP, type Program } from '@/lib/api';
 import { dict, href, plural } from '@/lib/i18n';
 import { pageText } from '@/lib/page-text';
-import { TONGUES, units } from '@/lib/tongues';
-import { tracks } from '@/lib/tracks';
+import { units } from '@/lib/tongues';
+import { taughtLangs, tracks } from '@/lib/tracks';
 
-export const generateMetadata = async ({ params }: LP): Promise<Metadata> => ({ title: dict(loc((await params).locale)).programs });
+export const generateMetadata = async ({ params }: LP): Promise<Metadata> => ({ title: dict(await loc((await params).locale)).programs });
 
 const NEXT = ['qabul-20262027', 'qabul-kvotasi-intro', 'toelov-kontrakt-miqdori', 'talim-grantlar-soni'];
 
 export default async function Programs({ params, searchParams }: LP) {
-  const l = loc((await params).locale), d = dict(l), t = pageText(l), asked = str((await searchParams).language);
+  const l = await loc((await params).locale), d = dict(l), t = pageText(l), asked = str((await searchParams).language);
   const [programs, faculties, pages] = await Promise.all([api<Program[]>('/programs', l), api<Faculty[]>('/faculties', l), tree(l)]);
-  const all = tracks(programs, l, d), langs = TONGUES.filter((x) => all.some((y) => y.lang === x.code)), next = pickPages(pages, NEXT), n = (lv: Program['level']) => all.filter((x) => x.level === lv).length;
+  const all = tracks(programs, l, d), langs = taughtLangs(all), next = pickPages(pages, NEXT), n = (lv: Program['level']) => all.filter((x) => x.level === lv).length;
   const taught = langs.map((x) => ({ code: x.code, list: units(x, faculties) })).filter((x) => x.list.length);
   const lang = langs.some((x) => x.code === asked) ? asked : '';
   return (

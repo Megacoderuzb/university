@@ -14,7 +14,7 @@ const updatedAt = ts('updated_at').notNull().defaultNow().$onUpdate(() => new Da
 
 export const roleEnum = pgEnum('role', ['admin', 'editor', 'reception']);
 export const statusEnum = pgEnum('publish_status', ['draft', 'published']);
-export const postKindEnum = pgEnum('post_kind', ['news', 'event', 'announcement']);
+export const postKindEnum = pgEnum('post_kind', ['news', 'event', 'announcement', 'statement']);
 export const appealTypeEnum = pgEnum('appeal_type', ['ariza', 'shikoyat', 'taklif']);
 export const appealStatusEnum = pgEnum('appeal_status', ['new', 'in_review', 'extended', 'answered', 'rejected']);
 
@@ -94,9 +94,13 @@ export const pages = pgTable('pages', {
   body: jsonb('body').$type<I18n>().notNull().default({}),
   documents: jsonb('documents').$type<DocLink[]>().notNull().default([]),
   staff: jsonb('staff').$type<PersonCard[]>().notNull().default([]),
+  /** Sarlavha yonidagi surat. Berilmasa, sahifaning mavzusiga mos tayyor surat chiqadi */
+  image: text('image'),
   order: integer('order').notNull().default(0),
   status: statusEnum('status').notNull().default('published'),
   search: text('search').notNull().default(''),
+  /** Matnini odam admin panelda oxirgi marta qachon tahrirlagan. Import va texnik tuzatishlar yozilmaydi: saytdagi «Yangilangan» sanasi shu */
+  editedAt: ts('edited_at'),
   updatedAt,
 }, (t) => [
   index('pages_section_idx').on(t.sectionKey, t.order),

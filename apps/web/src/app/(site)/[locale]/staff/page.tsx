@@ -3,10 +3,10 @@ import { PageHead, PEOPLE, Pager, PersonCard } from '@/components/ui';
 import { api, loc, pageNo, str, type Faculty, type LP, type Member } from '@/lib/api';
 import { dict, href, plural } from '@/lib/i18n';
 
-export const generateMetadata = async ({ params }: LP): Promise<Metadata> => ({ title: dict(loc((await params).locale)).staffT });
+export const generateMetadata = async ({ params }: LP): Promise<Metadata> => ({ title: dict(await loc((await params).locale)).staffT });
 
 export default async function Staff({ params, searchParams }: LP) {
-  const l = loc((await params).locale), d = dict(l), sp = await searchParams, q = str(sp.q).slice(0, 100), page = pageNo(sp.page), faculties = await api<Faculty[]>('/faculties', l);
+  const l = await loc((await params).locale), d = dict(l), sp = await searchParams, q = str(sp.q).slice(0, 100), page = pageNo(sp.page), faculties = await api<Faculty[]>('/faculties', l);
   // Xodimi yo'q bo'linma tanlovga chiqmaydi
   const list = faculties.filter((f) => f.dean || f.chairs.length), faculty = list.find((f) => f.slug === str(sp.faculty))?.slug ?? '';
   const r = await api<{ items: (Member & { unit: string })[]; total: number; size: number }>('/staff', l, { q, faculty, page });
@@ -21,7 +21,7 @@ export default async function Staff({ params, searchParams }: LP) {
       </PageHead>
       <div className="wrap pt-10 lg:pt-14">
         <p role="status" className="mb-5 text-xl title">{r.total ? `${r.total}${l === 'cn' ? '' : ' '}${plural(l, r.total, d.inside.people)}` : d.nothing}</p>
-        <ul className={PEOPLE}>{r.items.map((m) => <PersonCard key={m.id} m={m} l={l} />)}</ul>
+        <ul className={PEOPLE}>{r.items.map((m) => <PersonCard key={m.id} m={m} l={l} d={d} />)}</ul>
         <Pager page={page} total={r.total} size={r.size} d={d} make={(p) => href(l, `/staff?${new URLSearchParams({ ...(q && { q }), ...(faculty && { faculty }), page: String(p) })}`)} />
       </div>
     </>

@@ -9,7 +9,7 @@ import { date, dayTime, dict, href } from '@/lib/i18n';
 import { story } from '@/lib/prose';
 
 type P = LP<{ slug: string }>;
-const load = async (params: P['params']) => { const { locale, slug } = await params, l = loc(locale); return { l, p: await api<PostFull>(`/posts/${encodeURIComponent(decodeURIComponent(slug))}`, l) }; };
+const load = async (params: P['params']) => { const { locale, slug } = await params, l = await loc(locale); return { l, p: await api<PostFull>(`/posts/${encodeURIComponent(decodeURIComponent(slug))}`, l) }; };
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { p } = await load(params);
@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
 
 export default async function Article({ params }: P) {
   const { l, p } = await load(params), d = dict(l);
-  const kinds = { news: d.news, event: d.events, announcement: d.announcements };
+  const kinds = { news: d.news, event: d.events, announcement: d.announcements, statement: d.statements };
   const base = process.env.SITE_URL ?? 'http://localhost:3000', url = base + href(l, `/news/${p.slug}`, 'koshin');
   const ld = { '@context': 'https://schema.org', '@type': 'NewsArticle', headline: p.title, datePublished: p.publishedAt, inLanguage: l === 'cn' ? 'zh' : l, mainEntityOfPage: url, image: p.cover ? [base + p.cover] : undefined, publisher: { '@type': 'CollegeOrUniversity', name: d.uni, logo: `${base}/logo.webp` } };
   const { html, shots } = story(p.body), doc = read(html, l, p.title), poster = p.kind !== 'news' && p.cover, wide = !!p.cover && !poster, at = p.eventAt && dayTime(l, p.eventAt);
@@ -31,7 +31,7 @@ export default async function Article({ params }: P) {
         <p className="mt-5 text-lg font-semibold text-onhi"><time dateTime={p.publishedAt}>{date(l, p.publishedAt)}</time></p>
       </PageHead>
       <article className="wrap pt-10 lg:pt-16">
-        <div className="grid gap-x-16 gap-y-14 lg:grid-cols-[minmax(0,1fr)_min(24rem,32%)]">
+        <div className="grid gap-x-16 gap-y-14 panes lg:grid-cols-[minmax(0,1fr)_min(24rem,32%)]">
           <div className="min-w-0">
             {at && p.eventAt && (
               <dl className="mb-9 flex max-w-[72ch] flex-wrap gap-x-14 gap-y-5 r-panel bg-mint p-6 saroy:bg-leaf sm:p-8">
@@ -57,7 +57,7 @@ export default async function Article({ params }: P) {
                     </li>
                   ))}
                 </ul>
-                <Link href={href(l, `/yangiliklar?kind=${p.kind}`)} className="tlink mt-3 inline-flex min-h-11 items-center">{p.kind === 'news' ? d.allNews : p.kind === 'announcement' ? d.allAnn : d.events}</Link>
+                <Link href={href(l, `/yangiliklar?kind=${p.kind}`)} className="tlink mt-3 inline-flex min-h-11 items-center">{p.kind === 'news' ? d.allNews : p.kind === 'announcement' ? d.allAnn : p.kind === 'statement' ? d.allStatements : d.events}</Link>
               </section>
             )}
           </div>

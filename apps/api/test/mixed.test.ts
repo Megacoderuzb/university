@@ -1,6 +1,8 @@
+import './env.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { alive, mixed } from '../src/db/fixes.js';
+
+const { alive, mixed } = await import('../src/db/fixes.js');
 
 test('lotincha so‘z ichidagi kirill harflari almashadi, kirillcha so‘z va havolaga tegilmaydi', () => {
   assert.equal(mixed('<p>Muvofiqlaşтирuvçi kengaş yöлga qöydi, Bыkova</p>'), '<p>Muvofiqlaştiruvçi kengaş yölga qöydi, Bikova</p>');

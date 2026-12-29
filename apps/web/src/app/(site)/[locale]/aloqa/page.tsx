@@ -7,9 +7,10 @@ import { yandex } from '@/components/campus';
 import { Img, PageHead, whole } from '@/components/ui';
 import { loc, site, tree, type LP, type Site } from '@/lib/api';
 import { dial } from '@/lib/contacts';
-import { dict, href, RECTOR_BOT, type Dict, type Locale } from '@/lib/i18n';
+import { dict, href, type Dict, type Locale } from '@/lib/i18n';
+import { live } from '@/lib/live';
 
-export const generateMetadata = async ({ params }: LP): Promise<Metadata> => ({ title: dict(loc((await params).locale)).contact });
+export const generateMetadata = async ({ params }: LP): Promise<Metadata> => ({ title: dict(await loc((await params).locale)).contact });
 type Building = Site['settings']['buildings'][number];
 
 function Place({ b, l, d, main }: { b: Building; l: Locale; d: Dict; main?: boolean }) {
@@ -30,7 +31,7 @@ function Place({ b, l, d, main }: { b: Building; l: Locale; d: Dict; main?: bool
 }
 
 export default async function Contact({ params }: LP) {
-  const l = loc((await params).locale), d = dict(l), [{ settings: s }, pages] = await Promise.all([site(l), tree(l)]);
+  const l = await loc((await params).locale), d = dict(l), [{ settings: s }, pages] = await Promise.all([site(l), tree(l)]);
   const title = (slug: string) => pages.find((p) => p.slug === slug)?.title;
   const more = ([['/rektorat', title('rektorat')], ['/boelimlar', title('boelimlar')], ['/fakultetlar-va-kafedralar', d.facultiesAll], ['/staff', d.staffT], ['/oequv-binolari', title('oequv-binolari')]] as const).flatMap(([to, t]) => (t ? [{ title: t, to: href(l, to) }] : []));
   return (
@@ -41,7 +42,7 @@ export default async function Contact({ params }: LP) {
           <section><h2 className="text-base font-semibold! tracking-normal! text-onsoft">{d.emails}</h2><ul className="mt-1">{s.emails.map((e) => <li key={e}><a className="qlink inline-block py-1.5 underline decoration-current/40 hover:text-onhi" href={`mailto:${e}`}>{e}</a></li>)}</ul></section>
           <div className="flex flex-wrap gap-2 min-[100rem]:col-span-full">
             <Link href={href(l, '/murojaat')} className="btn-mint">{d.appeal}</Link>
-            <a href={RECTOR_BOT} target="_blank" rel="noopener noreferrer" className="btn-ghost"><Send size={17} aria-hidden />{d.bot}</a>
+            <a href={live().links.rectorBot} target="_blank" rel="noopener noreferrer" className="btn-ghost"><Send size={17} aria-hidden />{d.bot}</a>
           </div>
         </div>
       </PageHead>
@@ -50,7 +51,7 @@ export default async function Contact({ params }: LP) {
           <h2 id="binolar" className="h-big mb-9">{d.buildings}</h2>
           <ul className="wall hues sm:grid-cols-2 lg:grid-cols-3">{s.buildings.map((b, i) => <Place key={i} b={b} l={l} d={d} main={!i} />)}</ul>
         </section>
-        <div className="grid gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,1fr)_min(26rem,42%)]">
+        <div className="grid gap-x-16 gap-y-12 panes lg:grid-cols-[minmax(0,1fr)_min(26rem,42%)]">
           <Subpages d={d} title={d.whoTo} list={more} />
           <AdmissionHelp a={s.admission} l={l} d={d} />
         </div>

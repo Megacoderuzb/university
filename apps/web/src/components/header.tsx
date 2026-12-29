@@ -4,16 +4,16 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState, type ComponentProps, type PointerEvent as RPointer } from 'react';
 import type { MenuGroup, MenuItem, Site } from '@/lib/api';
-import { LOCALE_NAME, LOCALES, HTML_LANG, RECTOR_BOT, type Dict, type Locale } from '@/lib/i18n';
+import { LOCALE_NAME, LOCALES, HTML_LANG, type Dict, type Locale } from '@/lib/i18n';
 import { bare, type Look } from '@/lib/look';
-import { shotOf } from '@/lib/shots';
+import { picture, shotOf } from '@/lib/shots';
 import { AccessPanel } from './access';
 import { keepSelection } from './reader';
 import { Goal } from './goal';
 import { Star } from './koshin';
 import { Logo } from './logo';
 import { SKIN } from './header-skin';
-import { useHref, useLook } from './look';
+import { useHref, useLive, useLook } from './look';
 
 type Text = ComponentProps<typeof AccessPanel>['d'] & Pick<Dict, 'uni' | 'short' | 'menu' | 'close' | 'search' | 'searchPh' | 'find' | 'news' | 'appeal' | 'appealNav' | 'bot' | 'hotline'>;
 type Section = Site['menu'][number];
@@ -26,14 +26,15 @@ const HOME_OF: [RegExp, string][] = [[/^\/news\//, '/yangiliklar'], [/^\/(facult
 /** Ochilgan menyuning chap tomonidagi bezak: Koshinda yulduz naqshi, Saroyda bo'lim surati, Ovozda salomlashuv */
 const HELLO: Record<string, string> = { applicants: 'Hello', education: 'Bonjour', activity: '你好', students: '¡Hola!', university: 'Salom' };
 function Side({ look, section, on }: { look: Look; section: string; on: boolean }) {
+  const { shots } = useLive();
   if (look === 'koshin') return <Star id={`m-${section}`} size={110} width={1.4} className="text-link/60" />;
   if (look === 'ovoz') return <span aria-hidden className="disp absolute top-6 left-7 -z-10 text-[clamp(2.75rem,4.3vw,4.25rem)] leading-none whitespace-nowrap text-pine/26">{HELLO[section] ?? 'Salom'}</span>;
   // eslint-disable-next-line @next/next/no-img-element
-  return <>{on && <img src={`/surat/${shotOf('', section)}-700.webp`} alt="" className="absolute inset-0 -z-10 size-full object-cover" />}<span aria-hidden className="absolute inset-0 -z-10 bg-linear-to-t from-pine-deep via-pine-deep/45 to-pine-deep/10" /></>;
+  return <>{on && <img {...picture(shotOf('', section), shots)} sizes="24rem" alt="" className="absolute inset-0 -z-10 size-full object-cover" />}<span aria-hidden className="absolute inset-0 -z-10 bg-linear-to-t from-pine-deep via-pine-deep/45 to-pine-deep/10" /></>;
 }
 
 export function Header({ l, d, menu, hotline }: { l: Locale; d: Text; menu: Site['menu']; hotline: Site['settings']['hotline'] }) {
-  const path = usePathname(), href = useHref(), look = useLook(), c = SKIN[look];
+  const path = usePathname(), href = useHref(), look = useLook(), { links } = useLive(), c = SKIN[look];
   const [open, setOpen] = useState<string | null>(null);
   const [fold, setFold] = useState<string | null>(null);
   const [access, setAccess] = useState(false);
@@ -201,7 +202,7 @@ export function Header({ l, d, menu, hotline }: { l: Locale; d: Text; menu: Site
         </nav>
         <div className={`grid shrink-0 landscape:grid-cols-2 ${c.sheetFoot}`} style={{ marginBottom: 'env(safe-area-inset-bottom)' }}>
           <Link href={href(l, '/murojaat')} onClick={() => sheet.current?.close()} className={c.sheetAppeal}>{d.appeal}</Link>
-          <a href={RECTOR_BOT} target="_blank" rel="noopener noreferrer" className={c.sheetBot}><Send size={18} aria-hidden />{d.bot}</a>
+          <a href={links.rectorBot} target="_blank" rel="noopener noreferrer" className={c.sheetBot}><Send size={18} aria-hidden />{d.bot}</a>
           <p className="py-1.5 text-center text-sm landscape:col-span-2">{d.hotline}: <a href={tel} className="inline-block py-2 font-semibold whitespace-nowrap underline decoration-current/40 underline-offset-4">{hotline.phone}</a></p>
         </div>
       </div>

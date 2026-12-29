@@ -3,25 +3,23 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { AppealDesk, type Official } from '@/components/appeal';
 import { PageHead } from '@/components/ui';
-import { api, loc, site, type LP, type Page } from '@/lib/api';
+import { api, loc, site, type LP } from '@/lib/api';
 import { appealText } from '@/lib/appeal-text';
 import { dial } from '@/lib/contacts';
 import { dict, href, type Locale } from '@/lib/i18n';
+import { live, say } from '@/lib/live';
+import { leaders } from '@/lib/leaders';
 
-export const generateMetadata = async ({ params }: LP): Promise<Metadata> => ({ title: appealText(loc((await params).locale)).title });
+export const generateMetadata = async ({ params }: LP): Promise<Metadata> => ({ title: appealText(await loc((await params).locale)).title });
 
-/** Rektorat sahifasidagi lavozimidan: ism, surat va to'liq lavozim shu yerdan olinadi */
-const POST: Record<Official['key'], RegExp> = { study: /^öquv iş/i, youth: /^yoşlar/i, science: /^ilmiy/i, international: /^xalqaro/i, finance: /^moliya/i };
+/** Murojaat kimlarga yuborilishi admin paneldagi ro'yxatda. Ism, surat va to'liq lavozim rektorat sahifasidan olinadi */
 async function officials(l: Locale): Promise<Official[]> {
-  const t = appealText(l), [uz, own] = await Promise.all((['uz', l] as const).map((x) => api<Page>('/pages/rektorat', x).then((p) => p.staff ?? [], () => [])));
-  return (Object.keys(t.tos) as Official['key'][]).map((key) => {
-    const s = own![uz!.findIndex((x) => POST[key].test(x.role) && /prorektor$/i.test(x.role))];
-    return { key, name: s?.name ?? '', role: s?.role || t.tos[key], photo: s?.photo ?? null };
-  });
+  const find = await leaders(l);
+  return live().addressees.map((a) => { const s = find(a.match); return { key: a.key, name: s?.name ?? '', role: s?.role || say(a.name, l), photo: s?.photo ?? null }; });
 }
 
 export default async function Reception({ params }: LP) {
-  const l = loc((await params).locale), t = appealText(l), d = dict(l), [{ settings: { hotline: h } }, people] = await Promise.all([site(l), officials(l)]);
+  const l = await loc((await params).locale), t = appealText(l), d = dict(l), [{ settings: { hotline: h } }, people] = await Promise.all([site(l), officials(l)]);
   const tel = h.phone.replace(/[^+\d]/g, '');
   return (
     <>

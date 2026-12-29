@@ -9,9 +9,9 @@ import type { Locale } from '@/lib/i18n';
 
 type Doc = { title: T4; url: string };
 type Card = { name: T4; role: T4; note: T4; photo: string | null; href: string | null };
-type Page = { slug: string; sectionKey: string | null; parentId: number | null; externalUrl: string | null; title: T4; body: T4; documents: Doc[]; staff: Card[]; order: number; status: string };
+type Page = { slug: string; sectionKey: string | null; parentId: number | null; externalUrl: string | null; title: T4; body: T4; image: string | null; documents: Doc[]; staff: Card[]; order: number; status: string };
 export default function EditPage() {
-  const r = useRecord<Page>('/admin/pages', '/admin/sahifalar', { slug: '', sectionKey: null, parentId: null, externalUrl: null, title: {}, body: {}, documents: [], staff: [], order: 100, status: 'draft' }), { p, set } = r;
+  const r = useRecord<Page>('/admin/pages', '/admin/sahifalar', { slug: '', sectionKey: null, parentId: null, externalUrl: null, title: {}, body: {}, image: null, documents: [], staff: [], order: 100, status: 'draft' }), { p, set } = r;
   const secs = useData<{ sections: Section[] }>('/admin/pages').data?.sections ?? [], all = useData<{ id: number; title: T4 }[]>('/admin/pages/options').data ?? [];
   const [l, setL] = useState<Locale>('uz'), [link, setLink] = useState(''), [busy, setBusy] = useState(false);
   if (!p) return <Notice text={r.loadError} />;
@@ -25,9 +25,9 @@ export default function EditPage() {
     setBusy(false);
   };
   const save = () => {
-    const { sectionKey, parentId, externalUrl, title, body, documents, staff, order, status } = p, slug = p.slug || slugify(title.uz ?? '');
+    const { sectionKey, parentId, externalUrl, title, body, image, documents, staff, order, status } = p, slug = p.slug || slugify(title.uz ?? '');
     set({ slug });
-    return r.save({ slug, sectionKey, parentId, externalUrl: externalUrl || null, title, body, documents, staff: staff.map((s) => ({ ...s, href: s.href || null })), order, status });
+    return r.save({ slug, sectionKey, parentId, externalUrl: externalUrl || null, title, body, image, documents, staff: staff.map((s) => ({ ...s, href: s.href || null })), order, status });
   };
   return (
     <>
@@ -39,6 +39,8 @@ export default function EditPage() {
         <Select label="Ota sahifa" empty="Yöq" value={String(p.parentId ?? '')} options={all.filter((x) => String(x.id) !== r.id).map((x) => [String(x.id), x.title.uz ?? `№${x.id}`] as const)} onChange={(v) => set({ parentId: Number(v) || null })} />
         <Num label="Tartib raqami" value={p.order} onChange={(order) => set({ order })} hint="Kiçik raqam yuqorida turadi." />
         <Text label="Boşqa manzilga yönaltiriş (ixtiyoriy)" placeholder="https://…" value={p.externalUrl ?? ''} onChange={(externalUrl) => set({ externalUrl })} />
+        <ImageField label="Sahifa tepasidagi surat (ixtiyoriy)" value={p.image} onChange={(image) => set({ image })} onError={r.fail} />
+        <p className="text-sm text-muted">Böş qoldirilsa, mavzuga mos tayyor surat çiqadi. Tayyor suratlar “Sayt suratlari” bölimida almaştiriladi.</p>
       </>}>
         <LangFields title={p.title} body={p.body} onTitle={(title) => set({ title })} onBody={(body) => set({ body })} onError={r.fail} />
         <section className="space-y-4 border-t border-line pt-6"><h2 className="text-xl font-semibold">Hujjatlar va xodimlar kartalari</h2><p className="text-muted">Nomlar qaysi tilda yozilişini tanlang.</p><LangTabs l={l} set={setL} />
@@ -47,7 +49,7 @@ export default function EditPage() {
           <Drop label="Hujjat yuklaş" hint="PDF, DOCX, XLSX yoki PPTX. Bir neçtasini birdan taşlaş mumkin." accept=".pdf,.docx,.xlsx,.pptx" multiple busy={busy} onFiles={addDocs} />
           <div className="flex items-end gap-2"><div className="flex-1"><Text label="Yoki havola qöşiş" placeholder="https://…" value={link} onChange={setLink} /></div><button type="button" className="btn-line" disabled={!/^https:\/\/./.test(link)} onClick={() => { set({ documents: [...p.documents, { title: { uz: decodeURIComponent(link.split('/').pop() || 'Hujjat').replace(/\.\w+$/, '') }, url: link }] }); setLink(''); }}>Qöşiş</button></div>
           <h3 className="pt-2 font-semibold">Xodimlar kartalari</h3><p className="text-sm text-muted">Masalan, rektorat yoki bölim rahbariyati uçun.</p>
-          <ul className="space-y-4">{p.staff.map((x, i) => <li key={i} data-row className="space-y-4 rounded-md border border-line p-4"><div className="flex items-center justify-between gap-3"><p className="font-medium">{x.name.uz || 'Yangi karta'}</p><RowTools list={p.staff} i={i} name="Karta" set={(staff) => set({ staff })} /></div>
+          <ul className="space-y-4">{p.staff.map((x, i) => <li key={i} data-row className="space-y-4 rounded-md border border-line p-4"><div className="flex flex-wrap items-center gap-x-3"><p className="min-w-0 flex-[1_1_9rem] wrap-anywhere font-medium">{x.name.uz || 'Yangi karta'}</p><span className="ml-auto"><RowTools list={p.staff} i={i} name="Karta" set={(staff) => set({ staff })} /></span></div>
             <div className="grid gap-4 sm:grid-cols-2"><Text label="Ism, familiya" value={x.name[l] ?? ''} onChange={(v) => card(i, { name: { ...x.name, [l]: v } })} /><Text label="Lavozimi" value={x.role[l] ?? ''} onChange={(v) => card(i, { role: { ...x.role, [l]: v } })} />
               <Text label="Izoh (telefon, qabul vaqti)" value={x.note[l] ?? ''} onChange={(v) => card(i, { note: { ...x.note, [l]: v } })} /><Text label="Havola (ixtiyoriy)" placeholder="/teacher/… yoki https://…" value={x.href ?? ''} onChange={(href) => card(i, { href })} />
               <ImageField label="Fotosurat" value={x.photo} onChange={(photo) => card(i, { photo })} onError={r.fail} /></div></li>)}</ul>

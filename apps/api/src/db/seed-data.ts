@@ -153,7 +153,7 @@ export const SETTINGS: Record<string, unknown> = {
   hotline: { phone: '+998 71 230 13 73', ext: '1061, 1062, 1063, 1064' },
   admission: ADMISSION,
   emails: ['uzdjtu@uzswlu.uz', 'uzgumya@exat.uz', 'international@uzswlu.uz'],
-  stats: { faculties: 12, staff: 1100, chairs: 45, students: 23168, founded: 1949, partners: 180 },
+  stats: { staff: 1100, students: 23168, founded: 1948 },
   buildings: [
     { name: t('Boş bino', 'Главный корпус', 'Main building', '主楼'), address: t('Toşkent şahri, Kiçik halqa yöli köçasi, G9-A, 21-uy', 'г. Ташкент, ул. Малая кольцевая, Г9-А, дом 21', '21 G9-A, Kichik Halqa Yoli Street, Tashkent', '塔什干市 Kichik Halqa Yoli 街 G9-A 21号'), phone: '+998 71 230 13 73', map: 'https://www.google.com/maps?q=41.286748,69.194065' },
     { name: t('Filologiya fakulteti', 'Филологический факультет', 'Philology building', '语文学院'), address: t('Toşkent şahri, Uçtepa tumani, Zakovat-4', 'г. Ташкент, Учтепинский район, Заковат-4', '4 Zakovat, Uchtepa district, Tashkent', '塔什干市 Uchtepa 区 Zakovat 4号'), phone: '+998 71 230 03 44', map: 'https://www.google.com/maps?q=41.307347,69.188426' },

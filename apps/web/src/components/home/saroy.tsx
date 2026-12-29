@@ -2,9 +2,9 @@ import { ArrowRight, ArrowUpRight, Phone, Send } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { dial } from '@/lib/contacts';
-import { dayTime, href, plural, RECTOR_BOT, shortDate } from '@/lib/i18n';
+import { dayTime, href, plural, shortDate } from '@/lib/i18n';
 import { money } from '@/lib/page-text';
-import { Arcade, Shoot, Still } from '../heads';
+import { Arcade, Picture, Shoot } from '../heads';
 import { Letter, letterOf } from '../koshin';
 import { Services } from '../services';
 import { Img, PostCard } from '../ui';
@@ -16,16 +16,16 @@ const Head = ({ children, more, to }: { children: ReactNode; more?: string; to?:
 const block = 'wrap sec';
 
 /** Saroy: bino surati butun ekranda, nafis sarlavha, ravoqlar qatori */
-export function HomeSaroy({ l, d, t, s, st, tongues, line, tasks, lead, stories, soon, notes, rector, seats, steps, faculties, lands }: HomeData) {
-  const facts: [string, string][] = [[money(st.students), d.facts.students], [`${money(st.partners)}+`, d.facts.partners], [`${money(st.staff)}+`, d.facts.staff], [String(faculties.length), plural(l, faculties.length, d.units.faculties)]];
+export function HomeSaroy({ l, d, t, s, st, tongues, line, tasks, lead, stories, soon, notes, rector, seats, season, steps, faculties, lands , links, ranks, rankTitle }: HomeData) {
+  const facts: [string, string][] = [[money(st.students, l), d.facts.students], [money(st.partners, l), d.facts.partners], [`${money(st.staff, l)}+`, d.facts.staff], [String(faculties.length), plural(l, faculties.length, d.units.faculties)]];
   return (
     <>
       <div className="on-dark bg-pine text-white">
         <section className="relative isolate flex min-h-[min(100svh,60rem)] flex-col justify-end overflow-clip">
-          <Still name="campus" eager sizes="100vw" className="absolute inset-0 -z-10 size-full object-cover object-[50%_45%]" />
+          <Picture name="bosh" eager sizes="100vw" className="absolute inset-0 -z-10 size-full object-cover object-[50%_45%]" />
           <span aria-hidden className="absolute inset-0 -z-10 bg-linear-to-b from-pine-deep/70 via-pine-deep/5 via-28% to-pine" /><span aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-3/5 bg-linear-to-t from-pine via-pine/60 to-transparent" />
-          <div className="wrap flex flex-col items-center pt-40 pb-9 text-center lg:pb-12">
-            <h1 className="max-w-[15ch] text-[clamp(min(2.9rem,13.5vw),8vw,8rem)] leading-[0.98]">{d.motto}</h1>
+          <div className="wrap flex flex-col items-center pt-[min(10rem,20svh)] pb-9 text-center lg:pb-12">
+            <h1 className="max-w-[15ch] text-[clamp(min(2.9rem,13.5vw),min(8vw,15svh),8rem)] leading-[0.98]">{d.motto}</h1>
             <p className="mt-6 max-w-[44ch] text-lg text-pretty lg:text-xl">{line}</p>
             <p className="mt-8 flex flex-wrap justify-center gap-3"><Link href={href(l, '/dasturlar')} className="btn-mint min-h-13 text-lg">{d.pickProgram}</Link><Link href={href(l, '/universitet-haqida')} className="btn-ghost min-h-13 text-lg">{d.about}</Link></p>
           </div>
@@ -50,7 +50,7 @@ export function HomeSaroy({ l, d, t, s, st, tongues, line, tasks, lead, stories,
             <h2 className="text-[clamp(min(2.4rem,11vw),5.2vw,5.25rem)] leading-[1.04]">{d.since.replace('{year}', String(st.founded))}</h2>
             <p className="mt-6 max-w-[36ch] text-xl leading-relaxed text-pretty text-white/88 lg:text-2xl lg:leading-relaxed">{d.sinceText}</p>
             {rector && <div className="mt-9 border-t border-white/25 pt-7"><p className="disp text-2xl leading-tight lg:text-3xl">{rector.name}</p><p className="mt-1.5 text-white/84">{rector.role}</p>{rector.hours && <p className="mt-1.5 text-white/84">{d.hours}: {rector.hours}</p>}
-              <p className="mt-7 flex flex-wrap gap-3"><Link href={href(l, '/murojaat')} className="btn-mint">{d.appeal}</Link><a href={RECTOR_BOT} target="_blank" rel="noopener noreferrer" className="btn-ghost"><Send size={17} aria-hidden />{d.bot}</a></p></div>}
+              <p className="mt-7 flex flex-wrap gap-3"><Link href={href(l, '/murojaat')} className="btn-mint">{d.appeal}</Link><a href={links.rectorBot} target="_blank" rel="noopener noreferrer" className="btn-ghost"><Send size={17} aria-hidden />{d.bot}</a></p></div>}
           </div>
         </section>
 
@@ -79,8 +79,8 @@ export function HomeSaroy({ l, d, t, s, st, tongues, line, tasks, lead, stories,
               </li>
             ))}
             <li>
-              <Link href={href(l, '/dasturlar')} className="arch group flex h-full min-h-64 flex-col items-center justify-end bg-pine px-4 pb-5 text-center text-white transition-colors duration-200 hover:bg-mint hover:text-ink active:bg-mint active:text-ink">
-                <span className="disp text-2xl leading-tight">{d.allPrograms}</span><ArrowRight size={19} aria-hidden className="mt-3 transition-transform duration-200 group-hover:translate-x-1" />
+              <Link href={href(l, '/dasturlar')} className="arch group flex h-full min-h-64 flex-col items-center justify-end bg-pine px-3 pb-5 text-center text-white transition-colors duration-200 hover:bg-mint hover:text-ink active:bg-mint active:text-ink">
+                <span className="disp text-[clamp(1.05rem,5.4vw,1.5rem)] leading-tight">{d.allPrograms}</span><ArrowRight size={19} aria-hidden className="mt-3 transition-transform duration-200 group-hover:translate-x-1" />
               </Link>
             </li>
           </ul>
@@ -90,6 +90,7 @@ export function HomeSaroy({ l, d, t, s, st, tongues, line, tasks, lead, stories,
       <section className={`${block} grid items-center gap-x-[clamp(2rem,6vw,7rem)] gap-y-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]`}>
         <div>
           <h2 className="h-big">{d.admission}</h2>
+          <p className="mt-5 max-w-[52ch] text-lg text-pretty">{season.line} <span className="text-muted">{season.data}</span></p>
           <dl className="mt-9 grid grid-cols-3 gap-x-4 sm:gap-x-6">{seats.map(([n, name]) => <div key={name} className="flex flex-col-reverse justify-end rule-t pt-4"><dt className="mt-1.5 text-[0.9375rem] leading-snug text-muted sm:text-base">{name}</dt><dd className="disp text-[clamp(1.9rem,4.4vw,4rem)] leading-none text-link tabular-nums">{n}</dd></div>)}</dl>
           <ul className="mt-9 rule-t">
             {steps.map((x) => <li key={x.to} className="rule-b2"><Link href={x.to} className="row-link min-h-15 rounded-none! py-3 text-lg font-medium lg:text-xl">{x.name}<ArrowRight size={20} aria-hidden className="go" /></Link></li>)}
@@ -144,9 +145,9 @@ export function HomeSaroy({ l, d, t, s, st, tongues, line, tasks, lead, stories,
 
       <div className="wrap wall lg:grid-cols-2">
         <section className="on-dark relative isolate flex min-h-[30rem] flex-col justify-end p-7 text-white sm:p-11">
-          <Still name="bino" sizes="(min-width: 1024px) 50vw, 100vw" className="absolute inset-0 -z-10 size-full object-cover" /><span aria-hidden className="absolute inset-0 -z-10 bg-linear-to-t from-pine-deep via-pine-deep/70 to-pine-deep/25" />
-          <h2 className="max-w-[22ch] text-xl font-sans font-medium tracking-normal">{d.qsText}</h2>
-          <dl className="mt-6 grid gap-x-8 gap-y-6 sm:grid-cols-2">{([['201–250', d.linguistics], ['301–350', d.modernLangs]] as const).map(([n, name]) => <div key={n} className="flex flex-col-reverse"><dt className="mt-1.5 text-lg">{name}</dt><dd className="disp text-[clamp(2.75rem,4.6vw,4.5rem)] leading-none whitespace-nowrap text-mint">{n}</dd></div>)}</dl>
+          <Picture name="korpus" sizes="(min-width: 1024px) 50vw, 100vw" className="absolute inset-0 -z-10 size-full object-cover" /><span aria-hidden className="absolute inset-0 -z-10 bg-linear-to-t from-pine-deep via-pine-deep/70 to-pine-deep/25" />
+          <h2 className="max-w-[22ch] text-xl font-sans font-medium tracking-normal">{rankTitle}</h2>
+          <dl className="mt-6 grid gap-x-8 gap-y-6 sm:grid-cols-2">{ranks.map(({ value: n, field: name }) => <div key={name} className="flex flex-col-reverse"><dt className="mt-1.5 text-lg">{name}</dt><dd className="disp text-[clamp(2.75rem,4.6vw,4.5rem)] leading-none whitespace-nowrap text-mint">{n}</dd></div>)}</dl>
         </section>
         <section className="on-dark relative isolate flex min-h-[30rem] flex-col justify-between gap-10 bg-linear-to-br from-pine to-link p-7 text-white sm:p-11">
           <Arcade id="hamkor" className="-z-10 text-mint/14" />
@@ -158,7 +159,7 @@ export function HomeSaroy({ l, d, t, s, st, tongues, line, tasks, lead, stories,
         </section>
       </div>
 
-      <Services d={d} items={s.services} />
+      <Services l={l} d={d} items={s.services} />
     </>
   );
 }

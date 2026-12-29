@@ -11,16 +11,16 @@ import type { SessionUser } from '../auth/auth.service.js';
 import { AuditService } from '../common/audit.service.js';
 import { personName } from '../common/calm.js';
 import { i18nSchema, Zod } from '../common/http.js';
+import { DEFAULTS, SETTINGS, textKey, textValue, withDefaults, type SettingKey } from '../common/site-data.js';
 import { normalize } from '../common/text.js';
 import { DB, type Db } from '../db/db.module.js';
 import { chairs, chairStaff, faculties, facultyStaff, media, pages, people, posts, programs, sections, settings } from '../db/schema.js';
-import { UPLOAD_ROOT } from '../media/store.js';
+import { copies, UPLOAD_ROOT } from '../media/store.js';
 import { cleanBody, conflict, like, listSchema, localUrl, slug, title } from './shared.js';
 
 const order = z.number().int().min(0).max(10_000).default(100);
 const id = z.number().int().positive();
 const text = (max: number) => z.string().trim().max(max);
-const webUrl = z.url({ protocol: /^https?$/, error: 'Havola https:// bilan boşlansin' }).max(1000);
 const phone = z.string().trim().regex(/^\+?[\d\s()-]{5,25}$/, 'Telefon raqamini tekşiring');
 const emptyToNull = <T extends z.ZodType>(s: T) => z.preprocess((v) => (v === '' ? null : v), s.nullable());
 
@@ -38,23 +38,6 @@ const programSchema = z.object({
 const sectionKey = z.string().regex(/^[a-z][a-z0-9-]{1,39}$/, 'Faqat kiçik lotin harflari, raqam va çiziqça');
 const sectionSchema = z.object({ key: sectionKey, title, order, parentKey: sectionKey.nullable().default(null), hidden: z.boolean().default(false) });
 const mediaList = listSchema.extend({ type: z.enum(['all', 'image', 'doc']).default('all') });
-
-/** Sayt bu qiymatlarga tayanadi (masalan, birinchi bino pastki qismda chiqadi): shakli buzilsa, sahifa ochilmay qoladi */
-const count0 = z.number().int().min(0).max(10_000_000);
-const SETTINGS = {
-  hotline: z.object({ phone, ext: text(100) }),
-  admission: z.object({
-    phone, hours: i18nSchema, telegram: z.union([webUrl, z.literal('')]),
-    lines: z.array(z.object({ name: title, ext: z.string().trim().regex(/^\d{2,6}(\s*,\s*\d{2,6})*$/, 'Içki raqamlarni vergul bilan yozing: 1061, 1062') })).max(20),
-  }),
-  emails: z.array(z.email('Emailni tekşiring')).min(1, 'Kamida bitta email kerak').max(10),
-  stats: z.object({ faculties: count0, staff: count0, chairs: count0, students: count0, founded: count0, partners: count0 }),
-  buildings: z.array(z.object({ name: title, address: i18nSchema.refine((t) => !!t.uz?.trim(), 'Özbekça manzil kerak'), phone, map: webUrl, photo: localUrl.nullish() })).min(1, 'Kamida bitta bino kerak').max(30),
-  services: z.array(z.object({ name: text(100).min(1, 'Xizmat nomini yozing'), url: webUrl, key: z.string().regex(/^[a-z0-9-]{1,40}$/) })).max(30)
-    .refine((a) => new Set(a.map((x) => x.key)).size === a.length, 'Xizmat kaliti takrorlangan'),
-  social: z.record(z.string().regex(/^[a-z0-9-]{1,30}$/), webUrl),
-} as const;
-type SettingKey = keyof typeof SETTINGS;
 
 /** Admin panelda qo'shilgan xodimlar raqami shundan boshlanadi: eski saytdan import qilinadigan raqamlar bilan to'qnashmaydi */
 const FIRST_PERSON_ID = 1_000_000;
@@ -92,10 +75,11 @@ export class ContentService {
     const s = `%${path.replace(/\.\w+$/, '').replace(/[\\%_]/g, '\\$&')}%`;
     const r = await this.db.execute<{ t: string }>(sql`
       select 'Xabar: ' || coalesce(title->>'uz', slug) as t from posts where cover like ${s} or body::text like ${s}
-      union all select 'Sahifa: ' || coalesce(title->>'uz', slug) from pages where body::text like ${s} or documents::text like ${s} or staff::text like ${s} or external_url like ${s}
+      union all select 'Sahifa: ' || coalesce(title->>'uz', slug) from pages where body::text like ${s} or documents::text like ${s} or staff::text like ${s} or external_url like ${s} or image like ${s}
       union all select 'Xodim: ' || name from people where photo like ${s} or bio::text like ${s}
       union all select 'Fakultet: ' || coalesce(name->>'uz', slug) from faculties where image like ${s} or body::text like ${s}
       union all select 'Kafedra: ' || coalesce(name->>'uz', slug) from chairs where body::text like ${s}
+      union all select case key when 'shots' then 'Sayt suratlari' when 'buildings' then 'Binolar' else 'Sozlamalar' end from settings where value::text like ${s}
       limit 5`);
     return r.rows.map((x) => x.t);
   }
@@ -297,7 +281,7 @@ export class ContentController {
     if (used.length) throw new ConflictException(`Fayl saytda işlatilmoqda. ${used.join('; ')}`);
     await this.db.delete(media).where(eq(media.id, mid));
     const file = join(UPLOAD_ROOT, m.path);
-    await Promise.all([file, file.replace(/\.webp$/, '-640.webp')].map((x) => unlink(x).catch(() => undefined)));
+    await Promise.all(copies(file).map((x) => unlink(x).catch(() => undefined)));
     await this.svc.log(u, ip, 'media_deleted', 'media', mid);
   }
 }
@@ -352,10 +336,37 @@ export class SiteController {
     await this.svc.log(u, ip, 'section_deleted', 'section', key);
   }
 
+  /** Hamma sozlama: bazada yo'qlari boshlang'ich qiymati bilan. `own`: admin panelda o'zgartirilganlari */
   @Get('settings')
   async settings() {
     const rows = await this.db.select().from(settings).where(inArray(settings.key, Object.keys(SETTINGS)));
-    return Object.fromEntries(rows.map((r) => [r.key, r.value]));
+    return { ...withDefaults(rows), own: rows.map((r) => r.key).filter((k) => Object.hasOwn(DEFAULTS, k)) };
+  }
+
+  /** Bitta yozuv: boshqa admin shu vaqtda boshqasini o'zgartirsa, ikkalasi ham saqlanadi. `value: null` asl matnni qaytaradi */
+  @Put('texts') @HttpCode(204)
+  async saveText(@Body(new Zod(z.object({ key: textKey, value: textValue.nullable() }))) b: { key: string; value: z.output<typeof textValue> | null }, @User() u: SessionUser, @Ip() ip: string) {
+    const value = Object.fromEntries(Object.entries(b.value ?? {}).filter(([, v]) => v));
+    if (Object.keys(value).length) {
+      const one = { [b.key]: value };
+      await this.db.insert(settings).values({ key: 'texts', value: one }).onConflictDoUpdate({ target: settings.key, set: { value: sql`${settings.value} || ${JSON.stringify(one)}::jsonb`, updatedAt: new Date() } });
+    } else await this.db.update(settings).set({ value: sql`${settings.value} - ${b.key}::text` }).where(eq(settings.key, 'texts'));
+    await this.svc.log(u, ip, 'text_updated', 'text', b.key);
+  }
+
+  /** Xodimlarning bazadagi lavozimlari: boshqa tillardagi nomi shu ro'yxat bo'yicha yoziladi */
+  @Get('positions')
+  async positions() {
+    const r = await this.db.execute<{ p: string }>(sql`select distinct trim(position) p from (select position from faculty_staff union select position from chair_staff) x where trim(position) <> '' order by 1`);
+    return r.rows.map((x) => x.p);
+  }
+
+  /** Boshlang'ich qiymatiga qaytarish */
+  @Delete('settings/:key') @HttpCode(204)
+  async resetSetting(@Param('key') key: string, @User() u: SessionUser, @Ip() ip: string) {
+    if (!Object.hasOwn(DEFAULTS, key)) throw new NotFoundException('Bunday sozlama yöq');
+    await this.db.delete(settings).where(eq(settings.key, key));
+    await this.svc.log(u, ip, 'settings_reset', 'settings', key);
   }
 
   @Put('settings/:key') @HttpCode(204)

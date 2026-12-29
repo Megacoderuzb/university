@@ -6,7 +6,7 @@ import { Notice, when } from '@/components/admin/shell';
 import { call, useData } from '@/lib/admin';
 import { appealText, type AppealText } from '@/lib/appeal-text';
 
-type A = { number: number; type: keyof AppealText['types']; addressee: keyof AppealText['tos']; status: keyof AppealText['states']; createdAt: string; dueAt: string; name: string; address: string; phone: string; email: string | null; text: string; answer: string | null };
+type A = { number: number; type: keyof AppealText['types']; addressee: string; status: keyof AppealText['states']; createdAt: string; dueAt: string; name: string; address: string; phone: string; email: string | null; text: string; answer: string | null };
 const t = appealText('uz');
 export default function Appeal() {
   const id = String(useParams().id), { data: a, error, reload } = useData<A>(`/admin/appeals/${id}`);
@@ -14,7 +14,7 @@ export default function Appeal() {
   if (!a) return <Notice text={error} />;
   const open = !['answered', 'rejected'].includes(a.status);
   const act = async (status: string) => { setBusy(true); setMsg(''); try { await call('PATCH', `/admin/appeals/${id}`, { status, ...(answer && { answer }) }); reload(); } catch (e) { const f = (e as { fields?: Record<string, string> }).fields; setMsg(f?.answer ?? (e as Error).message); } setBusy(false); };
-  const rows: [string, string][] = [['Holati', t.states[a.status]], [t.type, t.types[a.type][0]!], [t.to, t.tos[a.addressee]], [t.name, a.name], [t.address, a.address], [t.phone, a.phone], ['Email', a.email ?? 'körsatilmagan'], ['Yuborilgan sana', when(a.createdAt)], [t.due, when(a.dueAt)]];
+  const rows: [string, string][] = [['Holati', t.states[a.status]], [t.type, t.types[a.type][0]!], [t.to, a.addressee], [t.name, a.name], [t.address, a.address], [t.phone, a.phone], ['Email', a.email ?? 'körsatilmagan'], ['Yuborilgan sana', when(a.createdAt)], [t.due, when(a.dueAt)]];
   return (
     <div className="max-w-4xl">
       <h1 className="mb-6 text-3xl font-semibold">Murojaat №{a.number}</h1>

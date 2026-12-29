@@ -44,7 +44,7 @@ export function Lead({ m, l, d, big, small, children }: { m: Mate; l: Locale; d:
   return (
     <div className="@container">
       <article className={`r-card grid items-stretch overflow-clip ${dark ? 'on-dark bg-linear-to-br from-pine to-link text-white' : 'bg-leaf'} ${small ? 'grid-cols-[auto_minmax(0,1fr)]' : big ? '@min-[44rem]:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]' : '@min-[36rem]:grid-cols-[minmax(0,15rem)_minmax(0,1fr)]'}`}>
-        <Face src={m.photo} name={m.name} sizes={big ? '(min-width: 768px) 480px, 100vw' : '(min-width: 640px) 240px, 100vw'} className={size} />
+        <Face src={m.photo} name={m.name} sizes={big ? '(min-width: 768px) 480px, 100vw' : '(min-width: 640px) 240px, 100vw'} eager={!small} className={size} />
         <div className={`self-center ${small ? 'p-5 @min-[30rem]:px-8 @min-[30rem]:py-6' : 'p-6 @min-[44rem]:p-10'}`}>
           <p className={`text-lg leading-snug font-bold saroy:font-medium ${dark ? 'text-mint' : 'text-link'}`}>{m.role}</p>
           <h2 className={`mt-2 leading-[1.04] text-pretty saroy:leading-[1.1] ovoz:leading-[1.14] ${small ? 'text-[clamp(1.375rem,4.4cqw,2.5rem)]' : big ? 'text-[clamp(1.9rem,5cqw,3.75rem)] ovoz:text-[clamp(1.6rem,4.2cqw,3rem)]' : 'text-[clamp(1.7rem,4.4cqw,2.75rem)]'}`}><Name m={m} l={l} className={`qlink ${dark ? 'hover:text-mint!' : ''}`} /></h2>

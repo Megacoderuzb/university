@@ -8,6 +8,6 @@ import { look } from '@/lib/look';
 const HOME = { koshin: HomeKoshin, saroy: HomeSaroy, ovoz: HomeOvoz };
 
 export default async function Home({ params }: LP) {
-  const l = loc((await params).locale), View = HOME[look()];
+  const l = await loc((await params).locale), View = HOME[look()];
   return <View {...await homeData(l)} />;
 }

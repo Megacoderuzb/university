@@ -126,7 +126,7 @@
     & > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   }
   .say { display: flex; flex-direction: column; justify-content: flex-end; container-type: inline-size; padding: clamp(1.75rem, 3vw, 3.25rem) var(--gut); }
-  .letter { font-family: 'Geologica Variable', 'PingFang SC', 'Microsoft YaHei', sans-serif; font-size: calc(62cqmin * var(--letter, 1)); line-height: 1; font-weight: 800; letter-spacing: -0.04em; }
+  .letter { font-family: var(--font-letter), 'PingFang SC', 'Microsoft YaHei', sans-serif; font-size: calc(62cqmin * var(--letter, 1)); line-height: 1; font-weight: 800; letter-spacing: -0.04em; }
   .letter-svg { height: 54cqmin; width: 70cqmin; }
   /* Koshin devor: oralig'ida faqat ingichka chok */
   .wall { display: grid; gap: var(--gap); grid-template-columns: minmax(0, 1fr); & > *, & > li > * { min-width: 0; } }
@@ -241,6 +241,21 @@ html:has(dialog[open]) { overflow: hidden; }
 .fold { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 0.22s ease, visibility 0s 0.22s; }
 .fold[data-open] { grid-template-rows: 1fr; visibility: visible; transition-delay: 0s; }
 .fold > * { min-height: 0; overflow: hidden; }
+
+/*
+ * Buklanadigan va ikki ekranli qurilmalar (yarim ochiq Galaxy Fold, Surface Duo): buklam matn yoki oyna ustidan o'tmaydi.
+ * Kitobdek buklanganda matn chap yarmida, yon ustun o'ng yarmida; menyu va oynalar bitta yarmida ochiladi.
+ */
+@media (horizontal-viewport-segments: 2) {
+  .panes { --hinge: calc(env(viewport-segment-left 1 0) - env(viewport-segment-right 0 0)); column-gap: calc(var(--hinge) + 2 * var(--gut)); grid-template-columns: calc(env(viewport-segment-width 0 0) - 2 * var(--gut)) minmax(0, 1fr); }
+  .say > * { max-width: calc(env(viewport-segment-width 0 0) - 2 * var(--gut)); }
+  .one-pane { margin-left: calc(env(viewport-segment-left 1 0) + 1rem); width: min(env(viewport-segment-width 1 0) - 2rem, 40rem); }
+  .sheet { width: env(viewport-segment-width 1 0); }
+}
+/* Noutbukdek buklanganda oyna yuqori yarmida turadi */
+@media (vertical-viewport-segments: 2) {
+  .one-pane { margin-top: 1rem; max-height: calc(env(viewport-segment-height 0 0) - 2rem); }
+}
 
 /* Yuqori kontrastda och koshinlar oqaradi: chegarasi chiziq bilan ko'rinadi */
 [data-contrast] :is(.wall > *, .mosaic > .tile) { outline: 2px solid var(--color-ink); outline-offset: -2px; }

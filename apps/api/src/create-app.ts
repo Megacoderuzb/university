@@ -8,7 +8,7 @@ import { randomUUID } from 'node:crypto';
 import { mkdir } from 'node:fs/promises';
 import { AppModule } from './app.module.js';
 import { config, isProd } from './config.js';
-import { UPLOAD_ROOT } from './media/store.js';
+import { ensureSize, UPLOAD_ROOT } from './media/store.js';
 
 export async function createApp(): Promise<NestFastifyApplication> {
   await mkdir(UPLOAD_ROOT, { recursive: true });
@@ -26,6 +26,7 @@ export async function createApp(): Promise<NestFastifyApplication> {
   });
   await app.register(cookie);
   await app.register(multipart, { limits: { fileSize: 25 * 1024 * 1024, files: 1, fields: 0 } });
+  app.getHttpAdapter().getInstance().addHook('onRequest', async (req) => { if (req.url.startsWith('/uploads/')) await ensureSize(req.url); });
   await app.register(statics, { root: UPLOAD_ROOT, prefix: '/uploads/', index: false, dotfiles: 'deny', immutable: true, maxAge: '365d' });
   app.setGlobalPrefix('v1');
   app.enableShutdownHooks();

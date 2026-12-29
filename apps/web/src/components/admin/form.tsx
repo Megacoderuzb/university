@@ -91,7 +91,7 @@ export function LangTabs({ l, set, filled }: { l: Locale; set: (l: Locale) => vo
   return <div className="flex flex-wrap gap-1.5">{LOCALES.map((x) => <button key={x} type="button" aria-pressed={x === l} onClick={() => set(x)} className={x === l ? 'btn-main' : 'btn-line'}>{LOCALE_NAME[x]}{filled && !filled[x] && <span className="text-sm font-normal opacity-75">böş</span>}</button>)}</div>;
 }
 /** Qisqa matn to'rt tilda yonma-yon */
-export const Text4 = ({ label, value, onChange }: { label: string; value: T4; onChange: (v: T4) => void }) => <fieldset><legend className="label">{label}</legend><div className="grid gap-3 sm:grid-cols-2">{LOCALES.map((x) => <Text key={x} label={LOCALE_NAME[x] + (x === 'uz' ? ' (majburiy)' : '')} value={value[x] ?? ''} maxLength={400} onChange={(v) => onChange({ ...value, [x]: v })} />)}</div></fieldset>;
+export const Text4 = ({ label, optional, value, onChange }: { label: string; optional?: boolean; value: T4; onChange: (v: T4) => void }) => <fieldset><legend className="label">{label}</legend><div className="grid gap-3 sm:grid-cols-2">{LOCALES.map((x) => <Text key={x} label={LOCALE_NAME[x] + (x === 'uz' && !optional ? ' (majburiy)' : '')} value={value[x] ?? ''} maxLength={400} onChange={(v) => onChange({ ...value, [x]: v })} />)}</div></fieldset>;
 
 /** Fayl tanlash yoki sudrab tashlash joyi */
 export function Drop({ label, hint, accept, multiple, busy, onFiles }: { label: string; hint?: string; accept: string; multiple?: boolean; busy?: boolean; onFiles: (f: File[]) => void }) {

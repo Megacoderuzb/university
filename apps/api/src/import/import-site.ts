@@ -103,7 +103,7 @@ async function localizeHtml(html: string): Promise<string> {
 /** Tarjima bo'lmagan joyda sayt o'zbekchasini beradi: uni tarjima deb saqlamaymiz. */
 const i18n = (get: (l: Locale) => string | undefined): I18n => {
   const uz = get('uz') ?? '';
-  return Object.fromEntries(LOCALES.map((l) => [l, get(l)] as const).filter(([l, v]) => v && (l === 'uz' || normalize(v) !== normalize(uz))));
+  return Object.fromEntries(LOCALES.map((l) => [l, get(l)] as const).filter(([l, v]) => v && (l === 'uz' || /[\u0400-\u04FF]/.test(v) || normalize(v) !== normalize(uz))));
 };
 async function bodies(src: Partial<Record<Locale, { body: string }>>): Promise<I18n> {
   const raw = i18n((l) => src[l]?.body);

@@ -3,13 +3,16 @@ import type { I18n, Locale } from '../db/schema.js';
 
 export const pick = (v: I18n | null | undefined, l: Locale): string => v?.[l] || v?.uz || v?.en || v?.ru || '';
 
+/** Kirill harflari lotinga: «қабул» va «qabul» qidiruvda bitta so'z. Ruscha matn ham, ruscha so'rov ham shu qoida bilan o'giriladi */
+const KIRILL: Record<string, string> = { а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ё: 'yo', ж: 'j', з: 'z', и: 'i', й: 'y', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'x', ц: 's', ч: 'ch', ш: 'sh', щ: 'sh', ъ: '', ы: 'i', ь: '', э: 'e', ю: 'yu', я: 'ya', ў: 'o', қ: 'q', ғ: 'g', ҳ: 'h' };
+const fromCyrillic = (s: string) => (/[\u0400-\u04FF]/.test(s) ? s.replace(/(?<!\p{L})е/gu, 'ye').replace(/[\u0400-\u04FF]/g, (c) => KIRILL[c] ?? c) : s);
+
 /**
- * Qidiruv uchun bir xil ko'rinish: yangi (ö ğ ş ç) va eski (o‘ g‘ sh ch) lotin
- * yozuvlari bir-biriga mos kelishi uchun ikkalasi ham bitta shaklga keltiriladi.
+ * Qidiruv uchun bir xil ko'rinish: yangi (ö ğ ş ç) va eski (o‘ g‘ sh ch) lotin hamda kirill
+ * yozuvlari bir-biriga mos kelishi uchun hammasi bitta shaklga keltiriladi. Brauzerdagi nusxasi: web/src/lib/find.ts
  */
 export function normalize(s: string): string {
-  return s
-    .toLowerCase()
+  return fromCyrillic(s.toLowerCase().normalize('NFC'))
     .replace(/[’‘ʻʼ`´']/g, '')
     .replace(/ö/g, 'o').replace(/ğ/g, 'g').replace(/ş/g, 'sh').replace(/ç/g, 'ch')
     .normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
@@ -23,8 +26,11 @@ export const stripHtml = (h: string): string =>
     .replace(/&nbsp;|\u00a0/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"')
     .replace(/\s+/g, ' ').trim();
 
-export const searchText = (title: I18n, body: I18n): string =>
-  normalize([...Object.values(title), ...Object.values(body).map(stripHtml)].join(' ')).slice(0, 60_000);
+/** `more`: matndan tashqari qidiriladigan so'zlar, masalan sahifadagi hujjat va xodimlarning nomi */
+export const searchText = (title: I18n, body: I18n, more: I18n[] = []): string =>
+  normalize([...Object.values(title), ...more.flatMap((x) => Object.values(x)), ...Object.values(body).map(stripHtml)].join(' ')).slice(0, 60_000);
+type Rich = { title: I18n; body: I18n; documents?: { title: I18n }[]; staff?: { name: I18n; role: I18n }[] };
+export const pageSearch = (p: Rich) => searchText(p.title, p.body, [...(p.documents ?? []).map((d) => d.title), ...(p.staff ?? []).flatMap((s) => [s.name, s.role])]);
 
 /** Matnni so'z o'rtasidan uzmasdan qisqartiradi. Xitoychada bo'sh joy yo'q, u to'g'ridan-to'g'ri kesiladi */
 export const cut = (t: string, n: number): string => (t.length <= n ? t : `${/\s/.test(t.slice(n / 2, n)) ? t.slice(0, n + 1).replace(/\s+\S*$/, '') : t.slice(0, n)}`.replace(/[\s,;:.–—-]+$/, '') + '…');

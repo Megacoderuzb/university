@@ -24,7 +24,7 @@ type P = LP<{ slug: string }>;
 /** Bo'limning o'z rangi: sahifa boshidagi matnli koshin shu rangda */
 const TONE: Record<string, 'link' | 'deep'> = { applicants: 'link', students: 'link', activity: 'deep' };
 const load = async (params: P['params']) => {
-  const { locale, slug } = await params, l = loc(locale);
+  const { locale, slug } = await params, l = await loc(locale);
   if (!/^[\w-]+$/.test(slug)) notFound();
   const p = await api<Page | { redirect: string; permanent: boolean }>(`/pages/${slug}`, l);
   if ('redirect' in p) {
@@ -41,7 +41,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
 
 /** Bosqichli sahifa: har bosqichga kerakli sahifalar, ichki sahifa bo'lmasa menyudagi nomi bilan. Biror bosqich bo'sh qolsa, oddiy ro'yxat chiqadi */
 async function steps(p: Page, l: Locale, d: Dict) {
-  const route = ROUTES[p.slug];
+  const route = [p.slug, ...p.aka].map((s) => ROUTES[s]).find(Boolean);
   if (!route) return null;
   const all = await tree(l), row = (slug: string): Row[] => {
     const own = p.children.find((c) => c.slug === slug);
@@ -65,7 +65,7 @@ function staff(p: Page, l: Locale, d: Dict): { top?: ReactNode; late?: ReactNode
   if (isDirectory(p)) return { top: <Directory list={p.staff} l={l} d={d} /> };
   if (p.staff.length > 40) return { top: <People list={p.staff} l={l} d={d} /> };
   const own = (s: Page['staff'][number]) => ({ ...s, href: s.href === `/${p.slug}` ? null : s.href });
-  const lead = <Lead m={own(first)} l={l} d={d} big={p.slug === 'rektorat'} />, team = rest.length > 0 && <Team list={rest.map(own)} l={l} d={d} />;
+  const lead = <Lead m={own(first)} l={l} d={d} big={p.slug === 'rektorat' || p.aka.includes('rektorat')} />, team = rest.length > 0 && <Team list={rest.map(own)} l={l} d={d} />;
   return rest.length > 4 && p.body ? { top: lead, late: <section><h2 className="h-sec mb-6">{d.people}</h2>{team}</section> } : { top: <div className="space-y-5">{lead}{team}</div> };
 }
 /** Kartalari boshqa bo'limlarga olib boradigan sahifa: «Bölimlar» */
@@ -94,15 +94,16 @@ export default async function ContentPage({ params }: P) {
   const at = near ? near.items.findIndex((i) => i.slug === p.slug) : -1, next = near && at >= 0 ? near.items[at + 1] : undefined;
   return (
     <>
-      <PageHead l={l} d={d} title={goal?.name ?? p.title} lead={own.facts || goal ? undefined : sums} shot={goal ? undefined : shotOf(p.slug, section?.key)} big={!up && !goal} tone={TONE[section?.key ?? '']} art={goal && <GoalArch g={goal} />}
+      <PageHead l={l} d={d} title={goal?.name ?? p.title} lead={own.facts || goal ? undefined : sums} shot={goal ? undefined : shotOf(p.slug, section?.key)} src={(!goal && p.image) || undefined} big={!up && !goal} tone={TONE[section?.key ?? '']} art={goal && <GoalArch g={goal} />}
         crumbs={[...(section?.key === 'sdg' ? [{ name: d.sdg, to: '/brm' }] : section && !section.hidden ? [{ name: section.title }] : []), ...p.trail.map((x) => ({ name: x.title, to: `/${x.slug}` })), { name: p.title }]}>
         {own.facts && <Facts list={own.facts} />}
         {own.actions && <div className="mt-8 flex flex-wrap gap-3">{own.actions}</div>}
       </PageHead>
       {goal && <GoalStrip items={group!.items} now={goal.n} here={p.slug} l={l} d={d} />}
       {top && wide}
-      <div className={`wrap grid gap-x-14 gap-y-14 pt-12 lg:pt-18 ${aside ? 'lg:grid-cols-[minmax(0,1fr)_min(21rem,30%)]' : ''}`}>
+      <div className={`wrap grid gap-x-14 gap-y-14 pt-12 lg:pt-18 ${aside ? 'panes lg:grid-cols-[minmax(0,1fr)_min(21rem,30%)]' : ''}`}>
         <div className="min-w-0 space-y-14">
+          {own.note}
           {empty && <p className="text-muted">{d.empty}</p>}
           {people.top}
           {own.main}
@@ -114,10 +115,10 @@ export default async function ContentPage({ params }: P) {
           )}
           {people.late}
           <DocList docs={files} d={d} l={l} alone={bare && !own.wide} page={p.title} />
-          <p className="flex flex-wrap items-center justify-between gap-x-10 gap-y-4 rule-t pt-5">
-            <span className="text-sm text-muted">{d.updated}: {date(l, p.updatedAt)}</span>
-            {next && <Link href={href(l, next.url ?? `/${next.slug}`)} className="tlink group inline-flex min-h-11 items-center gap-2 text-right"><span><span className="block text-sm text-muted">{t.nextUp}</span><span className="font-semibold">{next.title}</span></span><ArrowRight size={18} aria-hidden className="go" /></Link>}
-          </p>
+          {(p.editedAt || next) && <p className="flex flex-wrap items-center justify-between gap-x-10 gap-y-4 rule-t pt-5">
+            {p.editedAt && <span className="text-sm text-muted">{d.updated}: {date(l, p.editedAt)}</span>}
+            {next && <Link href={href(l, next.url ?? `/${next.slug}`)} className="tlink group ml-auto inline-flex min-h-11 items-center gap-2 text-right"><span><span className="block text-sm text-muted">{t.nextUp}</span><span className="font-semibold">{next.title}</span></span><ArrowRight size={18} aria-hidden className="go" /></Link>}
+          </p>}
         </div>
         {aside && (
           <div className="flex flex-col gap-y-6">

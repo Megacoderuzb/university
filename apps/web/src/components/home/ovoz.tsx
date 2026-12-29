@@ -2,9 +2,9 @@ import { ArrowRight, ArrowUpRight, Phone, Send } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { dial } from '@/lib/contacts';
-import { dayTime, href, plural, RECTOR_BOT, shortDate } from '@/lib/i18n';
+import { dayTime, href, plural, shortDate } from '@/lib/i18n';
 import { money } from '@/lib/page-text';
-import { Shoot, Still } from '../heads';
+import { Picture, Shoot } from '../heads';
 import { Letter, letterOf } from '../koshin';
 import { Services } from '../services';
 import { Face, PostCard } from '../ui';
@@ -18,22 +18,22 @@ const Head = ({ children, more, to }: { children: ReactNode; more?: string; to?:
 );
 const Go = ({ className = '' }: { className?: string }) => <span aria-hidden className={`grid size-11 shrink-0 place-items-center rounded-full bg-paper text-ink transition-transform duration-200 group-hover:translate-x-1 ${className}`}><ArrowRight size={19} /></span>;
 
-/** Ovoz: tillarda salomlashuv, cho'zinchoq suratlar, dumaloq tugmalar */
-export function HomeOvoz({ l, d, t, s, st, tongues, line, tasks, lead, stories, soon, notes, rector, seats, steps, faculties, lands }: HomeData) {
+/** Ovoz: tillarda salomlashuv, cho'zinchoq suratlar, dumaloq tugmalar. Boshidagi o'lchamlar ekran balandligiga ham qaraydi: past noutbukda ham tugmalar birinchi oynaga sig'adi */
+export function HomeOvoz({ l, d, t, s, st, tongues, line, tasks, lead, stories, soon, notes, rector, seats, season, steps, faculties, lands , links, ranks, rankTitle }: HomeData) {
   const oval = 'relative overflow-hidden rounded-full bg-link [&>img]:absolute [&>img]:inset-0 [&>img]:size-full [&>img]:object-cover';
-  const facts: [string, string][] = [[String(st.founded), d.foundedIn], [money(st.students), d.facts.students], [`${money(st.partners)}+`, d.facts.partners], [`${money(st.staff)}+`, d.facts.staff]];
+  const facts: [string, string][] = [[String(st.founded), d.foundedIn], [money(st.students, l), d.facts.students], [money(st.partners, l), d.facts.partners], [`${money(st.staff, l)}+`, d.facts.staff]];
   return (
     <>
       <section className="overflow-clip rounded-b-[2rem] bg-mint pt-[var(--bar)] text-ink lg:rounded-b-[3rem]">
-        <div aria-hidden className="hello flex w-max items-center gap-[0.32em] py-[0.16em] pl-[var(--gut)] text-[clamp(4.5rem,15.5vw,15rem)] leading-[1.02] whitespace-nowrap">{[...HELLO].sort((a, b) => Number(b[0] === (l === 'cn' ? 'zh' : l)) - Number(a[0] === (l === 'cn' ? 'zh' : l))).map(([lang, w], i) => <span key={w} lang={lang} className={`disp ${i % 2 ? 'text-pine/28' : ''}`}>{w}</span>)}</div>
-        <div className="wrap grid h-[clamp(9.5rem,24vw,24rem)] grid-cols-[1fr_1.9fr] gap-2.5 sm:grid-cols-[1fr_1.9fr_1.5fr] lg:grid-cols-[1fr_1.9fr_1fr_1.5fr] lg:gap-4">
+        <div aria-hidden className="hello flex w-max items-center gap-[0.32em] py-[0.16em] pl-[var(--gut)] text-[clamp(4.5rem,min(15.5vw,22svh),15rem)] leading-[1.02] whitespace-nowrap">{[...HELLO].sort((a, b) => Number(b[0] === (l === 'cn' ? 'zh' : l)) - Number(a[0] === (l === 'cn' ? 'zh' : l))).map(([lang, w], i) => <span key={w} lang={lang} className={`disp ${i % 2 ? 'text-pine/28' : ''}`}>{w}</span>)}</div>
+        <div className="wrap grid h-[clamp(9.5rem,min(24vw,27svh),24rem)] grid-cols-[1fr_1.9fr] gap-2.5 sm:grid-cols-[1fr_1.9fr_1.5fr] lg:grid-cols-[1fr_1.9fr_1fr_1.5fr] lg:gap-4">
           <div className={oval}><Shoot shot="talaba" eager sizes="(min-width: 1024px) 18vw, 34vw" className="object-[35%_30%]" /></div>
-          <div className={oval}><Still name="campus" eager sizes="(min-width: 1024px) 36vw, 64vw" className="object-[50%_52%]" /></div>
+          <div className={oval}><Picture name="bosh" eager sizes="(min-width: 1024px) 36vw, 64vw" className="object-[50%_52%]" /></div>
           <div className={`${oval} max-lg:hidden`}><Shoot shot="qabul" eager sizes="18vw" className="object-[40%_40%]" /></div>
           <div className={`${oval} max-sm:hidden`}><Shoot shot="xalqaro" eager sizes="(min-width: 1024px) 28vw, 34vw" /></div>
         </div>
         <div className="wrap grid items-end gap-x-12 gap-y-7 pt-8 pb-10 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:pt-10 lg:pb-14">
-          <h1 className="max-w-[14ch] text-[clamp(min(2.1rem,10vw),5.4vw,5.5rem)] leading-[1.06]">{d.motto}</h1>
+          <h1 className="max-w-[22ch] text-balance text-[clamp(min(2.1rem,10vw),min(5.4vw,9svh),5.5rem)] leading-[1.06]">{d.motto}</h1>
           <div className="lg:pb-2"><p className="max-w-[34ch] text-lg font-semibold text-pretty lg:text-xl">{line}</p><p className="mt-6 flex flex-wrap gap-2.5"><Link href={href(l, '/dasturlar')} className="btn min-h-14 bg-pine text-lg text-white hover:bg-paper hover:text-ink active:bg-paper active:text-ink">{d.pickProgram}<ArrowRight size={20} aria-hidden /></Link><Link href={href(l, '/universitet-haqida')} className="btn min-h-14 bg-paper text-lg hover:bg-pine hover:text-white active:bg-pine active:text-white">{d.about}</Link></p></div>
         </div>
       </section>
@@ -64,7 +64,7 @@ export function HomeOvoz({ l, d, t, s, st, tongues, line, tasks, lead, stories, 
         <div className="on-dark @container rounded-[2.25rem] bg-pine p-6 text-white sm:p-10 lg:rounded-[3rem] lg:p-14">
           <div className="grid gap-x-14 gap-y-9 @min-[60rem]:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
             <div className="flex flex-col justify-between gap-9">
-              <h2 className="h-big">{d.admission}</h2>
+              <div><h2 className="h-big">{d.admission}</h2><p className="mt-5 max-w-[46ch] text-lg text-pretty">{season.line} <span className="text-white/80">{season.data}</span></p></div>
               <dl className="grid gap-2.5 @min-[34rem]:grid-cols-3">{seats.map(([n, name], i) => <div key={name} className={`flex flex-col-reverse justify-center rounded-full px-5 py-7 text-center @min-[34rem]:py-10 ${['bg-mint text-ink', 'bg-leaf text-ink', 'bg-sand text-ink'][i]}`}><dt className="mt-1.5 leading-snug font-semibold">{name}</dt><dd className="disp text-[clamp(1.9rem,3.4cqw,3rem)] leading-none tabular-nums">{n}</dd></div>)}</dl>
               {s.admission && <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1"><Phone size={18} aria-hidden className="text-mint" />{d.committee}: <a href={dial(s.admission.phone.replace(/[^+\d]/g, ''))} className="qlink py-1.5 font-bold underline decoration-white/40 hover:text-mint">{s.admission.phone}</a></p>}
             </div>
@@ -131,7 +131,7 @@ export function HomeOvoz({ l, d, t, s, st, tongues, line, tasks, lead, stories, 
               <div className="relative w-fit max-w-full rounded-[2.25rem] rounded-bl-md bg-paper px-7 py-6 lg:px-10 lg:py-8"><h2 className="text-[clamp(min(1.75rem,8.4vw),3.8vw,3.75rem)] leading-[1.1]">{d.quick.rector}</h2></div>
               <p className="title mt-7 text-xl lg:text-2xl">{rector.name}</p><p className="mt-1 text-lg">{rector.role}</p>
               {rector.hours && <p className="mt-1 text-lg">{d.hours}: <span className="font-bold">{rector.hours}</span></p>}
-              <p className="mt-7 flex flex-wrap gap-2.5"><Link href={href(l, '/murojaat')} className="btn-main">{d.appeal}</Link><a href={RECTOR_BOT} target="_blank" rel="noopener noreferrer" className="btn bg-paper hover:bg-mint active:bg-mint"><Send size={18} aria-hidden />{d.bot}</a></p>
+              <p className="mt-7 flex flex-wrap gap-2.5"><Link href={href(l, '/murojaat')} className="btn-main">{d.appeal}</Link><a href={links.rectorBot} target="_blank" rel="noopener noreferrer" className="btn bg-paper hover:bg-mint active:bg-mint"><Send size={18} aria-hidden />{d.bot}</a></p>
             </div>
           </div>
         </section>
@@ -143,9 +143,9 @@ export function HomeOvoz({ l, d, t, s, st, tongues, line, tasks, lead, stories, 
         </dl>
         <div className="mt-3 grid gap-3 lg:grid-cols-2">
           <div className="on-dark relative isolate flex min-h-96 flex-col justify-end overflow-clip rounded-[2.25rem] p-7 text-white sm:p-10 lg:rounded-[3rem]">
-            <Still name="bino" sizes="(min-width: 1024px) 50vw, 100vw" className="absolute inset-0 -z-10 size-full object-cover" /><span aria-hidden className="absolute inset-0 -z-10 bg-linear-to-t from-pine-deep via-pine-deep/65 to-transparent" />
-            <h2 className="title max-w-[24ch] text-xl leading-snug">{d.qsText}</h2>
-            <dl className="mt-5 flex flex-wrap gap-2.5">{([['201–250', d.linguistics], ['301–350', d.modernLangs]] as const).map(([n, name]) => <div key={n} className="flex flex-col-reverse rounded-[2rem] bg-mint px-7 py-5 text-ink"><dt className="mt-1 font-semibold">{name}</dt><dd className="disp text-[clamp(1.6rem,2.6vw,2.5rem)] leading-none whitespace-nowrap">{n}</dd></div>)}</dl>
+            <Picture name="korpus" sizes="(min-width: 1024px) 50vw, 100vw" className="absolute inset-0 -z-10 size-full object-cover" /><span aria-hidden className="absolute inset-0 -z-10 bg-linear-to-t from-pine-deep via-pine-deep/65 to-transparent" />
+            <h2 className="title max-w-[24ch] text-xl leading-snug">{rankTitle}</h2>
+            <dl className="mt-5 flex flex-wrap gap-2.5">{ranks.map(({ value: n, field: name }) => <div key={name} className="flex flex-col-reverse rounded-[2rem] bg-mint px-7 py-5 text-ink"><dt className="mt-1 font-semibold">{name}</dt><dd className="disp text-[clamp(1.6rem,2.6vw,2.5rem)] leading-none whitespace-nowrap">{n}</dd></div>)}</dl>
           </div>
           <div className="flex min-h-96 flex-col justify-between gap-8 rounded-[2.25rem] bg-leaf p-7 sm:p-10 lg:rounded-[3rem]">
             <h2 className="h-sec">{t.partners.title}</h2>
@@ -155,7 +155,7 @@ export function HomeOvoz({ l, d, t, s, st, tongues, line, tasks, lead, stories, 
         </div>
       </section>
 
-      <Services d={d} items={s.services} />
+      <Services l={l} d={d} items={s.services} />
     </>
   );
 }

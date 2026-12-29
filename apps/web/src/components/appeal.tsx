@@ -3,11 +3,12 @@ import { Check, CheckCircle2, Copy, Send } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
 import type { AppealText } from '@/lib/appeal-text';
-import { date, RECTOR_BOT, type Locale } from '@/lib/i18n';
-import { useHref } from './look';
+import { date, type Locale } from '@/lib/i18n';
+import { money } from '@/lib/live';
+import { useHref, useLive } from './look';
 import { Img } from './ui';
 
-export type Official = { key: keyof AppealText['tos']; name: string; role: string; photo: string | null };
+export type Official = { key: string; name: string; role: string; photo: string | null };
 type Ticket = { number: number; code: string };
 type Done = Ticket & { dueAt: string };
 type Status = { number: number; status: keyof AppealText['states']; createdAt: string; dueAt: string; answeredAt: string | null; answer: string | null };
@@ -32,7 +33,7 @@ export function AppealDesk({ l, t, bot, officials, children }: Common & { bot: s
           {TABS.map((k) => <button key={k} id={`tab-${k}`} type="button" role="tab" aria-selected={tab === k} aria-controls={k} tabIndex={tab === k ? 0 : -1} onClick={() => open(k)} className="tab">{t[k]}</button>)}
         </div>
       </div>
-      <div className="wrap grid gap-x-16 gap-y-14 pt-10 lg:grid-cols-[minmax(0,1fr)_min(20rem,32%)] lg:pt-14">
+      <div className="wrap grid gap-x-16 gap-y-14 pt-10 panes lg:grid-cols-[minmax(0,1fr)_min(20rem,32%)] lg:pt-14">
         {/* Yozilgan matn yo'qolmasligi uchun forma yashiriladi, o'chirilmaydi */}
         <div className="min-w-0">
           <div id="send" role="tabpanel" aria-labelledby="tab-send" hidden={tab !== 'send'}><SendForm l={l} t={t} bot={bot} officials={officials} onTrack={(x) => { setTicket(x); open('track'); }} /></div>
@@ -104,14 +105,14 @@ function SendForm({ l, t, bot, officials, onTrack }: Common & { bot: string; off
                   <span className="min-w-0 self-center p-4 leading-snug wrap-anywhere">{o.name && <span className="block font-bold">{o.name}</span>}<span className={`block text-pretty ${o.name ? 'text-sm text-muted' : ''}`}>{o.role}</span></span>
                 </label>
               ))}
-              <a href={RECTOR_BOT} target="_blank" rel="noopener noreferrer" className="flex min-h-20 items-center gap-4 bg-pine p-5 text-lg font-bold text-white transition-colors duration-150 hover:bg-hover hover:text-onhover active:bg-hover active:text-onhover"><Send size={22} aria-hidden className="shrink-0" />{bot}</a>
+              <a href={useLive().links.rectorBot} target="_blank" rel="noopener noreferrer" className="flex min-h-20 items-center gap-4 bg-pine p-5 text-lg font-bold text-white transition-colors duration-150 hover:bg-hover hover:text-onhover active:bg-hover active:text-onhover"><Send size={22} aria-hidden className="shrink-0" />{bot}</a>
             </div>
             {err('addressee')}
           </fieldset>
           <div>
             <label className="label" htmlFor="text">{t.text}</label>
             <textarea id="text" name="text" maxLength={MAX} rows={9} className="field scroll-mt-40" onInput={(e) => setSize(e.currentTarget.value.trim().length)} {...at('text')} />
-            <p id="text-size" className="mt-1.5 flex justify-between gap-4 text-sm text-muted tabular-nums"><span>{size < 20 && t.least}</span><span>{size.toLocaleString('ru-RU')} / {MAX.toLocaleString('ru-RU')}</span></p>
+            <p id="text-size" className="mt-1.5 flex justify-between gap-4 text-sm text-muted tabular-nums"><span>{size < 20 && t.least}</span><span>{money(size, l)} / {money(MAX, l)}</span></p>
             {err('text')}
           </div>
         </div>

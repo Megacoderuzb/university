@@ -1,14 +1,14 @@
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
-import type { Program } from '@/lib/api';
 import { href, plural, type Dict, type Locale } from '@/lib/i18n';
-import { brief, courses, NATIVE, TONGUES } from '@/lib/tongues';
+import { brief, NATIVE, type TONGUES } from '@/lib/tongues';
+import type { taughtLangs } from '@/lib/tracks';
 
 const up = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** O'rganiladigan tillar yirik qatorlarda: sayt tilidagi nomi, yonida o'z tilidagi nomi. Har biri o'z dasturlarini ochadi, dasturi ko'pi oldinda */
-export function Tongues({ l, d, programs }: { l: Locale; d: Dict; programs: Program[] }) {
-  const list = TONGUES.map((t) => ({ ...t, n: courses(programs.filter((p) => p.language === t.code)).length })).filter((t) => t.n).sort((a, b) => b.n - a.n);
+export function Tongues({ l, d, langs }: { l: Locale; d: Dict; langs: ReturnType<typeof taughtLangs> }) {
+  const list = [...langs].sort((a, b) => b.n - a.n);
   if (!list.length) return null;
   return (
     <section className="wrap sec">

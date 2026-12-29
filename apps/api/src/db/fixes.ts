@@ -1,8 +1,9 @@
 import { and, eq, inArray, isNull, sql } from 'drizzle-orm';
-import { searchText } from '../common/text.js';
+import { pageSearch, searchText } from '../common/text.js';
 import { CN_CHAIRS, CN_FACULTIES, CN_PAGES } from './cn-names.js';
 import type { connect } from './connect.js';
 import { docTitle } from './doc-titles.js';
+import { oneTruth } from './one-truth.js';
 import { redesign } from './redesign.js';
 import { chairs, faculties, pages, posts, settings, type I18n } from './schema.js';
 import { latin, tidy } from './tidy.js';
@@ -96,6 +97,12 @@ async function links(tx: Tx) {
   }
 }
 
+/** Qidiruv matni qayta yoziladi: endi kirillcha so'rov ham, hujjat va xodim nomlari ham topiladi */
+async function searchable(tx: Tx) {
+  for (const p of await tx.select().from(pages)) await tx.update(pages).set({ search: pageSearch(p), updatedAt: sql`${pages.updatedAt}` }).where(eq(pages.id, p.id));
+  for (const p of await tx.select({ id: posts.id, title: posts.title, body: posts.body }).from(posts)) await tx.update(posts).set({ search: searchText(p.title, p.body), updatedAt: sql`${posts.updatedAt}` }).where(eq(posts.id, p.id));
+}
+
 const STEPS: [key: string, note: string, run: (tx: Tx) => Promise<void>][] = [
   ['_fix_1', 'bo‘sh sahifalar yashirildi, xitoycha nomlar yozildi', names],
   ['_fix_2', 'menyu guruhlandi, sarlavhalar tuzatildi, tadbir suratlari qo‘shildi', redesign],
@@ -103,6 +110,8 @@ const STEPS: [key: string, note: string, run: (tx: Tx) => Promise<void>][] = [
   ['_fix_4', 'lotincha so‘zlardagi kirill harflari tuzatildi', letters],
   ['_fix_5', 'hujjat nomlari o‘zbekchalashtirildi va xatolari tuzatildi', docNames],
   ['_fix_6', 'boshqa saytlardagi o‘lik havolalar tuzatildi', links],
+  ['_fix_7', 'sonlar va tashkil etilgan yil bitta joyga yig‘ildi, rasmiy munosabatlar alohida bo‘limga o‘tdi', oneTruth],
+  ['_fix_8', 'qidiruv matni yangilandi', searchable],
 ];
 
 /** Bir martalik tuzatishlar. Bazada belgisi qoladi: qayta ishga tushganda admin paneldagi keyingi o'zgarishlarga tegmaydi. Bajarilganlari qaytadi. */

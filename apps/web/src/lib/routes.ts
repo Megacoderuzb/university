@@ -1,6 +1,6 @@
 import type { Dict } from './i18n';
 
-export type Step = { key: keyof Dict['steps']; pages: string[]; site?: { name: string; url: string } };
+export type Step = { key: keyof Dict['steps']; pages: string[]; /** Sayt manzili admin paneldagi «Havolalar»da */ site?: 'register' | 'studyin' };
 /**
  * Bosqichma-bosqich o'qiladigan sahifalar: qaysi bosqichda qaysi sahifa kerak bo'lishi.
  * Ro'yxatda yo'q ichki sahifalar pastda alohida chiqadi, bosqichlardan birortasi topilmasa, sahifa oddiy ro'yxat bo'lib qoladi.
@@ -10,11 +10,11 @@ export const ROUTES: Record<string, Step[]> = {
     { key: 'choose', pages: ['dasturlar', 'qabul-fanlari', 'qabul-kvotasi-intro'] },
     { key: 'exam', pages: ['ijodiy-kasbiy-imtihonlar-dasturi-va-baholash-mezonlari', 'ijodiy-kasbiy-imtihonlarni-otkazish-jadvali', 'kozi-ojiz-talabalar-uchun-ijodiy-kasbiy-imtihonlar-dasturi-va-baholash-mezonlari'] },
     { key: 'pay', pages: ['toelov-kontrakt-miqdori', 'super-kontrakt', 'talim-grantlar-soni'] },
-    { key: 'register', pages: ['eslatma'], site: { name: 'my.uzbmb.uz', url: 'https://my.uzbmb.uz' } },
+    { key: 'register', pages: ['eslatma'], site: 'register' },
   ],
   'xalqaro-talabalar-va-oeqituvcilar-ucun': [
     { key: 'program', pages: ['bakalavriat-talim-yonalishlari', 'magistratura-mutaxassisliklari1', 'doktorantura', 'mustaqil-izlanuvchi', 'qoesma-talim-dasturlari'] },
-    { key: 'apply', pages: ['xorijiy-talabalar-uchun-qabul-shartlari', 'qabul-shartlari'], site: { name: 'studyin-uzbekistan.uz', url: 'https://studyin-uzbekistan.uz/universities/35/' } },
+    { key: 'apply', pages: ['xorijiy-talabalar-uchun-qabul-shartlari', 'qabul-shartlari'], site: 'studyin' },
     { key: 'visa', pages: ['viza-rasmiylashtirish-va-vaqtincha-royxatga-olish'] },
     { key: 'arrive', pages: ['saroitlar', 'toskent-haqida', 'til-oqitish-markazi', 'summer-camp', 'universitet-haqida'] },
   ],

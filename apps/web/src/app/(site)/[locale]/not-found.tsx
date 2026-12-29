@@ -2,12 +2,13 @@
 import { useParams } from 'next/navigation';
 import { Search } from 'lucide-react';
 import { Lost } from '@/components/lost';
+import { useLive } from '@/components/look';
 import { Often } from '@/components/often';
-import { dict, href } from '@/lib/i18n';
+import { href } from '@/lib/i18n';
 import { place } from '@/lib/look';
 
 export default function NotFound() {
-  const { l, look } = place(String(useParams().locale)) ?? { l: 'uz', look: 'koshin' }, d = dict(l);
+  const { l } = place(String(useParams().locale)) ?? { l: 'uz' as const }, { d, look } = useLive();
   return (
     <>
       <Lost look={look} title={d.notFound} text={d.notFoundText}>

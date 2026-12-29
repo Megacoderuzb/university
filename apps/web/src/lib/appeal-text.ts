@@ -1,4 +1,4 @@
-import type { Locale } from './i18n';
+import { worded, type Locale } from './live';
 
 const uz = {
   title: 'Virtual qabulxona', intro: 'Universitet rahbariyatiga murojaat yuboring va javobini şu yerda kuzating.',
@@ -11,7 +11,6 @@ const uz = {
     taklif: ['Taklif', 'Universitet işini yaxşilaşga tavsiya berasiz.', 'Bir oygaça'],
   } as Record<'ariza' | 'shikoyat' | 'taklif', string[]>,
   to: 'Kimga',
-  tos: { study: 'Öquv işlari böyiça prorektor', youth: 'Yoşlar masalalari va ma’naviy-ma’rifiy işlar böyiça birinçi prorektor', science: 'Ilmiy işlar va innovatsiyalar böyiça prorektor', international: 'Xalqaro hamkorlik böyiça prorektor', finance: 'Moliya-iqtisod işlari böyiça prorektor' },
   name: 'Familiya, ism, şarif', address: 'Yaşaş manzili', why: 'Qonunga köra ism va manzilsiz murojaat anonim hisoblanadi va körib çiqilmaydi.', phone: 'Telefon', email: 'Elektron poçta (ixtiyoriy)', text: 'Murojaat matni', least: 'Kamida 20 ta belgi',
   consent: 'Şaxsiy ma’lumotlarim murojaatni körib çiqiş uçun qayta işlanişiga roziman.', policy: 'Maxfiylik siyosati', submit: 'Yuboriş', sending: 'Yuborilmoqda…',
   done: 'Murojaatingiz qabul qilindi', number: 'Murojaat raqami', code: 'Kuzatuv kodi', due: 'Javob muddati', keep: 'Raqam va kodni saqlab qöying. Kod faqat hozir körsatiladi, uni qayta tiklab bölmaydi.', copy: 'Nusxalaş', copied: 'Nusxalandi', again: 'Yangi murojaat',
@@ -35,7 +34,6 @@ const ru: T = {
     taklif: ['Предложение', 'Вы советуете, как улучшить работу университета.', 'До одного месяца'],
   },
   to: 'Кому',
-  tos: { study: 'Проректор по учебной работе', youth: 'Первый проректор по делам молодёжи и духовно-просветительской работе', science: 'Проректор по научной работе и инновациям', international: 'Проректор по международному сотрудничеству', finance: 'Проректор по финансово-экономическим вопросам' },
   name: 'Фамилия, имя, отчество', address: 'Адрес проживания', why: 'По закону обращение без имени и адреса считается анонимным и не рассматривается.', phone: 'Телефон', email: 'Электронная почта (необязательно)', text: 'Текст обращения', least: 'Не менее 20 знаков',
   consent: 'Согласен(на) на обработку персональных данных для рассмотрения обращения.', policy: 'Политика конфиденциальности', submit: 'Отправить', sending: 'Отправляется…',
   done: 'Обращение принято', number: 'Номер обращения', code: 'Код для отслеживания', due: 'Срок ответа', keep: 'Сохраните номер и код. Код показывается только сейчас, восстановить его нельзя.', copy: 'Копировать', copied: 'Скопировано', again: 'Новое обращение',
@@ -58,7 +56,6 @@ const en: T = {
     taklif: ['Proposal', 'You suggest how the university can work better.', 'Up to one month'],
   },
   to: 'Addressed to',
-  tos: { study: 'Vice-Rector for Academic Affairs', youth: 'First Vice-Rector for Youth and Spiritual-Educational Affairs', science: 'Vice-Rector for Research and Innovation', international: 'Vice-Rector for International Cooperation', finance: 'Vice-Rector for Finance and Economics' },
   name: 'Full name', address: 'Home address', why: 'By law, an appeal without a name and address is anonymous and is not considered.', phone: 'Phone', email: 'Email (optional)', text: 'Text of your appeal', least: 'At least 20 characters',
   consent: 'I agree to the processing of my personal data for reviewing this appeal.', policy: 'Privacy policy', submit: 'Send', sending: 'Sending…',
   done: 'Your appeal has been received', number: 'Appeal number', code: 'Tracking code', due: 'Answer due by', keep: 'Save the number and the code. The code is shown only now and cannot be recovered.', copy: 'Copy', copied: 'Copied', again: 'New appeal',
@@ -81,7 +78,6 @@ const cn: T = {
     taklif: ['建议', '就改进学校工作提出建议。', '一个月内'],
   },
   to: '受理人',
-  tos: { study: '教学副校长', youth: '青年事务与思想教育第一副校长', science: '科研与创新副校长', international: '国际合作副校长', finance: '财务与经济副校长' },
   name: '姓名', address: '居住地址', why: '依法规定，未注明姓名和地址的诉求视为匿名，不予受理。', phone: '电话', email: '电子邮箱（选填）', text: '诉求内容', least: '至少20个字符',
   consent: '我同意为办理本诉求而处理我的个人信息。', policy: '隐私政策', submit: '提交', sending: '提交中…',
   done: '您的诉求已受理', number: '编号', code: '查询码', due: '答复期限', keep: '请保存编号和查询码。查询码仅在此时显示一次，无法找回。', copy: '复制', copied: '已复制', again: '新的诉求',
@@ -94,5 +90,7 @@ const cn: T = {
   how: '办理流程', hows: ['提交后您将获得编号和查询码。', '申请和投诉在15天内办理，建议在一个月内办理。如需进一步核查，申请和投诉的期限可延长至一个月。', '凭编号和查询码可在本页查看答复。'],
   law: '《公民和法人诉求法》', call: '电话或当面反映', days: '校领导接待日',
 };
-export const appealText = (l: Locale): T => ({ uz, ru, en, cn })[l];
+/** Asl matnlar. Saytda `appealText()` ishlatiladi */
+export const APPEAL_TEXTS: Record<Locale, T> = { uz, ru, en, cn };
+export const appealText = (l: Locale): T => worded('appeal', l, APPEAL_TEXTS[l]);
 export type AppealText = T;

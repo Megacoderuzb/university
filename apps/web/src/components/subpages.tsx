@@ -3,6 +3,7 @@ import { ArrowRight, ArrowUpRight, ExternalLink } from 'lucide-react';
 import type { Page } from '@/lib/api';
 import { href, plural, type Dict, type Locale } from '@/lib/i18n';
 import { iconOf, type Kind } from '@/lib/icons';
+import { live } from '@/lib/live';
 import type { Step } from '@/lib/routes';
 import { Filter } from './filter';
 
@@ -69,7 +70,7 @@ export function Steps({ list, d }: { list: (Step & { rows: Row[] })[]; d: Dict }
               <h2 className="h-sec">{title}</h2>
               {hint && <p className="mt-3 max-w-[58ch] text-lg text-muted">{hint}</p>}
               <ul className="wall mt-6 grid-cols-[repeat(auto-fill,minmax(min(100%,19rem),1fr))]">{s.rows.map((r) => <li key={r.to}><Line r={r} /></li>)}</ul>
-              {s.site && <a href={s.site.url} target="_blank" rel="noopener noreferrer" className="btn-main mt-5 h-auto text-center">{d.registerAt.replace('{site}', s.site.name)}<ExternalLink size={16} aria-hidden className="shrink-0" /></a>}
+              {s.site && live().links[s.site] && <a href={live().links[s.site]} target="_blank" rel="noopener noreferrer" className="btn-main mt-5 h-auto text-center">{d.registerAt.replace('{site}', new URL(live().links[s.site]).host)}<ExternalLink size={16} aria-hidden className="shrink-0" /></a>}
             </div>
           </li>
         );

@@ -5,7 +5,7 @@ import { PageHead } from '@/components/ui';
 import { loc, pickPages, tree, type LP } from '@/lib/api';
 import { dict, href, plural } from '@/lib/i18n';
 
-export const generateMetadata = async ({ params }: LP): Promise<Metadata> => ({ title: dict(loc((await params).locale)).openData });
+export const generateMetadata = async ({ params }: LP): Promise<Metadata> => ({ title: dict(await loc((await params).locale)).openData });
 
 // PF-6247 va O'RQ-369 talab qiladigan ma'lumotlardan saytda bori. Yangi sahifa ochilsa, slug'ini shu yerga qo'shing.
 const PAGES = {
@@ -17,7 +17,7 @@ const PAGES = {
 const LAWS = [['PF-6247, 16.06.2021', 'https://lex.uz/docs/5459107'], ['O‘RQ-369, 05.05.2014', 'https://lex.uz/docs/2381133']] as const;
 
 export default async function OpenData({ params }: LP) {
-  const l = loc((await params).locale), d = dict(l), all = await tree(l);
+  const l = await loc((await params).locale), d = dict(l), all = await tree(l);
   return (
     <>
       <PageHead l={l} d={d} title={d.openData} crumbs={[{ name: d.openData }]} lead={d.openDataText} shot="hujjat" big>

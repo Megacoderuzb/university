@@ -11,7 +11,7 @@ import { facultyShot } from '@/lib/shots';
 import { taughtAt } from '@/lib/tongues';
 
 type P = LP<{ slug: string }>;
-const load = async (params: P['params']) => { const { locale, slug } = await params, l = loc(locale); return { l, c: await api<Chair>(`/chairs/${encodeURIComponent(slug)}`, l) }; };
+const load = async (params: P['params']) => { const { locale, slug } = await params, l = await loc(locale); return { l, c: await api<Chair>(`/chairs/${encodeURIComponent(slug)}`, l) }; };
 export const generateMetadata = async ({ params }: P): Promise<Metadata> => ({ title: (await load(params)).c.name });
 
 const HEAD = 'Kafedra mudiri', POSTS = ['Professor', 'Dotsent', 'Katta öqituvçi', 'Assistent', 'Stajer-öqituvçi'];
@@ -30,7 +30,7 @@ export default async function ChairPage({ params }: P) {
         <TongueLinks list={taught} l={l} d={d} />
       </PageHead>
       <Tabs name={c.name} list={[...(head ? [['mudir', position(d, HEAD)] as [string, string]] : []), ...(doc.blocks.length ? [['haqida', d.aboutChair] as [string, string]] : []), ...(groups.length ? [['xodimlar', d.people] as [string, string]] : [])]} />
-      <div className={`wrap grid gap-x-14 gap-y-14 pt-10 lg:pt-14 ${aside ? 'lg:grid-cols-[minmax(0,1fr)_min(20rem,31%)]' : ''}`}>
+      <div className={`wrap grid gap-x-14 gap-y-14 pt-10 lg:pt-14 ${aside ? 'panes lg:grid-cols-[minmax(0,1fr)_min(20rem,31%)]' : ''}`}>
         <div className="min-w-0 space-y-14">
           {head && <div id="mudir" className="scroll-mt-24"><Lead m={{ ...head, role: position(d, HEAD), contact: card ?? undefined }} l={l} d={d} small /></div>}
           {doc.blocks.length > 0 && <section id="haqida" className="scroll-mt-24">{!/^<h/.test(doc.blocks[0]!) && <h2 className="h-sec mb-6">{d.aboutChair}</h2>}<TocTop doc={doc} d={d} /><Text doc={doc} d={d} untranslated={c.untranslated} short={groups.length > 0} /></section>}
@@ -41,7 +41,7 @@ export default async function ChairPage({ params }: P) {
                 {groups.map((g) => (
                   <div key={g.title}>
                     <h3 className="mb-4 flex items-baseline justify-between gap-3 rule-t pt-3 text-2xl title">{g.title}<span className="tabular-nums">{g.list.length}</span></h3>
-                    <ul className={PEOPLE}>{g.list.map((m) => <PersonCard key={m.id} m={m} l={l} />)}</ul>
+                    <ul className={PEOPLE}>{g.list.map((m) => <PersonCard key={m.id} m={m} l={l} d={d} />)}</ul>
                   </div>
                 ))}
               </div>

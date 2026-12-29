@@ -4,10 +4,10 @@ import { PageHead } from '@/components/ui';
 import { loc, site, type LP } from '@/lib/api';
 import { dict } from '@/lib/i18n';
 
-export const generateMetadata = async ({ params }: LP): Promise<Metadata> => ({ title: dict(loc((await params).locale)).sdg });
+export const generateMetadata = async ({ params }: LP): Promise<Metadata> => ({ title: dict(await loc((await params).locale)).sdg });
 
 export default async function Sdg({ params }: LP) {
-  const l = loc((await params).locale), d = dict(l), items = (await site(l)).menu.find((m) => m.key === 'sdg')?.items ?? [];
+  const l = await loc((await params).locale), d = dict(l), items = (await site(l)).menu.find((m) => m.key === 'sdg')?.items ?? [];
   return (
     <>
       <PageHead l={l} d={d} title={d.sdg} crumbs={[{ name: d.sdg }]} lead={d.sdgText} shot="milliy" big />

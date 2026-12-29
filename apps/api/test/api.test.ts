@@ -21,7 +21,7 @@ const PASS = 'juda-uzun-parol-1';
 let ipSeq = 1;
 type Opt = { cookie?: string; csrf?: string; body?: unknown; ip?: string; origin?: string; headers?: Record<string, string>; raw?: Buffer };
 /** Har so'rov yangi IP'dan: tezlik cheklovi faqat o'z testida ishga tushsin */
-async function call(method: 'GET' | 'POST' | 'PATCH' | 'DELETE', url: string, o: Opt = {}) {
+async function call(method: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE', url: string, o: Opt = {}) {
   const r = await app.inject({
     method, url: '/v1' + url, payload: (o.raw ?? o.body) as object | undefined,
     headers: { 'x-forwarded-for': o.ip ?? `10.1.${ipSeq >> 8}.${ipSeq++ & 255}`, ...(o.cookie ? { cookie: o.cookie } : {}), ...(o.csrf ? { 'x-csrf-token': o.csrf } : {}), ...(o.origin ? { origin: o.origin } : {}), ...o.headers },
@@ -246,6 +246,81 @@ test('fayl: ishlatilayotgani o‘chmaydi', async () => {
   assert.equal((await app.inject({ url })).statusCode, 404);
 });
 
+test('rasm: kichik nusxasi so‘ralganda yasaladi, boshqa o‘lcham yo‘q; saytga qo‘yilgani o‘chmaydi', async () => {
+  const a = await boss(), b = await login('boss@x.test');
+  const img = await sharp({ create: { width: 1500, height: 900, channels: 3, background: 'green' } }).png().toBuffer();
+  const raw = Buffer.concat([Buffer.from('--b\r\nContent-Disposition: form-data; name="file"; filename="katta.png"\r\nContent-Type: image/png\r\n\r\n'), img, Buffer.from('\r\n--b--\r\n')]);
+  const { url } = (await call('POST', '/admin/media', { cookie: b.cookie, csrf: b.csrf, raw, headers: { 'content-type': 'multipart/form-data; boundary=b' } })).body as { url: string };
+  const at = (w: number | string) => url.replace('.webp', `-${w}.webp`);
+  for (const w of [320, 640, 1080]) {
+    const all = await Promise.all([1, 2, 3].map(() => app.inject({ url: at(w) })));
+    assert.deepEqual(all.map((r) => r.statusCode), [200, 200, 200]);
+    assert.equal((await sharp(all[0]!.rawPayload).metadata()).width, w);
+  }
+  for (const w of [1, 321, '1080-320', '../320']) assert.equal((await app.inject({ url: at(w) })).statusCode, 404);
+  assert.equal((await a('PUT', '/admin/settings/shots', { value: { facade: url } })).status, 204);
+  assert.equal((await call('GET', '/live')).body.shots.facade, url);
+  const m = (await a('GET', '/admin/media?q=katta&type=image')).body.items[0];
+  assert.equal((await a('DELETE', `/admin/media/${m.id}`)).status, 409);
+  assert.equal((await a('DELETE', '/admin/settings/shots')).status, 204);
+  assert.equal((await a('DELETE', `/admin/media/${m.id}`)).status, 204);
+  for (const w of [320, 640, 1080]) assert.equal((await app.inject({ url: at(w) })).statusCode, 404);
+});
+
+test('sayt yozuvlari: bittasi o‘zgarsa, boshqasi qoladi; bo‘shatilsa, asl matn qaytadi', async () => {
+  const a = await boss(), e = await login('editor@x.test'), put = (key: string, value: unknown) => a('PUT', '/admin/texts', { key, value });
+  assert.deepEqual((await Promise.all([put('site.admission', { uz: 'Qabul', ru: '' }), put('page.fees.title', { en: 'Fees' })])).map((r) => r.status), [204, 204]);
+  assert.deepEqual((await call('GET', '/live')).body.texts, { 'site.admission': { uz: 'Qabul' }, 'page.fees.title': { en: 'Fees' } });
+  assert.equal((await put('site.admission', null)).status, 204); assert.equal((await put('page.fees.title', { en: ' ' })).status, 204);
+  assert.deepEqual((await call('GET', '/live')).body.texts, {});
+  for (const [k, v] of [['boshqa.x', { uz: 'a' }], ['site', { uz: 'a' }], ['site.x', { fr: 'a' }], ['site.x', 'a']] as const) assert.equal((await put(k, v)).status, 400, k);
+  assert.equal((await call('PUT', '/admin/texts', { cookie: e.cookie, csrf: e.csrf, body: { key: 'site.x', value: null } })).status, 403);
+});
+
+test('sozlamalar: qabul, hamkorlar va mas’ullar', async () => {
+  const a = await boss(), { intake, partners, addressees } = (await a('GET', '/admin/settings')).body;
+  assert.deepEqual([partners.length, addressees[0].key], [112, 'rector']);
+  assert.equal((await a('PUT', '/admin/settings/intake', { value: { ...intake, from: '2027-06-05', to: '2027-06-25' } })).status, 204);
+  assert.equal((await call('GET', '/live')).body.intake.from, '2027-06-05');
+  for (const bad of [{ year: '2026' }, { from: '2027-07-01', to: '2027-06-25' }, { rows: [{ ...intake.rows[0], fee: 'yoq' }] }, { rows: [intake.rows[0], intake.rows[0]] }]) assert.equal((await a('PUT', '/admin/settings/intake', { value: { ...intake, ...bad } })).status, 400, JSON.stringify(bad).slice(0, 80));
+  // Ro'yxatdan bitta hamkor olinsa, sayt va matnlardagi son ham kamayadi
+  assert.equal((await a('PUT', '/admin/settings/partners', { value: partners.slice(1) })).status, 204);
+  assert.equal((await call('GET', '/site')).body.settings.stats.partners, 111);
+  for (const k of ['partners', 'intake']) assert.equal((await a('DELETE', `/admin/settings/${k}`)).status, 204);
+  assert.equal((await call('GET', '/site')).body.settings.stats.partners, 112);
+  assert.equal((await a('DELETE', '/admin/settings/emails')).status, 404);
+  // Murojaat faqat ro'yxatdagi mas'ulga yuboriladi
+  assert.equal((await call('POST', '/appeals', { body: { ...appeal, addressee: 'rector' } })).status, 201);
+  assert.equal((await a('PUT', '/admin/settings/addressees', { value: addressees.slice(1) })).status, 204);
+  assert.equal((await call('POST', '/appeals', { body: { ...appeal, addressee: 'rector' } })).status, 400);
+  assert.equal((await a('DELETE', '/admin/settings/addressees')).status, 204);
+});
+
+test('sahifa: sana faqat mazmuni o‘zgarganda yangilanadi, eski manzili yangisiga olib boradi', async () => {
+  const a = await boss(), base = { slug: 'sinov-bir', sectionKey: null, parentId: null, externalUrl: null, title: { uz: 'Sinov kutubxonasi' }, body: { uz: '<p>Matn</p>' }, documents: [{ title: { uz: 'Nizom hujjati' }, url: 'https://uzswlu.uz/a.pdf' }], staff: [{ name: { uz: 'Sardorbek Sinovov' }, role: { uz: 'Rektor' }, note: {}, photo: null, href: null }], order: 1, status: 'published' };
+  const { id } = (await a('POST', '/admin/pages', base)).body, get = async (slug: string) => (await call('GET', `/pages/${slug}`)).body;
+  await db.execute(sql`update pages set edited_at = null where id = ${id}`);
+  assert.equal((await a('PATCH', `/admin/pages/${id}`, { ...base, order: 5, title: { uz: 'Sinov kutubxonasi', ru: '' } })).status, 204);
+  assert.equal((await get('sinov-bir')).editedAt, null);
+  assert.equal((await a('PATCH', `/admin/pages/${id}`, { ...base, body: { uz: '<p>Yangi matn</p>' } })).status, 204);
+  assert.ok((await get('sinov-bir')).editedAt);
+  assert.equal((await a('PATCH', `/admin/pages/${id}`, { ...base, slug: 'sinov-ikki' })).status, 204);
+  assert.deepEqual(await get('sinov-bir'), { redirect: '/sinov-ikki', permanent: true });
+  assert.deepEqual((await get('sinov-ikki')).aka, ['sinov-bir']);
+  assert.equal((await a('PATCH', `/admin/pages/${id}`, base)).status, 204);
+  assert.deepEqual([(await get('sinov-bir')).aka, (await get('sinov-ikki')).redirect], [['sinov-ikki'], '/sinov-bir']);
+
+  // Qidiruv: hujjat va rahbar nomi, xato yozilgan so'z, kirillcha so'rov, admin belgilagan so'z
+  const find = async (q: string) => (await call('GET', `/search?q=${encodeURIComponent(q)}`)).body;
+  assert.equal((await find('низом ҳужжати')).pages[0].slug, 'sinov-bir');
+  const x = await find('sinovof'); assert.deepEqual([x.fixed, x.people[0].name, x.people[0].href], ['sinovov', 'Sardorbek Sinovov', '/sinov-bir']);
+  const { hints } = (await a('GET', '/admin/settings')).body;
+  assert.equal((await a('PUT', '/admin/settings/hints', { value: [...hints, { words: 'wifi, internet', pages: ['sinov-bir'] }] })).status, 204);
+  assert.equal((await find('Wi-Fi')).pages.length, 0); assert.equal((await find('wifi')).pages[0].slug, 'sinov-bir');
+  assert.equal((await a('DELETE', '/admin/settings/hints')).status, 204);
+  assert.equal((await a('DELETE', `/admin/pages/${id}`)).status, 204);
+});
+
 test('administrator boshqa foydalanuvchi parolini tiklaydi, eski seansi yopiladi', async () => {
   const a = await boss(), q = await login('qabul@x.test');
   const id = (await a('GET', '/admin/users')).body.find((u: { email: string }) => u.email === 'qabul@x.test').id;
@@ -267,12 +342,12 @@ test('bir martalik tuzatish: bo‘sh sahifa yashiriladi, soxta xitoycha nom alma
   const [box] = await db.insert(s.pages).values({ slug: 'ilmiy-faoliyat', title: t('Ilmiy faoliyat') }).returning();
   await db.insert(s.pages).values([
     { slug: 'ilmiy-kengash', title: t('Ilmiy kengaş'), parentId: box!.id }, { slug: 'dasturlar', title: t('Dasturlar') },
-    { slug: 'universitet-haqida', title: { uz: 'Universitet haqida', cn: '联系我们' } }, { slug: 'vakansiya', title: { uz: 'Boş iş örinlari', en: 'Vacancy' } }, { slug: 'talim-grantlar-soni', title: t("Ta'lim grantlar soni") },
+    { slug: 'universitet-haqida', title: { uz: 'Universitet haqida', cn: '联系我们' }, body: { uz: '<p>180 dan ortiq oliy ta’lim muassasalari bilan</p>' } }, { slug: 'vakansiya', title: { uz: 'Boş iş örinlari', en: 'Vacancy' } }, { slug: 'talim-grantlar-soni', title: t("Ta'lim grantlar soni") },
   ]);
   await db.insert(s.posts).values([
     { slug: 'talaba-1797923929', title: { uz: 'MAKTABLAR BILAN HAMKORLIK', ru: 'Своё название', cn: '合作' }, status: 'published' },
     { slug: 'dissertatsiya-1797682121', kind: 'announcement', title: t('Dissertatsiya işining Kengaytirilgan kafedra ilmiy muhokamasi'), status: 'published' },
-    { slug: 'rasmiy-1', kind: 'event', title: t('RASMIY MUNOSABAT'), status: 'published' },
+    { slug: 'rasmiy-1', kind: 'event', title: t('RASMIY MUNOSABAT'), status: 'published' }, { slug: 'rasmiy-munosabat-1791969900', kind: 'event', title: t('Rasmiy munosabat'), status: 'published' },
   ]);
   await db.execute(sql`update pages set updated_at = '2026-01-05' where slug = 'universitet-nizomi'`);
   const [loudOne] = await db.insert(s.people).values({ id: 990001, name: 'QODIROVA NODIRA ALIŞER QIZI', email: 'nodira@defaultuzswlu.uz' }).returning();
@@ -288,7 +363,7 @@ test('bir martalik tuzatish: bo‘sh sahifa yashiriladi, soxta xitoycha nom alma
   await db.insert(s.pages).values([
     { slug: 'psixologik-xizmat', title: t('Psixologik xizmat'), body: { uz: '<p><a href="https://buxdu.uz/19/99-otm/" target="_blank"><strong>Xizmat turlari:</strong></a></p>' }, documents: [pdf({ uz: 'ИТИЛ' }), pdf({ uz: 'Fubol', en: 'Football' })] },
   ]);
-  assert.equal((await applyFixes(db)).length, 6);
+  assert.equal((await applyFixes(db)).length, 8);
   const office = (await db.select().from(s.settings)).find((x) => x.key === 'admission');
   assert.equal((office!.value as { lines: { ext: string }[] }).lines[0]!.ext, '1029, 1030');
   const got = Object.fromEntries((await db.select().from(s.pages)).map((p) => [p.slug, p]));
@@ -340,6 +415,9 @@ test('bir martalik tuzatish: bo‘sh sahifa yashiriladi, soxta xitoycha nom alma
   assert.equal(post['dissertatsiya-1797682121']!.title.uz, 'Rustamov Feruz Ravşan öğli: dissertatsiya işining kafedra muhokamasi');
   assert.equal(post['dissertatsiya-1797682121']!.eventAt!.toISOString(), '2026-12-29T07:00:00.000Z');
   assert.equal(post['rasmiy-1']!.title.uz, 'Rasmiy munosabat');
+  // Rasmiy munosabat o'z bo'limiga o'tadi va nima haqida ekani yoziladi; matndagi son hamkorlar ro'yxatidan olinadi
+  assert.deepEqual([post['rasmiy-munosabat-1791969900']!.kind, post['rasmiy-munosabat-1791969900']!.title.uz], ['statement', 'Universitetning axborot siyosati: rasmiy munosabat']);
+  assert.equal((await call('GET', '/pages/universitet-haqida')).body.body, '<p>112 ta oliy ta’lim muassasasi bilan</p>');
   // Tadbir suratlari o'rnatildi
   const cover = Object.values(post).find((p) => p.featured)!.cover!;
   for (const url of [cover, cover.replace('.webp', '-640.webp')]) assert.equal((await app.inject({ url })).statusCode, 200);

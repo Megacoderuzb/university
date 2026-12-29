@@ -1,12 +1,12 @@
 import { ArrowRight, Send } from 'lucide-react';
 import Link from 'next/link';
-import type { CSSProperties } from 'react';
+import { Fragment, type CSSProperties } from 'react';
 import type { Post } from '@/lib/api';
 import { dial } from '@/lib/contacts';
-import { date, dayTime, href, RECTOR_BOT, shortDate, type Dict, type Locale } from '@/lib/i18n';
+import { date, dayTime, href, shortDate, type Dict, type Locale } from '@/lib/i18n';
 import { money as num } from '@/lib/page-text';
 import { brief, type Tongue } from '@/lib/tongues';
-import { Shoot } from '../heads';
+import { Picture, Shoot } from '../heads';
 import { fit, Letter, letterOf, LetterTile, Star, StarTile, TONE, type Tone } from '../koshin';
 import { Logo } from '../logo';
 import { Services } from '../services';
@@ -55,27 +55,24 @@ function Story({ p, l, tone, flip, className = '' }: { p: Post; l: Locale; tone:
 }
 
 /** Koshin: surat, tillarning harflari va rangli bo'laklar bitta devor bo'lib teriladi */
-export function HomeKoshin({ l, d, t, s, st, programs, line, tasks, lead, stories, soon, notes, rector, seats, steps, faculties, lands }: HomeData) {
-  const fact = (n: string, t: string, tone: Tone, star?: string) => <div className={`relative col-span-2 row-span-2 flex flex-col justify-between gap-6 overflow-hidden p-[clamp(1rem,2.4vw,2.75rem)] ${TONE[tone]}`}>{star && <Star id={star} size={90} width={1.5} className="text-link/70" />}<dd className={`relative ${n.length > 6 ? 'text-[clamp(1.6rem,4.1vw,4.5rem)]' : 'text-[clamp(1.85rem,5.4vw,5.75rem)]'} leading-[0.95] disp koshin:tracking-[-0.05em] whitespace-nowrap tabular-nums`}>{n}</dd><dt className="relative order-last text-base leading-snug font-semibold sm:text-lg lg:text-xl">{t}</dt></div>;
+export function HomeKoshin({ l, d, t, s, st, tongues, line, tasks, lead, stories, soon, notes, rector, seats, season, steps, faculties, lands , links, ranks }: HomeData) {
+  const fact = (n: string, t: string, tone: Tone, star?: string) => <div className={`relative col-span-2 row-span-2 flex flex-col justify-between gap-6 overflow-hidden p-[clamp(1rem,2.4vw,2.75rem)] ${TONE[tone]}`}>{star && <Star id={star} size={90} width={1.5} className="text-link/70" />}<p className={`relative ${n.length > 6 ? 'text-[clamp(1.6rem,4.1vw,4.5rem)]' : 'text-[clamp(1.85rem,5.4vw,5.75rem)]'} leading-[0.95] disp koshin:tracking-[-0.05em] whitespace-nowrap tabular-nums`}>{n}</p><p className="relative order-last text-base leading-snug font-semibold sm:text-lg lg:text-xl">{t}</p></div>;
   const tile = { l, d };
   return (
     <>
       <section className="mosaic">
         <div className="say on-dark col-span-full bg-pine text-white md:col-span-5 md:row-span-3 lg:col-span-4">
-          <h1 className="h-fit" style={{ ...fit(d.motto), '--top': '6.3vw', '--cap': '7rem' } as CSSProperties}>{d.motto}</h1>
+          <h1 className="h-fit" style={{ ...fit(d.motto), '--top': 'min(6.3vw, 12.2svh)', '--cap': '7rem' } as CSSProperties}>{d.motto}</h1>
           <p className="mt-5 max-w-[34ch] text-lg text-white/85 lg:text-[1.375rem] lg:leading-snug">{line}</p>
           <Link href={href(l, '/dasturlar')} className="btn-mint group mt-8 min-h-14 w-fit px-7 text-lg">{d.pickProgram}<ArrowRight size={21} aria-hidden className="transition-transform duration-200 group-hover:translate-x-1" /></Link>
         </div>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <div className="tile col-span-full row-span-2 bg-pine-deep md:col-span-3"><img src="/campus-1200.webp" srcSet="/campus-640.webp 640w, /campus-1200.webp 1200w, /campus-2400.webp 2400w" sizes="(min-width: 768px) 60vw, 100vw" alt="" fetchPriority="high" className="object-[50%_52%]" /></div>
+        <div className="tile col-span-full row-span-2 bg-pine-deep md:col-span-3"><Picture name="bosh" eager sizes="(min-width: 768px) 60vw, 100vw" className="object-[50%_52%]" /></div>
         <TongueTile t="zh" tone="mint" {...tile} />
         <TongueTile t="de" tone="sky" {...tile} className="md:max-lg:hidden" />
         <TongueTile t="ru" tone="sand" {...tile} />
         <TongueTile t="ar" tone="link" {...tile} />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <div className="tile col-span-2 row-span-2 bg-pine-deep md:max-lg:row-span-1"><img src="/surat/milliy-1400.webp" srcSet="/surat/milliy-700.webp 700w, /surat/milliy-1400.webp 1400w" sizes="(min-width: 768px) 40vw, 80vw" alt="" className="object-[60%_30%]" /></div>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <div className="tile col-span-2 bg-pine-deep max-md:hidden"><img src="/surat/qabul-1400.webp" srcSet="/surat/qabul-700.webp 700w, /surat/qabul-1400.webp 1400w" sizes="40vw" alt="" className="object-[45%_55%]" /></div>
+        <div className="tile col-span-2 row-span-2 bg-pine-deep md:max-lg:row-span-1"><Picture name="milliy" sizes="(min-width: 768px) 25vw, 50vw" className="object-[60%_30%]" /></div>
+        <div className="tile col-span-2 bg-pine-deep max-md:hidden"><Picture name="qabul" sizes="25vw" className="object-[45%_55%]" /></div>
         <TongueTile t="ko" tone="leaf" {...tile} />
         <StarTile id="bosh" />
         <TongueTile t="es" tone="sky" {...tile} />
@@ -95,12 +92,13 @@ export function HomeKoshin({ l, d, t, s, st, programs, line, tasks, lead, storie
         </ul>
       </nav>
 
-      <Tongues l={l} d={d} programs={programs} />
+      <Tongues l={l} d={d} langs={tongues} />
 
       <section className="mosaic">
         <div className="say col-span-full bg-leaf md:col-span-4 md:row-span-4">
           <h2 className="h-fit" style={{ ...fit(d.admission), '--top': '5vw', '--cap': '5.5rem' } as CSSProperties}>{d.admission}</h2>
-          <ul className="mt-8 rule-t lg:mt-10">
+          <p className="mt-5 max-w-[46ch] text-lg leading-snug">{season.line} <span className="text-ink/75">{season.data}</span></p>
+          <ul className="mt-7 rule-t lg:mt-9">
             {steps.map((x) => <li key={x.to} className="rule-b2"><Link href={x.to} className="group flex min-h-14 items-center justify-between gap-4 py-2.5 text-lg leading-snug title transition-[background-color,padding] duration-150 hover:bg-hover active:bg-hover md:hover:px-4 lg:text-xl">{x.name}<ArrowRight size={23} aria-hidden className="shrink-0 transition-transform duration-200 group-hover:translate-x-1" /></Link></li>)}
           </ul>
           {s.admission && <p className="mt-6 text-lg">{d.committee}: <a href={dial(s.admission.phone.replace(/[^+\d]/g, ''))} className="tlink py-1.5 font-semibold whitespace-nowrap">{s.admission.phone}</a></p>}
@@ -183,12 +181,12 @@ export function HomeKoshin({ l, d, t, s, st, programs, line, tasks, lead, storie
             <h2 className="h-fit" style={{ ...fit(d.quick.rector), '--top': '4.4vw', '--cap': '4.75rem' } as CSSProperties}>{d.quick.rector}</h2>
             <p className="mt-6 text-xl leading-snug font-bold">{rector.name}</p><p className="mt-1 text-lg text-ink/80">{rector.role}</p>
             {rector.hours && <p className="mt-3 text-lg"><span className="text-ink/80">{d.hours}: </span><span className="font-semibold">{rector.hours}</span></p>}
-            <p className="mt-8 flex flex-wrap gap-2"><Link href={href(l, '/murojaat')} className="btn-main">{d.appeal}</Link><a href={RECTOR_BOT} target="_blank" rel="noopener noreferrer" className="btn-line"><Send size={18} aria-hidden />{d.bot}</a></p>
+            <p className="mt-8 flex flex-wrap gap-2"><Link href={href(l, '/murojaat')} className="btn-main">{d.appeal}</Link><a href={links.rectorBot} target="_blank" rel="noopener noreferrer" className="btn-line"><Send size={18} aria-hidden />{d.bot}</a></p>
           </div>
         </section>
       )}
 
-      <Services d={d} items={s.services} />
+      <Services l={l} d={d} items={s.services} />
 
       <section className="wrap pb-[var(--sec)]">
         <h2 className="h-big mb-9 max-w-[18ch] lg:mb-12 [:lang(zh)_&]:max-w-none">{t.partners.title}</h2>
@@ -199,16 +197,15 @@ export function HomeKoshin({ l, d, t, s, st, programs, line, tasks, lead, storie
       </section>
 
       <section className="bleed" aria-label={d.about}>
-        <dl className="mosaic">
+        <div className="mosaic">
           <div className="on-dark relative col-span-full row-span-2 flex flex-col justify-between gap-6 bg-pine p-[clamp(1rem,2.4vw,2.75rem)] text-white md:col-span-4">
-            <dt className="h-big disp">{d.since.replace('{year}', String(st.founded))}</dt>
-            <dd className="flex flex-wrap items-end justify-between gap-x-8 gap-y-6"><p className="max-w-[32ch] text-lg text-white/85 lg:text-xl">{d.sinceText}</p><Link href={href(l, '/universitet-haqida')} className="btn-mint">{d.about}</Link></dd>
+            <h2 className="h-big disp">{d.since.replace('{year}', String(st.founded))}</h2>
+            <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-6"><p className="max-w-[32ch] text-lg text-white/85 lg:text-xl">{d.sinceText}</p><Link href={href(l, '/universitet-haqida')} className="btn-mint">{d.about}</Link></div>
           </div>
-          {fact(num(st.students), d.facts.students, 'mint')}{fact(`${num(st.partners)}+`, d.facts.partners, 'sand')}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <div className="tile col-span-full row-span-2 bg-pine-deep md:order-last md:col-span-4"><img src="/bino-1200.webp" srcSet="/bino-640.webp 640w, /bino-1200.webp 1200w, /bino-2400.webp 2400w" sizes="(min-width: 768px) 50vw, 100vw" alt="" loading="lazy" decoding="async" className="object-[50%_60%]" /></div>
-          {fact('201–250', `QS 2026, ${d.linguistics}`, 'sky')}{fact('301–350', `QS 2026, ${d.modernLangs}`, 'deep', 'qs')}
-        </dl>
+          {fact(num(st.students, l), d.facts.students, 'mint')}{fact(num(st.partners, l), d.facts.partners, 'sand')}
+          <div className="tile col-span-full row-span-2 bg-pine-deep md:order-last md:col-span-4"><Picture name="korpus" sizes="(min-width: 768px) 50vw, 100vw" className="object-[50%_60%]" /></div>
+          {ranks.map((r, i) => <Fragment key={i}>{fact(r.value, r.name, i ? 'deep' : 'sky', i ? 'qs' : undefined)}</Fragment>)}
+        </div>
       </section>
     </>
   );
